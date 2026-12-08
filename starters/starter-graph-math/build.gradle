@@ -1,0 +1,13 @@
+plugins {
+    id 'java-library'
+}
+
+description = 'Graph, Pathfinding, Optimization & Exact Math Starter Bundle: Dijkstra Shortest Path, Kahn Topological Sort, Tarjan SCC, FFD Bin Packing, and Exact Rational Arithmetic'
+
+dependencies {
+    api project(':modules:skill-graph-dijkstra-shortest-path')
+    api project(':modules:skill-graph-topological-sort-kahn')
+    api project(':modules:skill-graph-tarjan-scc-detector')
+    api project(':modules:skill-graph-bin-packing-ffd-solver')
+    api project(':modules:skill-math-rational-exact-fraction')
+}

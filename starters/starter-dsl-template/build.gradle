@@ -1,0 +1,13 @@
+plugins {
+    id 'java-library'
+}
+
+description = 'DSL, Template & Expression Engine Starter Bundle: Pratt Expression Parser, Mustache Template Engine, JsonLogic Rule Evaluator, Conventional Commit Parser, and Mermaid Diagram Builder'
+
+dependencies {
+    api project(':modules:skill-dsl-pratt-expression-parser')
+    api project(':modules:skill-dsl-mustache-template-engine')
+    api project(':modules:skill-dsl-json-logic-rule-evaluator')
+    api project(':modules:skill-dsl-conventional-commit-parser')
+    api project(':modules:skill-dsl-mermaid-diagram-builder')
+}
