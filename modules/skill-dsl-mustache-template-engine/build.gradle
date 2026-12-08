@@ -1,0 +1,1 @@
+description = 'Pure Java 21 Mustache Template Engine (HTML-escaped {{var}}, raw {{{var}}}, dotted paths, sections, inverted sections, comments)'

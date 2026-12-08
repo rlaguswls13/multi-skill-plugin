@@ -1,0 +1,1 @@
+description = 'Kahn Topological Sorter with deterministic lexicographical tie-breaking, dependency level grouping, and cycle-member reporting in pure Java 21'
