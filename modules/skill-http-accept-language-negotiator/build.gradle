@@ -1,0 +1,1 @@
+description = 'RFC 9110 Accept-Language parser and quality-value (q=0.0..1.0) locale negotiator with prefix fallback in pure Java 21'

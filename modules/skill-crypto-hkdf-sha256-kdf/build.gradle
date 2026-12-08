@@ -1,0 +1,1 @@
+description = 'RFC 5869 HKDF-SHA256 & HKDF-SHA512 Key Derivation Function (extract, expand, deriveKey) in pure Java 21'

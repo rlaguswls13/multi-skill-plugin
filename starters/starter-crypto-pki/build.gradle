@@ -1,0 +1,13 @@
+plugins {
+    id 'java-library'
+}
+
+description = 'Crypto & PKI Starter Bundle: RFC 5869 HKDF, Shamir Secret Sharing GF(256), RFC 4226 HOTP, SHA-256 Merkle Tree Proofs, and Stripe-style Prefixed API Keys'
+
+dependencies {
+    api project(':modules:skill-crypto-hkdf-sha256-kdf')
+    api project(':modules:skill-crypto-shamir-secret-sharing')
+    api project(':modules:skill-crypto-hotp-rfc4226-generator')
+    api project(':modules:skill-crypto-merkle-tree-proof-builder')
+    api project(':modules:skill-crypto-api-key-prefixed-generator')
+}
