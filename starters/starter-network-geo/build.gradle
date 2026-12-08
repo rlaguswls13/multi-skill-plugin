@@ -1,0 +1,13 @@
+plugins {
+    id 'java-library'
+}
+
+description = 'Network, DNS, IP, Socket & Geocoding Starter Bundle: IPv4 Range Splitter, GDPR IP Anonymizer, Public Suffix Matcher, RFC 3492 IDN Punycode Codec, and WGS-84 Geo Bounding Box Calculator'
+
+dependencies {
+    api project(':modules:skill-net-ipv4-range-splitter')
+    api project(':modules:skill-net-ip-anonymizer-masker')
+    api project(':modules:skill-net-domain-public-suffix-matcher')
+    api project(':modules:skill-net-idn-punycode-rfc3492-codec')
+    api project(':modules:skill-net-geo-bounding-box-calculator')
+}

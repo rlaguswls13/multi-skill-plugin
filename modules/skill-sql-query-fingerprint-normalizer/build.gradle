@@ -1,0 +1,1 @@
+description = 'SQL query fingerprint normalizer (comment stripping, literal/IN-list folding, whitespace canonicalization, SHA-256 ID) in pure Java 21'

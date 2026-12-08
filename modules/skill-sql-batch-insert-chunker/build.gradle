@@ -1,0 +1,1 @@
+description = 'Multi-row parameterized SQL INSERT batch chunker respecting max batch size and JDBC bind parameter limits in pure Java 21'
