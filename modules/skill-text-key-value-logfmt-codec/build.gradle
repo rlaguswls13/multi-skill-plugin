@@ -1,0 +1,1 @@
+description = 'Structured logfmt key=value parser and serializer with quote/escape handling and insertion-order preservation in pure Java 21'

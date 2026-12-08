@@ -1,0 +1,1 @@
+description = 'Pure Java 21 LZ4 Block Compressor & Decompressor (standard LZ4 block format + length-prefixed framing) with zero runtime dependencies'

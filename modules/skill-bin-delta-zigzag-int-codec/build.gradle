@@ -1,0 +1,1 @@
+description = 'Pure Java 21 Time-Series Integer/Long Delta + ZigZag + LEB128 Varint Compressor & Decompressor with zero runtime dependencies'

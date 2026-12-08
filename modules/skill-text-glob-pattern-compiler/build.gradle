@@ -1,0 +1,1 @@
+description = 'High-performance gitignore-style glob pattern compiler supporting *, **, ?, character classes, and brace expansion without regex backtracking in pure Java 21'

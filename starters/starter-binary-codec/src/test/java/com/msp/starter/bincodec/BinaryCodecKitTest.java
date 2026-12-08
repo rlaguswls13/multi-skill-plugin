@@ -1,0 +1,124 @@
+package com.msp.starter.bincodec;
+
+import org.junit.jupiter.api.Test;
+
+import java.nio.ByteBuffer;
+import java.nio.charset.StandardCharsets;
+import java.util.Arrays;
+import java.util.UUID;
+
+import static org.junit.jupiter.api.Assertions.*;
+
+class BinaryCodecKitTest {
+
+    @Test
+    void lz4BlockAndFramedRoundTripViaFacade() {
+        byte[] payload = "sensor-batch-telemetry-payload-2026,".repeat(30).getBytes(StandardCharsets.UTF_8);
+
+        byte[] rawBlock = BinaryCodecKit.lz4CompressBlock(payload);
+        assertTrue(rawBlock.length < payload.length / 4);
+        assertArrayEquals(payload, BinaryCodecKit.lz4DecompressBlock(rawBlock, payload.length));
+
+        byte[] framed = BinaryCodecKit.lz4CompressFramed(payload);
+        assertArrayEquals(payload, BinaryCodecKit.lz4DecompressFramed(framed));
+    }
+
+    @Test
+    void deltaZigZagIntAndLongRoundTripViaFacade() {
+        int[] metrics = {100, 102, 99, 105, 101, 98, Integer.MAX_VALUE, Integer.MIN_VALUE};
+        byte[] packedInts = BinaryCodecKit.encodeDeltaInts(metrics);
+        assertArrayEquals(metrics, BinaryCodecKit.decodeDeltaInts(packedInts));
+
+        long[] timestamps = {1_733_670_000_000L, 1_733_670_001_000L, 1_733_670_002_000L, 1_733_670_003_500L};
+        byte[] packedLongs = BinaryCodecKit.encodeDeltaLongs(timestamps);
+        assertArrayEquals(timestamps, BinaryCodecKit.decodeDeltaLongs(packedLongs));
+    }
+
+    @Test
+    void cobsZeroByteFreeFramingViaFacade() {
+        byte[] binary = new byte[]{0x00, 0x11, 0x00, 0x22, 0x33, 0x00, 0x00, (byte) 0xFF};
+        byte[] encoded = BinaryCodecKit.cobsEncode(binary);
+        for (byte b : encoded) {
+            assertNotEquals(0x00, b);
+        }
+        assertArrayEquals(binary, BinaryCodecKit.cobsDecode(encoded));
+
+        byte[] frame = BinaryCodecKit.cobsEncodeFrame(binary);
+        assertEquals(0x00, frame[frame.length - 1]);
+        assertArrayEquals(binary, BinaryCodecKit.cobsDecodeFrame(frame));
+    }
+
+    @Test
+    void xxHash32And64ReferenceVectorsViaFacade() {
+        assertEquals(0x02CC5D05, BinaryCodecKit.xxHash32(new byte[0]));
+        assertEquals("02cc5d05", BinaryCodecKit.xxHash32Hex(new byte[0], 0));
+        assertEquals(0xEF46DB3751D8E999L, BinaryCodecKit.xxHash64(new byte[0]));
+        assertEquals("ef46db3751d8e999", BinaryCodecKit.xxHash64Hex(new byte[0], 0L));
+    }
+
+    @Test
+    void uuidV7AndV8LifecycleViaFacade() {
+        UUID first = BinaryCodecKit.nextUuidV7();
+        UUID second = BinaryCodecKit.nextUuidV7();
+        assertTrue(second.toString().compareTo(first.toString()) > 0);
+        assertEquals(7, first.version());
+
+        long ts = 1_733_670_000_000L;
+        UUID fixed = BinaryCodecKit.uuidV7At(ts);
+        assertEquals(ts, BinaryCodecKit.extractUuidV7Timestamp(fixed));
+        assertEquals(ts, BinaryCodecKit.extractUuidV7Instant(fixed).toEpochMilli());
+
+        UUID custom = BinaryCodecKit.buildUuidV8(0xABCD_1234_5678L, 0x321, 0x1122_3344_5566_7788L);
+        assertEquals(8, custom.version());
+        assertEquals(custom, BinaryCodecKit.uuidFromBytes(BinaryCodecKit.uuidToBytes(custom)));
+    }
+
+    @Test
+    void endToEndTelemetryWirePacketPipeline() {
+        // 1. Generate time-ordered message ID (UUIDv7)
+        UUID packetId = BinaryCodecKit.nextUuidV7();
+        byte[] idBytes = BinaryCodecKit.uuidToBytes(packetId);
+
+        // 2. Pack time-series sensor readings with Delta + ZigZag + Varint
+        long[] readings = new long[120];
+        for (int i = 0; i < readings.length; i++) {
+            readings[i] = 50_000L + (i * 10L) + ((i % 4 == 0) ? -3L : 2L);
+        }
+        byte[] packedReadings = BinaryCodecKit.encodeDeltaLongs(readings);
+
+        // 3. Compress packed telemetry with LZ4 framed codec
+        byte[] compressed = BinaryCodecKit.lz4CompressFramed(packedReadings);
+
+        // 4. Assemble wire body [16B UUIDv7 | compressed] and append 8B xxHash64 checksum
+        byte[] body = new byte[16 + compressed.length];
+        System.arraycopy(idBytes, 0, body, 0, 16);
+        System.arraycopy(compressed, 0, body, 16, compressed.length);
+        long checksum = BinaryCodecKit.xxHash64(body, 0x2026L);
+
+        ByteBuffer wireBuf = ByteBuffer.allocate(body.length + 8);
+        wireBuf.put(body);
+        wireBuf.putLong(checksum);
+
+        // 5. Frame with COBS (guaranteed 0x00 only at end of packet)
+        byte[] wireFrame = BinaryCodecKit.cobsEncodeFrame(wireBuf.array());
+        assertEquals(0x00, wireFrame[wireFrame.length - 1]);
+        for (int i = 0; i < wireFrame.length - 1; i++) {
+            assertNotEquals(0x00, wireFrame[i]);
+        }
+
+        // --- Receiver side ---
+        byte[] decodedWire = BinaryCodecKit.cobsDecodeFrame(wireFrame);
+        ByteBuffer rxBuf = ByteBuffer.wrap(decodedWire);
+        byte[] rxBody = new byte[decodedWire.length - 8];
+        rxBuf.get(rxBody);
+        long rxChecksum = rxBuf.getLong();
+
+        assertEquals(rxChecksum, BinaryCodecKit.xxHash64(rxBody, 0x2026L));
+        UUID rxPacketId = BinaryCodecKit.uuidFromBytes(Arrays.copyOfRange(rxBody, 0, 16));
+        assertEquals(packetId, rxPacketId);
+
+        byte[] rxDecompressed = BinaryCodecKit.lz4DecompressFramed(Arrays.copyOfRange(rxBody, 16, rxBody.length));
+        long[] rxReadings = BinaryCodecKit.decodeDeltaLongs(rxDecompressed);
+        assertArrayEquals(readings, rxReadings);
+    }
+}
