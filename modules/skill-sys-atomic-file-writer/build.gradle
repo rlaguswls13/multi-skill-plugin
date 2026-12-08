@@ -1,0 +1,1 @@
+description = 'Crash-safe atomic file writer using sibling temp file, FileChannel.force(true) fsync, and atomic replace'

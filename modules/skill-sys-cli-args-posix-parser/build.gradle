@@ -1,0 +1,1 @@
+description = 'POSIX/GNU CLI argument parser supporting --key=value, --flag, -abc bundled flags, -- separator, and subcommands'

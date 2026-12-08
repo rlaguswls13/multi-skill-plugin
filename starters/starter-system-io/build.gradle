@@ -1,0 +1,13 @@
+plugins {
+    id 'java-library'
+}
+
+description = 'System, OS Process, File I/O & Storage Starter Bundle: Atomic File Writer, CRC32 Write-Ahead Log, Path Traversal Jail Guard, .env Parser, and POSIX CLI Args Parser'
+
+dependencies {
+    api project(':modules:skill-sys-atomic-file-writer')
+    api project(':modules:skill-sys-wal-append-only-log')
+    api project(':modules:skill-sys-path-traversal-jail-guard')
+    api project(':modules:skill-sys-dotenv-file-parser-loader')
+    api project(':modules:skill-sys-cli-args-posix-parser')
+}

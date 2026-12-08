@@ -1,0 +1,1 @@
+description = '.env file parser and loader supporting comments, quotes, multiline values, export prefix, and variable interpolation'

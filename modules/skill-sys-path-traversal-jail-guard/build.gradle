@@ -1,0 +1,1 @@
+description = 'Chroot-style path traversal guard preventing ../, null bytes, absolute path escapes, and symlink escapes'
