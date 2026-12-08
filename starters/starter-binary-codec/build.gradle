@@ -1,0 +1,13 @@
+plugins {
+    id 'java-library'
+}
+
+description = 'Binary, Encoding, Compression & Serialization Starter Bundle: LZ4 Block Codec, Delta+ZigZag+Varint Codec, COBS Byte Stuffing, xxHash32/xxHash64, and RFC 9562 UUIDv7/UUIDv8'
+
+dependencies {
+    api project(':modules:skill-bin-lz4-block-frame-codec')
+    api project(':modules:skill-bin-delta-zigzag-int-codec')
+    api project(':modules:skill-bin-cobs-byte-stuffing-codec')
+    api project(':modules:skill-bin-xxhash32-xxhash64-lite')
+    api project(':modules:skill-bin-uuid-v7-v8-rfc9562-codec')
+}

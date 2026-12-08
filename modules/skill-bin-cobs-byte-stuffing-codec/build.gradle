@@ -1,0 +1,1 @@
+description = 'Pure Java 21 Consistent Overhead Byte Stuffing (COBS) Encoder & Decoder guaranteeing zero 0x00 bytes in encoded frames'
