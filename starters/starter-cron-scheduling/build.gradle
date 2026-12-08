@@ -1,0 +1,13 @@
+plugins {
+    id 'java-library'
+}
+
+description = 'Scheduling, Cron, Calendar, Timezone & SLA Starter Bundle: Working-Hours SLA Timer, Human Duration Parser/Formatter, Hybrid Logical Clock (HLC), Billing Cycle & Proration, and SLO Error Budget Burn Rate'
+
+dependencies {
+    api project(':modules:skill-time-working-hours-sla-timer')
+    api project(':modules:skill-time-duration-human-parser')
+    api project(':modules:skill-time-hybrid-logical-clock-hlc')
+    api project(':modules:skill-time-billing-cycle-proration')
+    api project(':modules:skill-time-sla-error-budget-burn-rate')
+}

@@ -1,0 +1,1 @@
+description = 'Append-only Write-Ahead Log (WAL) with CRC32 checksums, sequential replay, and corrupted tail recovery'

@@ -1,0 +1,1 @@
+description = 'Distributed causal Hybrid Logical Clock (HLC: 48-bit physical ms + 16-bit logical counter + nodeId) with total ordering and compact hex/ISO codec in pure Java 21'

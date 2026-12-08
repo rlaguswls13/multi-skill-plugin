@@ -1,0 +1,1 @@
+description = 'Subscription billing anchor calculator with month-end clamping and exact BigDecimal daily proration calculator in pure Java 21'
