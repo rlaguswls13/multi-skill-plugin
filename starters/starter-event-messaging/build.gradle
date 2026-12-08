@@ -1,0 +1,13 @@
+plugins {
+    id 'java-library'
+}
+
+description = 'Messaging, Event Sourcing, CQRS & Workflows Starter Bundle: CloudEvents v1.0 Codec, Topic Wildcard Router, Declarative FSM Engine, Parallel DAG Workflow Executor, and Idempotent Consumer Store'
+
+dependencies {
+    api project(':modules:skill-msg-cloudevents-v1-codec')
+    api project(':modules:skill-msg-topic-wildcard-router')
+    api project(':modules:skill-msg-state-machine-fsm-engine')
+    api project(':modules:skill-msg-dag-workflow-executor')
+    api project(':modules:skill-msg-idempotent-consumer-store')
+}

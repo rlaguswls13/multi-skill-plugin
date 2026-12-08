@@ -1,0 +1,1 @@
+description = 'S3-FIFO (Small 10% + Main 90% + Ghost queue) scan-resistant cache eviction engine in pure Java 21'

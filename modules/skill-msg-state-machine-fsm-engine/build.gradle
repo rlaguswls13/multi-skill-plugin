@@ -1,0 +1,1 @@
+description = 'Declarative finite state machine (FSM) engine with typed states/events, guard predicates, entry/exit/transition actions, and transition audit log in pure Java 21'

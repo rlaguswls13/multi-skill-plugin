@@ -1,0 +1,1 @@
+description = 'O(log N) Fenwick Tree (Binary Indexed Tree) with point add/set, prefix/range sum, and binary-lifting lower bound in pure Java 21'

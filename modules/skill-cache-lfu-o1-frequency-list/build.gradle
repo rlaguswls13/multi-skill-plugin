@@ -1,0 +1,1 @@
+description = 'Strict O(1) LFU (Least Frequently Used with LRU tie-breaker) cache using doubly-linked frequency buckets in pure Java 21'
