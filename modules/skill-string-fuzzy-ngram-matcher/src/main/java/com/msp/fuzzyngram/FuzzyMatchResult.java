@@ -1,4 +1,4 @@
-package com.msp.fuzzysearch;
+package com.msp.fuzzyngram;
 
 import java.util.Objects;
 

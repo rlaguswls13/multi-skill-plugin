@@ -1,4 +1,4 @@
-package com.msp.fuzzysearch;
+package com.msp.fuzzyngram;
 
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
