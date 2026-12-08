@@ -1,0 +1,1 @@
+description = 'Multi-layer priority configuration resolver (DEFAULT < FILE < ENV < OVERRIDE) with typed getters, provenance tracking, and fail-fast validation in pure Java 21'

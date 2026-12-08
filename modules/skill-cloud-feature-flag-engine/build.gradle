@@ -1,0 +1,1 @@
+description = 'Local feature flag evaluation engine with kill-switches, allow/deny lists, attribute targeting rules, and deterministic SHA-256 percentage rollouts in pure Java 21'

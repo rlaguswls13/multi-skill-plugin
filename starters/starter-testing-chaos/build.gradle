@@ -1,0 +1,13 @@
+plugins {
+    id 'java-library'
+}
+
+description = 'Testing, Chaos & QA Engineering Starter Bundle: Time-Travel Clock, Soft Assertions, Pairwise Combinatorial Generator, Chaos Exception Monkey, and Ephemeral Port Allocator'
+
+dependencies {
+    api project(':modules:skill-test-clock-time-travel-driver')
+    api project(':modules:skill-test-soft-assertion-collector')
+    api project(':modules:skill-test-pairwise-combinatorial')
+    api project(':modules:skill-test-chaos-exception-monkey')
+    api project(':modules:skill-test-port-ephemeral-allocator')
+}

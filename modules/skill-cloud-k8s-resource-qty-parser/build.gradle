@@ -1,0 +1,1 @@
+description = 'Kubernetes resource quantity parser & exact BigDecimal/BigInteger arithmetic (millicores, BinarySI, DecimalSI, canonical formatting) in pure Java 21'
