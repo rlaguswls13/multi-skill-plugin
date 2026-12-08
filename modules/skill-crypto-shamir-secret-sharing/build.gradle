@@ -1,0 +1,1 @@
+description = 'Shamir Secret Sharing (t, n) over GF(256) with Lagrange interpolation and portable share encoding in pure Java 21'

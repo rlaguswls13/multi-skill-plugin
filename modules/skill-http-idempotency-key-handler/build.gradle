@@ -1,0 +1,1 @@
+description = 'IETF Idempotency-Key state manager with 409 conflict detection, 422 payload fingerprint mismatch, response replay, and TTL expiration in pure Java 21'

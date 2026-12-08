@@ -1,0 +1,1 @@
+description = 'RFC 9111 HTTP Cache-Control directive parser, builder, and freshness/staleness evaluator in pure Java 21'

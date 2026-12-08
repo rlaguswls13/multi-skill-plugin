@@ -1,0 +1,1 @@
+description = 'W3C Trace Context traceparent (00-traceId-parentId-flags) and tracestate parser, validator, generator, and child span codec in pure Java 21'
