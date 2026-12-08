@@ -1,0 +1,1 @@
+description = 'RFC 9110 HTTP Vary header parser (* uncacheable check) and canonical SHA-256 cache key builder in pure Java 21'

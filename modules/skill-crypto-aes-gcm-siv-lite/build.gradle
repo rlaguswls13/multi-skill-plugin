@@ -1,0 +1,1 @@
+description = 'Nonce-misuse-resistant deterministic authenticated encryption (AES-GCM with HMAC-SHA256 synthetic IV) in pure Java 21'

@@ -1,6 +1,8 @@
 package com.msp.starter.sqlquery;
 
 import com.msp.sql.batchinsert.InsertChunk;
+import com.msp.sql.bulkupdate.BulkUpdateQuery;
+import com.msp.sql.dialecttrans.TargetDialect;
 import com.msp.sql.fingerprint.SqlFingerprint;
 import com.msp.sql.likeescape.LikePattern;
 import com.msp.sql.orderbyguard.NullsOrder;
@@ -9,8 +11,13 @@ import com.msp.sql.orderbyguard.SortDirection;
 import com.msp.sql.orderbyguard.SortSpec;
 import com.msp.sql.paging.PagedQuery;
 import com.msp.sql.paging.SqlDialect;
+import com.msp.sql.tenantguard.TenantGuardedQuery;
+import com.msp.sql.tenantguard.TenantIsolationException;
 import org.junit.jupiter.api.Test;
 
+import java.time.Instant;
+import java.time.LocalDate;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
@@ -118,5 +125,111 @@ class SqlQueryKitTest {
         SqlFingerprint fp = SqlQueryKit.fingerprintSql(paged.sql());
         assertTrue(fp.normalizedSql().contains("like ? escape ?"));
         assertEquals(64, fp.sha256Id().length());
+    }
+
+    // -------------------------------------------------------------------------
+    // Batch 2 Integration Tests
+    // -------------------------------------------------------------------------
+
+    @Test
+    void translatesDialectsViaFacade() {
+        String mysql = "SELECT `id`, IFNULL(`title`, 'untitled'), NOW() FROM `posts`";
+        assertEquals(
+                "SELECT \"id\", COALESCE(\"title\", 'untitled'), CURRENT_TIMESTAMP FROM \"posts\"",
+                SqlQueryKit.translateDialect(mysql, TargetDialect.POSTGRES));
+        assertEquals(
+                "SELECT [id], ISNULL([title], 'untitled'), GETDATE() FROM [posts]",
+                SqlQueryKit.translateDialect(mysql, TargetDialect.MSSQL));
+    }
+
+    @Test
+    void buildsBulkUpdateCaseQueryViaFacade() {
+        Map<Long, Integer> stockMap = new LinkedHashMap<>();
+        stockMap.put(101L, 50);
+        stockMap.put(102L, 0);
+
+        BulkUpdateQuery single = SqlQueryKit.bulkUpdateSingleColumn("inventory", "sku_id", "qty", stockMap);
+        assertEquals(
+                "UPDATE inventory SET qty = CASE sku_id WHEN ? THEN ? WHEN ? THEN ? END WHERE sku_id IN (?, ?)",
+                single.sql());
+        assertEquals(List.of(101L, 50, 102L, 0, 101L, 102L), single.parameters());
+
+        BulkUpdateQuery multi = SqlQueryKit.bulkUpdateForTable("inventory", "sku_id")
+                .columns("qty", "status")
+                .row(101L, Map.of("qty", 50, "status", "ACTIVE"))
+                .row(102L, Map.of("qty", 0))
+                .build();
+        assertTrue(multi.sql().contains("ELSE status END"));
+        assertEquals(2, multi.rowCount());
+    }
+
+    @Test
+    void injectsSoftDeleteFilterPreservingPrecedenceViaFacade() {
+        String sql = "SELECT u.id FROM users u WHERE u.role = 'ADMIN' OR u.role = 'STAFF' ORDER BY u.id LIMIT 10";
+        String filtered = SqlQueryKit.injectSoftDelete(sql, "u");
+
+        assertEquals(
+                "SELECT u.id FROM users u WHERE (u.role = 'ADMIN' OR u.role = 'STAFF') AND u.deleted_at IS NULL ORDER BY u.id LIMIT 10",
+                filtered);
+        assertTrue(SqlQueryKit.hasSoftDeleteFilter(filtered, "deleted_at"));
+    }
+
+    @Test
+    void enforcesAndVerifiesMultiTenantIsolationViaFacade() {
+        String unsafe = "DELETE FROM invoices WHERE status = ? OR overdue = true";
+        assertThrows(TenantIsolationException.class, () -> SqlQueryKit.verifyTenantIsolated(unsafe));
+
+        TenantGuardedQuery guarded = SqlQueryKit.injectTenantGuard(unsafe);
+        assertEquals(
+                "DELETE FROM invoices WHERE (status = ? OR overdue = true) AND tenant_id = ?",
+                guarded.sql());
+        assertTrue(guarded.injected());
+        assertEquals(2, guarded.tenantBindIndex());
+        assertTrue(SqlQueryKit.hasTenantPredicate(guarded.sql()));
+        assertDoesNotThrow(() -> SqlQueryKit.verifyTenantIsolated(guarded.sql()));
+    }
+
+    @Test
+    void inlinesBindParametersForDebugLoggingViaFacade() {
+        String sql = "SELECT * FROM audit_logs WHERE note = 'why?' AND actor = ? AND created_on = ? AND at = ? AND err = ?";
+        String logged = SqlQueryKit.inlineBindParams(
+                sql,
+                "O'Connor",
+                LocalDate.of(2026, 4, 8),
+                Instant.parse("2026-04-08T09:00:00Z"),
+                null
+        );
+
+        assertEquals(
+                "SELECT * FROM audit_logs WHERE note = 'why?' AND actor = 'O''Connor' AND created_on = '2026-04-08' "
+                        + "AND at = '2026-04-08T09:00:00Z' AND err = NULL",
+                logged);
+    }
+
+    @Test
+    void endToEndMultiTenantSoftDeleteDialectAndDebugLoggingWorkflow() {
+        // 1. Start from a MySQL-style SELECT with OR predicate
+        String rawMysql = "SELECT `o`.`id`, IFNULL(`o`.`memo`, 'none') FROM `orders` `o` WHERE `o`.`status` = ? OR `o`.`priority` = ? ORDER BY `o`.`id` DESC";
+
+        // 2. Translate to PostgreSQL
+        String pgSql = SqlQueryKit.translateDialect(rawMysql, TargetDialect.POSTGRES);
+
+        // 3. Inject soft-delete filter & multi-tenant guard
+        String withSoftDelete = SqlQueryKit.injectSoftDelete(pgSql, "o");
+        TenantGuardedQuery guarded = SqlQueryKit.injectTenantGuard(withSoftDelete, "o");
+        SqlQueryKit.verifyTenantIsolated(guarded.sql());
+
+        // 4. Paginate for PostgreSQL
+        PagedQuery paged = SqlQueryKit.paginateParameterized(guarded.sql(), SqlDialect.POSTGRES, 20, 0);
+
+        // 5. Render debug SQL log with all 5 bound parameters
+        String debugSql = SqlQueryKit.inlineBindParams(
+                paged.sql(),
+                "PAID", 1, 9001L, 20L, 0L);
+
+        assertTrue(debugSql.contains("COALESCE(\"o\".\"memo\", 'none')"));
+        assertTrue(debugSql.contains("o.deleted_at IS NULL"));
+        assertTrue(debugSql.contains("o.tenant_id = 9001"));
+        assertTrue(debugSql.endsWith("LIMIT 20 OFFSET 0"));
     }
 }

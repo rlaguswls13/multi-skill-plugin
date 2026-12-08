@@ -1,0 +1,1 @@
+description = 'RFC 6266 / RFC 5987 Content-Disposition (inline/attachment, ASCII fallback + UTF-8 filename*) builder and parser in pure Java 21'

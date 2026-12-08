@@ -2,9 +2,11 @@
 
 > **HTTP & Web Protocol Starter Bundle — RFC 9111 Cache-Control, RFC 9110 Accept-Language, IETF Idempotency-Key, Multi-Provider Webhook Signatures (GitHub/Stripe/Slack), and W3C Trace Context**
 
-Zero-dependency Java 21 domain starter aggregating 5 production-grade HTTP protocol modules behind the unified `HttpProtocolKit` facade.
+Zero-dependency Java 21 domain starter aggregating **10 production-grade HTTP protocol modules** (Batch 1 + Batch 2) behind the unified `HttpProtocolKit` facade.
 
 ## Included Modules
+
+### Batch 1
 | Module | Package | Capability |
 |---|---|---|
 | `skill-http-cache-control-rfc9111-parser` | `com.msp.http.cachecontrol` | RFC 9111 `Cache-Control` parser, builder, shared/private freshness & SWR evaluator |
@@ -12,6 +14,15 @@ Zero-dependency Java 21 domain starter aggregating 5 production-grade HTTP proto
 | `skill-http-idempotency-key-handler` | `com.msp.http.idempotency` | IETF `Idempotency-Key` state machine (`409` conflict, `422` payload mismatch, replay, TTL) |
 | `skill-http-webhook-signature-verifier` | `com.msp.http.webhooksig` | Constant-time HMAC-SHA256 sign/verify for GitHub, Stripe (multi-`v1` + replay window), Slack |
 | `skill-http-traceparent-w3c-codec` | `com.msp.http.traceparent` | W3C Trace Context `traceparent` / `tracestate` parser, validator, generator & child span codec |
+
+### Batch 2
+| Module | Package | Capability |
+|---|---|---|
+| `skill-http-accept-encoding-negotiator` | `com.msp.http.acceptenc` | RFC 9110 `Accept-Encoding` (`br`, `zstd`, `gzip`, `deflate`, `identity`, `*`, `q=0`) negotiator |
+| `skill-http-vary-header-cache-key` | `com.msp.http.varykey` | RFC 9110 `Vary` parser (`*` uncacheable check) & canonical SHA-256 request cache key builder |
+| `skill-http-content-disposition-rfc6266` | `com.msp.http.contentdisp` | RFC 6266 / RFC 5987 `Content-Disposition` (`inline`/`attachment`, ASCII fallback + UTF-8 `filename*`) |
+| `skill-http-content-range-rfc9110-codec` | `com.msp.http.contentrange` | RFC 9110 `Content-Range` (`bytes 0-499/1234`, `bytes */1234`, `bytes 0-499/*`) codec & validator |
+| `skill-http-prefer-header-rfc7240-parser` | `com.msp.http.prefer` | RFC 7240 `Prefer` & `Preference-Applied` parser (`respond-async`, `return`, `wait`, `handling`, params) |
 
 ## Gradle Dependency
 ```groovy
@@ -65,6 +76,29 @@ var child = HttpProtocolKit.parseTraceContext(
         "00-4bf92f3577b34da6a3ce929d0e0e4736-00f067aa0ba902b7-01",
         "rojo=00f067aa0ba902b7"
 ).createChild().withState("gateway", "edge-1");
+
+// 6. RFC 9110 Accept-Encoding Negotiation (Batch 2)
+var enc = HttpProtocolKit.negotiateEncoding("br;q=0, zstd;q=0.9, gzip;q=0.8", List.of("br", "zstd", "gzip"));
+// -> selectedEncoding="zstd", toContentEncodingHeader()="zstd"
+
+// 7. RFC 9110 Vary-Aware SHA-256 Cache Key (Batch 2)
+var cacheKey = HttpProtocolKit.buildVaryCacheKey(
+        "GET", "/cdn/app.js", "Accept-Encoding, Accept-Language",
+        Map.of("Accept-Encoding", "zstd", "Accept-Language", "ko-KR"));
+// -> cacheable=true, 64-char SHA-256 hex key
+
+// 8. RFC 6266 / RFC 5987 Content-Disposition (Batch 2)
+String dispHeader = HttpProtocolKit.attachmentDisposition("2026년_보고서.pdf").toHeaderValue();
+// -> attachment; filename="2026_.pdf"; filename*=UTF-8''2026%EB%85%84_%EB%B3%B4%EA%B3%A0%EC%84%9C.pdf
+
+// 9. RFC 9110 Content-Range Codec (Batch 2)
+var range = HttpProtocolKit.evaluateByteRange(0, 499, 1234);
+// -> "bytes 0-499/1234" (HTTP 206, rangeLength=500)
+
+// 10. RFC 7240 Prefer & Preference-Applied (Batch 2)
+var applied = HttpProtocolKit.buildPreferenceApplied(
+        "respond-async, return=minimal, wait=10", List.of("return", "wait"));
+// -> "return=minimal, wait=10"
 ```
 
 ## Standalone Single-Skill JAR Extraction

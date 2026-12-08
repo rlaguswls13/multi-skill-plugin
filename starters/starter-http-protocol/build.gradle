@@ -2,12 +2,19 @@ plugins {
     id 'java-library'
 }
 
-description = 'HTTP & Web Protocol Starter Bundle: RFC 9111 Cache-Control, RFC 9110 Accept-Language, IETF Idempotency-Key, Multi-Provider Webhook Signature, and W3C Trace Context'
+description = 'HTTP & Web Protocol Starter Bundle (10 modules): Cache-Control, Accept-Language, Idempotency-Key, Webhook Signature, W3C Trace Context, Accept-Encoding, Vary Cache Key, Content-Disposition, Content-Range, and Prefer/Preference-Applied'
 
 dependencies {
+    // Batch 1
     api project(':modules:skill-http-cache-control-rfc9111-parser')
     api project(':modules:skill-http-accept-language-negotiator')
     api project(':modules:skill-http-idempotency-key-handler')
     api project(':modules:skill-http-webhook-signature-verifier')
     api project(':modules:skill-http-traceparent-w3c-codec')
+    // Batch 2
+    api project(':modules:skill-http-accept-encoding-negotiator')
+    api project(':modules:skill-http-vary-header-cache-key')
+    api project(':modules:skill-http-content-disposition-rfc6266')
+    api project(':modules:skill-http-content-range-rfc9110-codec')
+    api project(':modules:skill-http-prefer-header-rfc7240-parser')
 }

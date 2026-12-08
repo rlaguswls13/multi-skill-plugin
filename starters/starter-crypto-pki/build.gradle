@@ -2,7 +2,7 @@ plugins {
     id 'java-library'
 }
 
-description = 'Crypto & PKI Starter Bundle: RFC 5869 HKDF, Shamir Secret Sharing GF(256), RFC 4226 HOTP, SHA-256 Merkle Tree Proofs, and Stripe-style Prefixed API Keys'
+description = 'Crypto & PKI Starter Bundle: HKDF, Shamir Secret Sharing, HOTP, Merkle Tree, Prefixed API Keys, PBKDF2-SHA512 Tuned Hasher, AES-GCM-SIV-Lite, ChaCha20-Poly1305, DEK/KEK Envelope Encryption, and WebAuthn AuthenticatorData Parser'
 
 dependencies {
     api project(':modules:skill-crypto-hkdf-sha256-kdf')
@@ -10,4 +10,9 @@ dependencies {
     api project(':modules:skill-crypto-hotp-rfc4226-generator')
     api project(':modules:skill-crypto-merkle-tree-proof-builder')
     api project(':modules:skill-crypto-api-key-prefixed-generator')
+    api project(':modules:skill-crypto-pbkdf2-tuned-hasher')
+    api project(':modules:skill-crypto-aes-gcm-siv-lite')
+    api project(':modules:skill-crypto-chacha20-poly1305-codec')
+    api project(':modules:skill-crypto-envelope-encryption-kms')
+    api project(':modules:skill-crypto-webauthn-cbor-attestation')
 }

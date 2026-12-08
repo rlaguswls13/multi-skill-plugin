@@ -1,0 +1,1 @@
+description = 'Single-query parameterized bulk UPDATE ... SET col = CASE id WHEN ? THEN ? ... END WHERE id IN (?, ...) SQL builder in pure Java 21'

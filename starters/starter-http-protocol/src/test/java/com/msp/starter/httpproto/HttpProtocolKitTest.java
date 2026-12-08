@@ -1,13 +1,22 @@
 package com.msp.starter.httpproto;
 
+import com.msp.http.acceptenc.EncodingNegotiationResult;
 import com.msp.http.acceptlang.NegotiationResult;
 import com.msp.http.cachecontrol.CacheControl;
 import com.msp.http.cachecontrol.CacheFreshnessResult;
+import com.msp.http.contentdisp.ContentDisposition;
+import com.msp.http.contentdisp.DispositionType;
+import com.msp.http.contentrange.ContentRange;
 import com.msp.http.idempotency.CachedHttpResponse;
 import com.msp.http.idempotency.IdempotencyDecision;
 import com.msp.http.idempotency.IdempotencyKeyManager;
+import com.msp.http.prefer.HandlingPreference;
+import com.msp.http.prefer.PreferHeader;
+import com.msp.http.prefer.PreferenceAppliedHeader;
+import com.msp.http.prefer.ReturnPreference;
 import com.msp.http.traceparent.TraceContext;
 import com.msp.http.traceparent.TraceParent;
+import com.msp.http.varykey.CacheKeyResult;
 import com.msp.http.webhooksig.WebhookSignatureVerifier;
 import com.msp.http.webhooksig.WebhookVerificationResult;
 import org.junit.jupiter.api.Test;
@@ -18,6 +27,8 @@ import java.time.Instant;
 import java.time.ZoneOffset;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
+import java.util.OptionalLong;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -124,5 +135,100 @@ class HttpProtocolKitTest {
         // 5. Confirm webhook response is marked non-cacheable
         CacheFreshnessResult freshness = HttpProtocolKit.evaluateCacheFreshness("no-store", 0, true);
         assertFalse(freshness.isStorable());
+    }
+
+    @Test
+    void acceptEncodingNegotiationThroughFacade() {
+        EncodingNegotiationResult res = HttpProtocolKit.negotiateEncoding(
+                "br;q=0, zstd;q=0.9, gzip;q=0.8",
+                List.of("br", "zstd", "gzip", "identity")
+        );
+        assertTrue(res.acceptable());
+        assertEquals(Optional.of("zstd"), res.selectedEncoding());
+        assertEquals(Optional.of("zstd"), res.toContentEncodingHeader());
+    }
+
+    @Test
+    void varyHeaderCacheKeyGenerationThroughFacade() {
+        CacheKeyResult k1 = HttpProtocolKit.buildVaryCacheKey(
+                "GET", "/cdn/bundle.js", "Accept-Encoding, Accept-Language",
+                Map.of("Accept-Encoding", "br", "Accept-Language", "ko-KR")
+        );
+        CacheKeyResult k2 = HttpProtocolKit.buildVaryCacheKey(
+                "get", "/cdn/bundle.js", "accept-language, accept-encoding",
+                Map.of("accept-language", "ko-KR", "accept-encoding", "br")
+        );
+        assertTrue(k1.cacheable());
+        assertEquals(k1.sha256Hex(), k2.sha256Hex());
+
+        CacheKeyResult uncacheable = HttpProtocolKit.buildVaryCacheKey("GET", "/cdn/bundle.js", "*", Map.of());
+        assertFalse(uncacheable.cacheable());
+    }
+
+    @Test
+    void contentDispositionUtf8DownloadThroughFacade() {
+        ContentDisposition built = HttpProtocolKit.attachmentDisposition("분기별_리포트.xlsx");
+        String header = built.toHeaderValue();
+        ContentDisposition parsed = HttpProtocolKit.parseContentDisposition(header);
+
+        assertEquals(DispositionType.ATTACHMENT, parsed.type());
+        assertEquals(Optional.of("분기별_리포트.xlsx"), parsed.effectiveFilename());
+    }
+
+    @Test
+    void contentRangeEvaluationAndParsingThroughFacade() {
+        ContentRange partial = HttpProtocolKit.evaluateByteRange(0, 499, 1234);
+        assertEquals("bytes 0-499/1234", partial.toHeaderValue());
+        assertEquals(206, partial.suggestedHttpStatus());
+        assertEquals(OptionalLong.of(500L), partial.rangeLength());
+
+        ContentRange parsed = HttpProtocolKit.parseContentRange("bytes */1234");
+        assertTrue(parsed.isUnsatisfied());
+        assertEquals(416, parsed.suggestedHttpStatus());
+    }
+
+    @Test
+    void preferAndPreferenceAppliedThroughFacade() {
+        PreferHeader prefer = HttpProtocolKit.parsePrefer(
+                "respond-async, return=minimal, wait=15, handling=lenient"
+        );
+        assertTrue(prefer.respondAsync());
+        assertEquals(Optional.of(ReturnPreference.MINIMAL), prefer.returnPreference());
+        assertEquals(OptionalLong.of(15L), prefer.waitSeconds());
+        assertEquals(Optional.of(HandlingPreference.LENIENT), prefer.handlingPreference());
+
+        PreferenceAppliedHeader applied = HttpProtocolKit.buildPreferenceApplied(
+                prefer.toHeaderValue(), List.of("return", "wait")
+        );
+        assertEquals("return=minimal, wait=15", applied.toHeaderValue());
+    }
+
+    @Test
+    void endToEndCdnFileDownloadPipelineBatch2() {
+        // 1. Negotiate compression encoding
+        String enc = HttpProtocolKit.negotiateBestEncoding("gzip, br;q=1.0", List.of("br", "gzip")).orElseThrow();
+        assertEquals("br", enc);
+
+        // 2. Compute Vary-aware CDN cache key
+        CacheKeyResult cacheKey = HttpProtocolKit.buildVaryCacheKey(
+                "GET", "/files/annual-report.pdf", "Accept-Encoding",
+                Map.of("Accept-Encoding", enc)
+        );
+        assertTrue(cacheKey.cacheable());
+        assertEquals(64, cacheKey.sha256Hex().length());
+
+        // 3. Build partial Content-Range response header
+        ContentRange range = HttpProtocolKit.evaluateByteRange(0, 1023, 5000);
+        assertEquals("bytes 0-1023/5000", range.toHeaderValue());
+
+        // 4. Build UTF-8 safe Content-Disposition header
+        String disp = HttpProtocolKit.attachmentDisposition("연간_보고서.pdf").toHeaderValue();
+        assertTrue(disp.contains("filename*=UTF-8''"));
+
+        // 5. Honor client Prefer header
+        PreferenceAppliedHeader applied = HttpProtocolKit.buildPreferenceApplied(
+                "return=representation, wait=5", List.of("return")
+        );
+        assertEquals("return=representation", applied.toHeaderValue());
     }
 }

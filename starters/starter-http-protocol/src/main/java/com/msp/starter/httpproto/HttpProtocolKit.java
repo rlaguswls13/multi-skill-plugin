@@ -1,5 +1,8 @@
 package com.msp.starter.httpproto;
 
+import com.msp.http.acceptenc.AcceptEncodingNegotiator;
+import com.msp.http.acceptenc.EncodingNegotiationResult;
+import com.msp.http.acceptenc.EncodingPreference;
 import com.msp.http.acceptlang.AcceptLanguageNegotiator;
 import com.msp.http.acceptlang.AcceptLanguageParser;
 import com.msp.http.acceptlang.LanguageRange;
@@ -7,16 +10,26 @@ import com.msp.http.acceptlang.NegotiationResult;
 import com.msp.http.cachecontrol.CacheControl;
 import com.msp.http.cachecontrol.CacheControlEvaluator;
 import com.msp.http.cachecontrol.CacheFreshnessResult;
+import com.msp.http.contentdisp.ContentDisposition;
+import com.msp.http.contentrange.ContentRange;
 import com.msp.http.idempotency.IdempotencyKeyManager;
+import com.msp.http.prefer.PreferHeader;
+import com.msp.http.prefer.PreferenceAppliedHeader;
 import com.msp.http.traceparent.TraceContext;
 import com.msp.http.traceparent.TraceParent;
 import com.msp.http.traceparent.TraceState;
+import com.msp.http.varykey.CacheKeyResult;
+import com.msp.http.varykey.VaryCacheKeyBuilder;
+import com.msp.http.varykey.VaryHeader;
 import com.msp.http.webhooksig.WebhookSignatureVerifier;
 import com.msp.http.webhooksig.WebhookVerificationResult;
 
 import java.time.Clock;
 import java.time.Duration;
+import java.util.Collection;
 import java.util.List;
+import java.util.Map;
+import java.util.Optional;
 
 /**
  * Unified zero-dependency facade for {@code starter-http-protocol} (Group G02: HTTP &amp; Web Protocol).
@@ -153,5 +166,98 @@ public final class HttpProtocolKit {
 
     public static TraceContext parseTraceContext(String traceParentHeader, String traceStateHeader) {
         return TraceContext.parse(traceParentHeader, traceStateHeader);
+    }
+
+    // ==================== 6. RFC 9110 Accept-Encoding ====================
+
+    public static List<EncodingPreference> parseAcceptEncoding(String acceptEncodingHeader) {
+        return AcceptEncodingNegotiator.parse(acceptEncodingHeader);
+    }
+
+    public static EncodingNegotiationResult negotiateEncoding(
+            String acceptEncodingHeader,
+            List<String> serverSupportedEncodings
+    ) {
+        return AcceptEncodingNegotiator.negotiate(acceptEncodingHeader, serverSupportedEncodings);
+    }
+
+    public static Optional<String> negotiateBestEncoding(
+            String acceptEncodingHeader,
+            List<String> serverSupportedEncodings
+    ) {
+        return AcceptEncodingNegotiator.negotiateBest(acceptEncodingHeader, serverSupportedEncodings);
+    }
+
+    // ==================== 7. RFC 9110 Vary Cache Key ====================
+
+    public static VaryHeader parseVary(String varyHeader) {
+        return VaryHeader.parse(varyHeader);
+    }
+
+    public static CacheKeyResult buildVaryCacheKey(
+            String method,
+            String normalizedUri,
+            String varyHeader,
+            Map<String, String> requestHeaders
+    ) {
+        return VaryCacheKeyBuilder.buildFromSingleValues(method, normalizedUri, varyHeader, requestHeaders);
+    }
+
+    public static CacheKeyResult buildVaryCacheKeyMulti(
+            String method,
+            String normalizedUri,
+            VaryHeader vary,
+            Map<String, List<String>> requestHeaders
+    ) {
+        return VaryCacheKeyBuilder.build(method, normalizedUri, vary, requestHeaders);
+    }
+
+    // ==================== 8. RFC 6266 / RFC 5987 Content-Disposition ====================
+
+    public static ContentDisposition attachmentDisposition(String filename) {
+        return ContentDisposition.attachment(filename);
+    }
+
+    public static ContentDisposition inlineDisposition(String filename) {
+        return ContentDisposition.inline(filename);
+    }
+
+    public static ContentDisposition parseContentDisposition(String headerValue) {
+        return ContentDisposition.parse(headerValue);
+    }
+
+    // ==================== 9. RFC 9110 Content-Range ====================
+
+    public static ContentRange parseContentRange(String headerValue) {
+        return ContentRange.parse(headerValue);
+    }
+
+    public static ContentRange contentRangeBytes(long firstPos, long lastPos, long completeLength) {
+        return ContentRange.bytes(firstPos, lastPos, completeLength);
+    }
+
+    public static ContentRange evaluateByteRange(long requestedStart, long requestedEnd, long totalLength) {
+        return ContentRange.forByteRangeRequest(requestedStart, requestedEnd, totalLength);
+    }
+
+    // ==================== 10. RFC 7240 Prefer & Preference-Applied ====================
+
+    public static PreferHeader parsePrefer(String preferHeader) {
+        return PreferHeader.parse(preferHeader);
+    }
+
+    public static PreferHeader.Builder preferBuilder() {
+        return PreferHeader.builder();
+    }
+
+    public static PreferenceAppliedHeader buildPreferenceApplied(
+            String preferHeader,
+            Collection<String> appliedPreferenceNames
+    ) {
+        return PreferHeader.parse(preferHeader).toPreferenceApplied(appliedPreferenceNames);
+    }
+
+    public static PreferenceAppliedHeader parsePreferenceApplied(String headerValue) {
+        return PreferenceAppliedHeader.parse(headerValue);
     }
 }

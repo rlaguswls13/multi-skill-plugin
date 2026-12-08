@@ -1,0 +1,1 @@
+description = 'RFC 9110 Content-Range (bytes 0-499/1234, bytes */1234, bytes 0-499/*) parser, validator, and builder in pure Java 21'

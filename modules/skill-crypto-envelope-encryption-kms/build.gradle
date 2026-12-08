@@ -1,0 +1,1 @@
+description = 'DEK/KEK Envelope Encryption engine with per-record AES-256-GCM DEK, pluggable KeyWrappingProvider, and zero-reencryption KEK rotation'
