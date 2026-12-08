@@ -1,0 +1,1 @@
+description = 'PBKDF2WithHmacSHA512 password hasher with self-tuning iteration calibration, PHC encoding, and constant-time verification'

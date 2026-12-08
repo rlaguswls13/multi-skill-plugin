@@ -1,0 +1,1 @@
+description = 'WebAuthn FIDO2 AuthenticatorData binary parser (rpIdHash, flags, signCount, attestedCredentialData, CBOR extensions) in pure Java 21'

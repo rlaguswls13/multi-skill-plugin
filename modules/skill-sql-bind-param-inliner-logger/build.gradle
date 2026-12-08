@@ -1,0 +1,1 @@
+description = 'Debugging-only PreparedStatement ? bind parameter inliner for readable SQL logging in pure Java 21'

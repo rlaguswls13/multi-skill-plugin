@@ -1,0 +1,1 @@
+description = 'Pure Java 21 Safe Socket Address Parser (host:port, [ipv6]:port, optional default port) with Zero-DNS Validation'

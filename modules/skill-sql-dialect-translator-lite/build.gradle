@@ -1,0 +1,1 @@
+description = 'Lightweight SQL dialect translator (IFNULL/NVL/COALESCE, NOW/CURRENT_TIMESTAMP/SYSDATE, identifier quotes, AUTO_INCREMENT/SERIAL) across MySQL, PostgreSQL, Oracle, and MSSQL in pure Java 21'

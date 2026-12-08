@@ -2,7 +2,7 @@ plugins {
     id 'java-library'
 }
 
-description = 'SQL & Relational Query Starter Bundle: Dialect Pagination Rewriter, Multi-Row Batch Insert Chunker, SQL Query Fingerprint Normalizer, Whitelist ORDER BY Guard, and LIKE Wildcard Escaper'
+description = 'SQL & Relational Query Starter Bundle (10 modules): Pagination Rewriter, Batch Insert Chunker, Fingerprint Normalizer, ORDER BY Guard, LIKE Escaper, Dialect Translator, Bulk Update CASE Builder, Soft-Delete Filter Injector, Multi-Tenant Guard, and Bind Param Inliner Logger'
 
 dependencies {
     api project(':modules:skill-sql-limit-offset-dialect-rewriter')
@@ -10,4 +10,9 @@ dependencies {
     api project(':modules:skill-sql-query-fingerprint-normalizer')
     api project(':modules:skill-sql-order-by-whitelist-guard')
     api project(':modules:skill-sql-like-wildcard-escaper')
+    api project(':modules:skill-sql-dialect-translator-lite')
+    api project(':modules:skill-sql-bulk-update-case-builder')
+    api project(':modules:skill-sql-soft-delete-filter-injector')
+    api project(':modules:skill-sql-tenant-id-predicate-injector')
+    api project(':modules:skill-sql-bind-param-inliner-logger')
 }
