@@ -1,0 +1,1 @@
+description = 'TOML v1.0.0 core parser and writer (tables, dotted keys, strings, numbers, booleans, arrays, comments) in pure Java 21'
