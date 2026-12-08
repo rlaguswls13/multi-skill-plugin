@@ -1,0 +1,1 @@
+description = 'Coalescing RangeSet merging overlapping and adjacent intervals with O(log N) lookup and splitting removal in pure Java 21'

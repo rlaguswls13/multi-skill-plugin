@@ -1,0 +1,1 @@
+description = 'Idempotent message consumer store with TTL expiration, injectable Clock, atomic tryProcess, and duplicate count metrics in pure Java 21'

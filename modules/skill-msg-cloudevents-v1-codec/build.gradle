@@ -1,0 +1,1 @@
+description = 'CNCF CloudEvents v1.0 envelope record, structured-mode JSON codec, and HTTP ce-* binary-mode header mapper in pure Java 21'

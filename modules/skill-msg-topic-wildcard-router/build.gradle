@@ -1,0 +1,1 @@
+description = 'AMQP/MQTT style hierarchical topic wildcard router supporting * (single segment) and # (multi-segment) subscriptions in pure Java 21'

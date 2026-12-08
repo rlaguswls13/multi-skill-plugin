@@ -1,0 +1,13 @@
+plugins {
+    id 'java-library'
+}
+
+description = 'Caching, Memory Management, Indexing & Data Structures Starter Bundle: S3-FIFO Cache, O(1) LFU Cache, Disjoint Set Union-Find, Fenwick Tree (BIT), and Coalescing RangeSet'
+
+dependencies {
+    api project(':modules:skill-cache-s3-fifo-eviction')
+    api project(':modules:skill-cache-lfu-o1-frequency-list')
+    api project(':modules:skill-ds-disjoint-set-union-find')
+    api project(':modules:skill-ds-fenwick-binary-indexed-tree')
+    api project(':modules:skill-ds-range-set-coalescing')
+}
