@@ -1,0 +1,13 @@
+plugins {
+    id 'java-library'
+}
+
+description = 'Data Formats & Diff/Patch Starter Bundle: TOML v1.0.0 Parser/Writer, RFC 7396 JSON Merge Patch, RFC 6901 JSON Pointer, RFC 8785 JCS Canonicalizer, and RFC 4180 Formula-Safe CSV'
+
+dependencies {
+    api project(':modules:skill-fmt-toml-v1-parser-writer')
+    api project(':modules:skill-fmt-json-merge-patch-rfc7396')
+    api project(':modules:skill-fmt-json-pointer-rfc6901-engine')
+    api project(':modules:skill-fmt-json-canonical-jcs-rfc8785')
+    api project(':modules:skill-fmt-csv-rfc4180-strict-writer')
+}
