@@ -1,0 +1,1 @@
+description = 'Rendezvous (Highest Random Weight / HRW) stateless distributed node selector supporting top-N replicas, dynamic membership, and weighted nodes in pure Java 21'

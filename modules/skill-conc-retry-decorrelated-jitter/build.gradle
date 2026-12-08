@@ -1,0 +1,1 @@
+description = 'AWS Decorrelated Jitter backoff calculator with Full/Equal jitter comparison modes and seedable PRNG in pure Java 21'

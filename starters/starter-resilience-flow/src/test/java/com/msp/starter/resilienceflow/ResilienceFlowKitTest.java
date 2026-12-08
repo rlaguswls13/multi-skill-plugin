@@ -1,0 +1,131 @@
+package com.msp.starter.resilienceflow;
+
+import com.msp.conc.aimd.AimdConcurrencyLimiter;
+import com.msp.conc.aimd.AimdConfig;
+import com.msp.conc.decorrelatedjitter.DecorrelatedJitterBackoff;
+import com.msp.conc.decorrelatedjitter.JitterStrategy;
+import com.msp.conc.fencinglock.FencingLease;
+import com.msp.conc.fencinglock.FencingLockManager;
+import com.msp.conc.fencinglock.FencingTokenGuard;
+import com.msp.conc.hrwhash.RendezvousHasher;
+import com.msp.conc.hrwhash.WeightedNode;
+import com.msp.conc.jumphash.KeyHashFunction;
+import org.junit.jupiter.api.Test;
+
+import java.time.Duration;
+import java.util.List;
+import java.util.concurrent.atomic.AtomicLong;
+
+import static org.junit.jupiter.api.Assertions.*;
+
+class ResilienceFlowKitTest {
+
+    @Test
+    void aimdLimiterAdaptsLimitViaFacade() {
+        AtomicLong clock = new AtomicLong(0L);
+        AimdConfig config = AimdConfig.of(2, 10, 4, 0.5, Duration.ofMillis(100));
+        AimdConcurrencyLimiter limiter = ResilienceFlowKit.aimdLimiter(config, clock::get);
+
+        try (AimdConcurrencyLimiter.Permit p = limiter.tryAcquire().orElseThrow()) {
+            clock.addAndGet(Duration.ofMillis(10).toNanos());
+            p.onSuccess();
+        }
+        assertEquals(5, limiter.currentLimit());
+
+        try (AimdConcurrencyLimiter.Permit p = limiter.tryAcquire().orElseThrow()) {
+            p.onDrop();
+        }
+        assertEquals(2, limiter.currentLimit());
+    }
+
+    @Test
+    void decorrelatedAndFullJitterBackoffWorkDeterministicallyViaFacade() {
+        DecorrelatedJitterBackoff dec = ResilienceFlowKit.decorrelatedJitter(100L, 4_000L, 2026L);
+        List<Long> schedule = dec.previewScheduleMillis(8);
+        assertEquals(8, schedule.size());
+        assertTrue(schedule.stream().allMatch(d -> d >= 100L && d <= 4_000L));
+
+        DecorrelatedJitterBackoff equal = ResilienceFlowKit.jitterBackoff(100L, 2_000L, JitterStrategy.EQUAL, 2026L);
+        long attempt3 = equal.delayForAttemptMillis(3); // expCap = 800, equal in [400, 800]
+        assertTrue(attempt3 >= 400L && attempt3 <= 800L);
+    }
+
+    @Test
+    void fencingLockAndStaleGuardProtectCriticalResourceViaFacade() {
+        FencingLockManager lockManager = ResilienceFlowKit.fencingLockManager();
+        FencingTokenGuard guard = ResilienceFlowKit.fencingTokenGuard();
+
+        long firstToken;
+        try (FencingLease lease1 = lockManager.acquire("account-100")) {
+            firstToken = lease1.token();
+            assertTrue(guard.validateAndAdvance("account-100", firstToken));
+        }
+
+        try (FencingLease lease2 = lockManager.acquire("account-100")) {
+            assertTrue(lease2.token() > firstToken);
+            assertTrue(guard.validateAndAdvance("account-100", lease2.token()));
+            assertFalse(guard.validateAndAdvance("account-100", firstToken));
+        }
+    }
+
+    @Test
+    void jumpConsistentHashRoutesKeysDeterministicallyViaFacade() {
+        int bucketSha = ResilienceFlowKit.jumpHash("tenant-alpha:user-9", 16);
+        int bucketFnv = ResilienceFlowKit.jumpHash("tenant-alpha:user-9", 16, KeyHashFunction.FNV1A_64);
+        int bucketLong = ResilienceFlowKit.jumpHash(987654321L, 16);
+
+        assertTrue(bucketSha >= 0 && bucketSha < 16);
+        assertTrue(bucketFnv >= 0 && bucketFnv < 16);
+        assertTrue(bucketLong >= 0 && bucketLong < 16);
+
+        List<String> shards = List.of("db-0", "db-1", "db-2", "db-3");
+        String shard = ResilienceFlowKit.selectJumpBucket("tenant-alpha:user-9", shards);
+        assertEquals(shard, ResilienceFlowKit.selectJumpBucket("tenant-alpha:user-9", shards));
+    }
+
+    @Test
+    void rendezvousHrwSelectsPrimaryAndWeightedReplicasViaFacade() {
+        List<WeightedNode> nodes = List.of(
+                WeightedNode.of("edge-seoul", 2.0),
+                WeightedNode.of("edge-tokyo", 1.5),
+                WeightedNode.of("edge-singapore", 1.0)
+        );
+        RendezvousHasher hasher = ResilienceFlowKit.weightedRendezvousHasher(nodes);
+
+        String primary = ResilienceFlowKit.selectRendezvousNode("video-chunk-44", nodes).orElseThrow();
+        List<String> replicas = ResilienceFlowKit.selectRendezvousReplicas("video-chunk-44", nodes, 2);
+
+        assertEquals(2, replicas.size());
+        assertEquals(primary, replicas.get(0));
+        assertEquals(primary, hasher.selectNode("video-chunk-44").orElseThrow());
+    }
+
+    @Test
+    void endToEndMicroserviceResiliencePipelineCombinesAllFiveSkills() {
+        // 1. Route order to shard (Jump Hash) and replica nodes (Rendezvous HRW)
+        String orderKey = "order:2026:99001";
+        int shard = ResilienceFlowKit.jumpHash(orderKey, 8);
+        RendezvousHasher cluster = ResilienceFlowKit.rendezvousHasher(List.of("node-a", "node-b", "node-c"));
+        List<String> targets = cluster.selectTopN(orderKey, 2);
+        assertEquals(2, targets.size());
+
+        // 2. Guard downstream call with AIMD concurrency limiter + Fencing Lock + Retry Backoff
+        AimdConcurrencyLimiter limiter = ResilienceFlowKit.aimdLimiter(1, 16, 4, 0.5, Duration.ofMillis(200));
+        FencingLockManager lockManager = ResilienceFlowKit.fencingLockManager();
+        FencingTokenGuard guard = ResilienceFlowKit.fencingTokenGuard();
+        DecorrelatedJitterBackoff.BackoffSession retry = ResilienceFlowKit.decorrelatedJitter(50L, 1_000L, 7L).newSession();
+
+        String lockKey = "shard-" + shard + ":" + orderKey;
+        try (AimdConcurrencyLimiter.Permit permit = limiter.tryAcquire().orElseThrow();
+             FencingLease lease = lockManager.acquire(lockKey)) {
+            assertTrue(guard.validateAndAdvance(lockKey, lease.token()));
+            long simulatedRetryDelay = retry.nextDelayMillis();
+            assertTrue(simulatedRetryDelay >= 50L && simulatedRetryDelay <= 150L);
+            permit.onSuccess();
+        }
+
+        assertEquals(0, limiter.inFlight());
+        assertEquals(5, limiter.currentLimit());
+        assertFalse(lockManager.isLocked(lockKey));
+    }
+}

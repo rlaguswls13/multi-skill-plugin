@@ -1,0 +1,13 @@
+plugins {
+    id 'java-library'
+}
+
+description = 'Resilience & Traffic Flow Starter Bundle: AIMD Concurrency Limiter, Decorrelated Jitter Backoff, Fencing Token Lock Manager, Jump Consistent Hasher, and Rendezvous HRW Hasher'
+
+dependencies {
+    api project(':modules:skill-conc-aimd-concurrency-limiter')
+    api project(':modules:skill-conc-retry-decorrelated-jitter')
+    api project(':modules:skill-conc-fencing-token-lock-manager')
+    api project(':modules:skill-conc-jump-consistent-hasher')
+    api project(':modules:skill-conc-rendezvous-hrw-hasher')
+}
