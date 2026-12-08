@@ -1,0 +1,13 @@
+plugins {
+    id 'java-library'
+}
+
+description = 'SQL & Relational Query Starter Bundle: Dialect Pagination Rewriter, Multi-Row Batch Insert Chunker, SQL Query Fingerprint Normalizer, Whitelist ORDER BY Guard, and LIKE Wildcard Escaper'
+
+dependencies {
+    api project(':modules:skill-sql-limit-offset-dialect-rewriter')
+    api project(':modules:skill-sql-batch-insert-chunker')
+    api project(':modules:skill-sql-query-fingerprint-normalizer')
+    api project(':modules:skill-sql-order-by-whitelist-guard')
+    api project(':modules:skill-sql-like-wildcard-escaper')
+}

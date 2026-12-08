@@ -1,0 +1,1 @@
+description = 'Dialect-aware SQL SELECT pagination rewriter (MySQL, PostgreSQL, ANSI, Oracle 12c+, MSSQL with ORDER BY guard) in pure Java 21'

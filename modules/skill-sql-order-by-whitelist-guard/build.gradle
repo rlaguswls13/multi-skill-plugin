@@ -1,0 +1,1 @@
+description = 'Safe dynamic SQL ORDER BY builder with strict column whitelist, alias mapping, NULLS FIRST/LAST, and SQL injection rejection in pure Java 21'

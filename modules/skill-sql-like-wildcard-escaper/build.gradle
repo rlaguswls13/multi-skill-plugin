@@ -1,0 +1,1 @@
+description = 'Safe SQL LIKE wildcard escaper (%, _, [, escape char) and startsWith/endsWith/contains pattern builder with configurable ESCAPE clause in pure Java 21'
