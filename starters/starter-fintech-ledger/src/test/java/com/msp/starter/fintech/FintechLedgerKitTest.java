@@ -1,0 +1,143 @@
+package com.msp.starter.fintech;
+
+import com.msp.fin.krvat.KrVatRoundingMode;
+import com.msp.fin.krvat.VatBreakdown;
+import com.msp.fin.ledger.Account;
+import com.msp.fin.ledger.AccountType;
+import com.msp.fin.ledger.DoubleEntryLedger;
+import com.msp.fin.ledger.TrialBalance;
+import com.msp.fin.pointfifo.DeductionResult;
+import com.msp.fin.pointfifo.PointFifoLedger;
+import org.junit.jupiter.api.Test;
+
+import java.math.BigDecimal;
+import java.time.Instant;
+import java.time.LocalDate;
+import java.util.List;
+
+import static org.junit.jupiter.api.Assertions.assertArrayEquals;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+class FintechLedgerKitTest {
+
+    @Test
+    void doubleEntryLedgerViaFacade() {
+        DoubleEntryLedger ledger = FintechLedgerKit.newLedger();
+        ledger.registerAccount(new Account("1010", "PG Clearing Cash", AccountType.ASSET, "KRW"));
+        ledger.registerAccount(new Account("4010", "Platform Revenue", AccountType.REVENUE, "KRW"));
+        ledger.registerAccount(new Account("2110", "VAT Payable", AccountType.LIABILITY, "KRW"));
+
+        ledger.post(FintechLedgerKit.journalEntry(
+                "JE-ORDER-1",
+                Instant.parse("2026-03-01T09:00:00Z"),
+                "Order settlement",
+                "KRW",
+                List.of(
+                        FintechLedgerKit.debit("1010", 55_000),
+                        FintechLedgerKit.credit("4010", 50_000),
+                        FintechLedgerKit.credit("2110", 5_000)
+                )));
+
+        TrialBalance tb = ledger.trialBalance("KRW");
+        assertTrue(tb.balanced());
+        assertEquals(0, new BigDecimal("55000").compareTo(tb.totalDebits()));
+        assertTrue(ledger.verifyAccountingEquation("KRW"));
+    }
+
+    @Test
+    void moneyAllocatorViaFacade() {
+        long[] split = FintechLedgerKit.allocateByRatios(10_000L, 85, 15);
+        assertArrayEquals(new long[]{8_500L, 1_500L}, split);
+
+        List<BigDecimal> even = FintechLedgerKit.allocateEvenly(new BigDecimal("100.00"), 3, 2);
+        assertEquals(List.of(
+                new BigDecimal("33.34"),
+                new BigDecimal("33.33"),
+                new BigDecimal("33.33")), even);
+    }
+
+    @Test
+    void koreanVatCalculatorViaFacade() {
+        VatBreakdown rev = FintechLedgerKit.krVatFromInclusive(10_000L, KrVatRoundingMode.HALF_UP);
+        assertEquals(9_091L, rev.supplyPrice());
+        assertEquals(909L, rev.vatAmount());
+
+        VatBreakdown fwd = FintechLedgerKit.krVatFromExclusive(25L, KrVatRoundingMode.BANKERS);
+        assertEquals(2L, fwd.vatAmount());
+        assertEquals(27L, fwd.totalAmount());
+    }
+
+    @Test
+    void ibanAndBicValidationViaFacade() {
+        assertTrue(FintechLedgerKit.isValidIban("DE89 3704 0044 0532 0130 00"));
+        assertEquals("DE89 3704 0044 0532 0130 00",
+                FintechLedgerKit.formatIbanPrint("de89370400440532013000"));
+        assertFalse(FintechLedgerKit.isValidIban("DE89 3704 0044 0532 0130 99"));
+
+        assertTrue(FintechLedgerKit.isValidBic("DEUTDEFF"));
+        assertEquals("DEUTDEFFXXX", FintechLedgerKit.toBic11("deutdeff"));
+        assertFalse(FintechLedgerKit.isValidBic("1234DEFF"));
+    }
+
+    @Test
+    void pointFifoLedgerViaFacade() {
+        PointFifoLedger points = FintechLedgerKit.newPointLedger();
+        points.earn("P-1", 1000, LocalDate.of(2026, 1, 1), LocalDate.of(2026, 6, 30), "Welcome");
+        points.earn("P-2", 500, LocalDate.of(2026, 2, 1), LocalDate.of(2026, 3, 31), "Event");
+
+        DeductionResult res = points.deduct("USE-1", 600, LocalDate.of(2026, 2, 15));
+        assertEquals("P-2", res.allocations().get(0).lotId());
+        assertEquals(500, res.allocations().get(0).deductedAmount());
+        assertEquals("P-1", res.allocations().get(1).lotId());
+        assertEquals(100, res.allocations().get(1).deductedAmount());
+        assertEquals(900, res.remainingBalance());
+    }
+
+    @Test
+    void endToEndMarketplaceSettlementFlowCombiningAllFiveSkills() {
+        // 1. Validate cross-border seller IBAN & BIC before payout
+        assertTrue(FintechLedgerKit.isValidIban("NL91 ABNA 0417 1643 00"));
+        assertTrue(FintechLedgerKit.isValidBic("ABNANL2A"));
+
+        // 2. Customer pays 100,000 KRW (tax-inclusive) using 3,000 FIFO points + 97,000 KRW cash
+        PointFifoLedger points = FintechLedgerKit.newPointLedger();
+        points.earn("LOT-PROMO", 3_000, LocalDate.of(2026, 1, 1), LocalDate.of(2026, 4, 30), "Promo");
+        DeductionResult pointUse = points.deduct("ORD-999", 3_000, LocalDate.of(2026, 3, 15));
+        assertEquals(0, pointUse.remainingBalance());
+
+        // 3. Reverse-calculate Korean VAT (10%) on 100,000 KRW total order
+        VatBreakdown vat = FintechLedgerKit.krVatFromInclusive(100_000L, KrVatRoundingMode.HALF_UP);
+        assertEquals(90_909L, vat.supplyPrice());
+        assertEquals(9_091L, vat.vatAmount());
+
+        // 4. Split supply price 85% seller payout / 15% platform fee penny-exact
+        long[] split = FintechLedgerKit.allocateByRatios(vat.supplyPrice(), 85, 15);
+        assertEquals(vat.supplyPrice(), split[0] + split[1]);
+
+        // 5. Record balanced double-entry journal entry in ledger
+        DoubleEntryLedger ledger = FintechLedgerKit.newLedger();
+        ledger.registerAccount(new Account("1010", "Cash", AccountType.ASSET, "KRW"));
+        ledger.registerAccount(new Account("2200", "Point Liability", AccountType.LIABILITY, "KRW"));
+        ledger.registerAccount(new Account("2110", "VAT Payable", AccountType.LIABILITY, "KRW"));
+        ledger.registerAccount(new Account("2150", "Seller Payout Payable", AccountType.LIABILITY, "KRW"));
+        ledger.registerAccount(new Account("4010", "Platform Commission Revenue", AccountType.REVENUE, "KRW"));
+
+        ledger.post(FintechLedgerKit.journalEntry(
+                "JE-ORD-999",
+                Instant.parse("2026-03-15T12:00:00Z"),
+                "Marketplace order #999 settlement",
+                "KRW",
+                List.of(
+                        FintechLedgerKit.debit("1010", 97_000L),
+                        FintechLedgerKit.debit("2200", 3_000L),
+                        FintechLedgerKit.credit("2150", split[0]),
+                        FintechLedgerKit.credit("4010", split[1]),
+                        FintechLedgerKit.credit("2110", vat.vatAmount())
+                )));
+
+        assertTrue(ledger.trialBalance("KRW").balanced());
+        assertTrue(ledger.verifyAccountingEquation("KRW"));
+    }
+}

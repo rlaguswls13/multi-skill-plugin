@@ -1,0 +1,1 @@
+description = 'ISO 13616 IBAN validator (country length table, MOD 97-10 checksum, electronic/print formatting) and ISO 9362 BIC/SWIFT 8/11-char validator in pure Java 21'

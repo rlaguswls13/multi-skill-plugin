@@ -1,0 +1,1 @@
+description = 'Declarative field-level data masking policy engine (PARTIAL_KEEP_ENDS, EMAIL_MASK, PHONE_MASK, SHA256_HASH, REDACT, NULLIFY) over nested Maps in pure Java 21'

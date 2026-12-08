@@ -1,0 +1,1 @@
+description = 'Double-entry accounting ledger enforcing sum(debits) == sum(credits), account types, balances, and Trial Balance verification in pure Java 21'
