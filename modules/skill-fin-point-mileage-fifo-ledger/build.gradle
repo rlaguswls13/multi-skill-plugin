@@ -1,0 +1,1 @@
+description = 'FIFO point and mileage ledger tracking lot expiration dates, earning lots, deducting earliest-expiring lots first, expiring overdue lots, and reporting available/expiring-soon balances in pure Java 21'

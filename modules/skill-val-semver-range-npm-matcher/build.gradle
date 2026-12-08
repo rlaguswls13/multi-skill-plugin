@@ -1,0 +1,1 @@
+description = 'NPM/Maven-style SemVer range matcher (^, ~, >=, <, x-ranges, *, || unions, and maxSatisfying) in pure Java 21'

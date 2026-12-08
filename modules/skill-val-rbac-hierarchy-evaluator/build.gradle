@@ -1,0 +1,1 @@
+description = 'Hierarchical RBAC evaluator with role inheritance, cycle protection, wildcard permissions, and explicit deny precedence in pure Java 21'

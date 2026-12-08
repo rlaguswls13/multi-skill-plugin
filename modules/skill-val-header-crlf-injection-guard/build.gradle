@@ -1,0 +1,1 @@
+description = 'HTTP response-splitting & CRLF injection guard detecting raw CR/LF, URL-encoded %0d/%0a, and Unicode line separators in pure Java 21'
