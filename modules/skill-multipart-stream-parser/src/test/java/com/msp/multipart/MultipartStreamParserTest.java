@@ -4,6 +4,7 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
 import java.io.ByteArrayInputStream;
+import java.io.ByteArrayOutputStream;
 import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
@@ -72,5 +73,97 @@ class MultipartStreamParserTest {
         // Temp file should be deleted on close
         assertNotNull(tempPath);
         assertFalse(Files.exists(tempPath));
+    }
+
+    @Test
+    @DisplayName("Reject null InputStream or null boundary")
+    void testNullArgumentsRejected() {
+        InputStream empty = new ByteArrayInputStream(new byte[0]);
+        assertThrows(NullPointerException.class, () -> MultipartStreamParser.parse(null, "b"));
+        assertThrows(NullPointerException.class, () -> MultipartStreamParser.parse(empty, null));
+        assertThrows(NullPointerException.class, () -> MultipartStreamParser.parse(null, "b", 128));
+        assertThrows(NullPointerException.class, () -> MultipartStreamParser.parse(empty, null, 128));
+    }
+
+    @Test
+    @DisplayName("Support LF-only line endings, case-insensitive headers, and field lookup helpers")
+    void testLfLineEndingsAndFieldHelpers() throws Exception {
+        String boundary = "lf-boundary";
+        String body = "--" + boundary + "\n"
+                + "CONTENT-DISPOSITION: form-data; name=\"greeting\"\n"
+                + "X-Custom-Header: custom-val\n\n"
+                + "안녕하세요\n"
+                + "--" + boundary + "--\n";
+
+        try (MultipartResult result = MultipartStreamParser.parse(
+                new ByteArrayInputStream(body.getBytes(StandardCharsets.UTF_8)), boundary)) {
+            assertEquals(1, result.parts().size());
+            assertEquals("안녕하세요", result.getFieldValue("greeting").orElseThrow());
+            assertTrue(result.getPart("missing").isEmpty());
+            assertTrue(result.getFieldValue("missing").isEmpty());
+
+            MultipartPart part = result.getPart("greeting").orElseThrow();
+            assertEquals("text/plain", part.contentType());
+            assertEquals("custom-val", part.headers().get("x-custom-header"));
+            assertEquals("안녕하세요".getBytes(StandardCharsets.UTF_8).length, part.size());
+        }
+    }
+
+    @Test
+    @DisplayName("Verify exact memory threshold boundary and openStream for memory and disk parts")
+    void testExactThresholdBoundaryAndOpenStream() throws Exception {
+        String boundary = "edge-boundary";
+        String exactPayload = "1234567890"; // 10 bytes
+        String overPayload = "12345678901"; // 11 bytes
+        String body = "--" + boundary + "\r\n"
+                + "Content-Disposition: form-data; name=\"exact\"\r\n\r\n"
+                + exactPayload + "\r\n"
+                + "--" + boundary + "\r\n"
+                + "Content-Disposition: form-data; name=\"over\"\r\n\r\n"
+                + overPayload + "\r\n"
+                + "--" + boundary + "--\r\n";
+
+        try (MultipartResult result = MultipartStreamParser.parse(
+                new ByteArrayInputStream(body.getBytes(StandardCharsets.UTF_8)), boundary, 10)) {
+            MultipartPart exactPart = result.getPart("exact").orElseThrow();
+            assertTrue(exactPart.isInMemory());
+            assertNull(exactPart.tempFilePath());
+            try (InputStream s = exactPart.openStream()) {
+                assertEquals(exactPayload, new String(s.readAllBytes(), StandardCharsets.UTF_8));
+            }
+
+            MultipartPart overPart = result.getPart("over").orElseThrow();
+            assertFalse(overPart.isInMemory());
+            assertNotNull(overPart.tempFilePath());
+            try (InputStream s = overPart.openStream()) {
+                assertEquals(overPayload, new String(s.readAllBytes(), StandardCharsets.UTF_8));
+            }
+        }
+    }
+
+    @Test
+    @DisplayName("Preserve raw binary payload and handle missing boundary gracefully")
+    void testBinaryPayloadAndMissingBoundary() throws Exception {
+        String boundary = "bin-boundary";
+        byte[] binaryData = new byte[]{0x00, 0x01, 0x7F, (byte) 0x80, (byte) 0xFE, (byte) 0xFF};
+
+        ByteArrayOutputStream baos = new ByteArrayOutputStream();
+        baos.write(("--" + boundary + "\r\n"
+                + "Content-Disposition: form-data; name=\"bin\"; filename=\"raw.bin\"\r\n"
+                + "Content-Type: application/octet-stream\r\n\r\n").getBytes(StandardCharsets.US_ASCII));
+        baos.write(binaryData);
+        baos.write(("\r\n--" + boundary + "--\r\n").getBytes(StandardCharsets.US_ASCII));
+
+        try (MultipartResult result = MultipartStreamParser.parse(new ByteArrayInputStream(baos.toByteArray()), boundary)) {
+            MultipartPart binPart = result.getPart("bin").orElseThrow();
+            assertEquals("application/octet-stream", binPart.contentType());
+            assertArrayEquals(binaryData, binPart.bytes());
+            assertThrows(UnsupportedOperationException.class, () -> result.parts().clear());
+        }
+
+        try (MultipartResult emptyResult = MultipartStreamParser.parse(
+                new ByteArrayInputStream("no boundary here".getBytes(StandardCharsets.UTF_8)), boundary)) {
+            assertTrue(emptyResult.parts().isEmpty());
+        }
     }
 }

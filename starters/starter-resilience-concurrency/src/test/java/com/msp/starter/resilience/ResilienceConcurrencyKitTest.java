@@ -11,6 +11,11 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
 import java.time.Duration;
+import java.util.List;
+import java.util.concurrent.Callable;
+import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.Executors;
+import java.util.concurrent.Future;
 import java.util.concurrent.atomic.AtomicInteger;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -50,6 +55,120 @@ class ResilienceConcurrencyKitTest {
         try (VirtualThreadRunner runner = ResilienceConcurrencyKit.createVirtualThreadRunner(4)) {
             var future = runner.submit(() -> "vthread-ok");
             assertEquals("vthread-ok", future.get());
+        }
+    }
+
+    @Test
+    @DisplayName("Enforce permit limits on both token bucket and sliding window rate limiters")
+    void testRateLimitersExhaustPermits() {
+        RateLimiter tokenBucket = ResilienceConcurrencyKit.createTokenBucketLimiter(2, Duration.ofSeconds(10));
+        assertTrue(tokenBucket.tryAcquire());
+        assertTrue(tokenBucket.tryAcquire());
+        assertFalse(tokenBucket.tryAcquire());
+
+        RateLimiter slidingWindow = ResilienceConcurrencyKit.createSlidingWindowLimiter(2, Duration.ofSeconds(10));
+        assertTrue(slidingWindow.tryAcquire());
+        assertTrue(slidingWindow.tryAcquire());
+        assertFalse(slidingWindow.tryAcquire());
+    }
+
+    @Test
+    @DisplayName("Retry transient failures until success and throw when max attempts are exhausted")
+    void testRetryExecutorRecoveryAndExhaustion() throws Exception {
+        RetryExecutor retry = ResilienceConcurrencyKit.createRetryExecutor(3, Duration.ofMillis(5));
+
+        AtomicInteger attempts = new AtomicInteger();
+        String recovered = retry.execute(() -> {
+            if (attempts.incrementAndGet() < 3) {
+                throw new IllegalStateException("transient");
+            }
+            return "recovered";
+        });
+        assertEquals("recovered", recovered);
+        assertEquals(3, attempts.get());
+
+        AtomicInteger failingAttempts = new AtomicInteger();
+        assertThrows(RuntimeException.class, () -> retry.execute(() -> {
+            failingAttempts.incrementAndGet();
+            throw new IllegalStateException("permanent");
+        }));
+        assertEquals(3, failingAttempts.get());
+    }
+
+    @Test
+    @DisplayName("Serialize concurrent updates per key with KeyedLocker and propagate CircuitBreaker errors")
+    void testKeyedLockerAndCircuitBreaker() throws Exception {
+        KeyedLocker<String> locker = ResilienceConcurrencyKit.createKeyedLocker();
+        int[] counter = {0};
+        try (var pool = Executors.newVirtualThreadPerTaskExecutor()) {
+            List<Future<?>> futures = new java.util.ArrayList<>();
+            for (int i = 0; i < 20; i++) {
+                futures.add(pool.submit(() -> locker.withLock("account:1", () -> {
+                    int current = counter[0];
+                    counter[0] = current + 1;
+                    return counter[0];
+                })));
+            }
+            for (Future<?> f : futures) {
+                f.get();
+            }
+        }
+        assertEquals(20, counter[0]);
+
+        CircuitBreaker cb = ResilienceConcurrencyKit.createCircuitBreaker("payment-cb");
+        assertThrows(IllegalArgumentException.class, () -> cb.execute(() -> {
+            throw new IllegalArgumentException("bad-request");
+        }));
+    }
+
+    @Test
+    @DisplayName("Evict least recently used entry when LRU cache exceeds max capacity")
+    void testLruCacheEvictionAndUpdate() {
+        MemoryCache<String, String> cache = ResilienceConcurrencyKit.createLruCache(2, Duration.ofMinutes(5));
+        cache.put("a", "1");
+        cache.put("b", "2");
+        // Access 'a' so 'b' becomes least recently used
+        assertEquals("1", cache.get("a").orElseThrow());
+
+        cache.put("c", "3");
+        assertTrue(cache.get("a").isPresent());
+        assertTrue(cache.get("c").isPresent());
+        assertTrue(cache.get("b").isEmpty());
+
+        cache.put("a", "updated");
+        assertEquals("updated", cache.get("a").orElseThrow());
+    }
+
+    @Test
+    @DisplayName("Deduplicate concurrent SingleFlight requests and execute batch tasks on VirtualThreadRunner")
+    void testSingleFlightDeduplicationAndVirtualThreadRunner() throws Exception {
+        SingleFlight<String, String> sf = ResilienceConcurrencyKit.createSingleFlight();
+        AtomicInteger executions = new AtomicInteger();
+        CountDownLatch entered = new CountDownLatch(1);
+        CountDownLatch release = new CountDownLatch(1);
+
+        try (VirtualThreadRunner runner = ResilienceConcurrencyKit.createVirtualThreadRunner(4)) {
+            Callable<String> task = () -> sf.execute("hot-key", () -> {
+                executions.incrementAndGet();
+                entered.countDown();
+                try {
+                    release.await();
+                } catch (InterruptedException e) {
+                    Thread.currentThread().interrupt();
+                }
+                return "shared-value";
+            });
+
+            Future<String> f1 = runner.submit(task);
+            entered.await();
+            Future<String> f2 = runner.submit(task);
+            Future<String> f3 = runner.submit(task);
+            release.countDown();
+
+            assertEquals("shared-value", f1.get());
+            assertEquals("shared-value", f2.get());
+            assertEquals("shared-value", f3.get());
+            assertEquals(1, executions.get());
         }
     }
 }

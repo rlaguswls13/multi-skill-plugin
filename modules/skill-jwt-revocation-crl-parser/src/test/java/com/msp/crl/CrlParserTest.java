@@ -1,9 +1,13 @@
 package com.msp.crl;
 
+import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
+import java.io.ByteArrayInputStream;
+import java.io.InputStream;
 import java.math.BigInteger;
+import java.nio.charset.StandardCharsets;
 import java.security.KeyPair;
 import java.security.KeyPairGenerator;
 import java.security.cert.CRLReason;
@@ -15,6 +19,15 @@ import java.util.Optional;
 import static org.junit.jupiter.api.Assertions.*;
 
 class CrlParserTest {
+
+    private static KeyPair sharedKeyPair;
+
+    @BeforeAll
+    static void initKeyPair() throws Exception {
+        KeyPairGenerator kpg = KeyPairGenerator.getInstance("RSA");
+        kpg.initialize(2048);
+        sharedKeyPair = kpg.generateKeyPair();
+    }
 
     @Test
     @DisplayName("Parse valid X.509 CRL DER and PEM data and query revocation status")
@@ -80,5 +93,91 @@ class CrlParserTest {
         assertThrows(CrlParseException.class, () -> CrlParser.parse(new byte[0]));
         assertThrows(CrlParseException.class, () -> CrlParser.parsePem("NOT_PEM_CONTENT"));
         assertThrows(CrlParseException.class, () -> CrlParser.parse(new byte[]{0x30, 0x05, 0x00, 0x00, 0x00}));
+    }
+
+    @Test
+    @DisplayName("Parse CRL from InputStream and auto-detect PEM bytes including BEGIN CRL header")
+    void testParseFromStreamAndPemAutoDetect() throws Exception {
+        Instant now = Instant.now().truncatedTo(ChronoUnit.SECONDS);
+        BigInteger serial = new BigInteger("2048");
+        byte[] der = CrlTestUtil.generateDerCrl(
+                sharedKeyPair,
+                "Stream CA",
+                now.minus(1, ChronoUnit.HOURS),
+                now.plus(1, ChronoUnit.DAYS),
+                List.of(new CrlTestUtil.RevokedCertSpec(serial, now.minus(30, ChronoUnit.MINUTES), null))
+        );
+
+        // InputStream with DER
+        CrlSnapshot fromDerStream = CrlParser.parse(new ByteArrayInputStream(der));
+        assertEquals(1, fromDerStream.revokedCount());
+        assertTrue(fromDerStream.isRevoked(serial));
+        assertEquals("UNSPECIFIED", fromDerStream.getRevocationInfo(serial).orElseThrow().reasonDescription());
+
+        // Byte array with PEM (BEGIN CRL variant without X509)
+        String pemAlt = CrlTestUtil.toPem(der).replace("X509 CRL", "CRL");
+        CrlSnapshot fromPemBytes = CrlParser.parse(pemAlt.getBytes(StandardCharsets.US_ASCII));
+        assertEquals(1, fromPemBytes.revokedCount());
+        assertTrue(fromPemBytes.isRevoked(serial));
+    }
+
+    @Test
+    @DisplayName("Empty CRL without nextUpdate reports zero revocations and never expires")
+    void testEmptyCrlWithoutNextUpdate() throws Exception {
+        Instant now = Instant.now().truncatedTo(ChronoUnit.SECONDS);
+        byte[] der = CrlTestUtil.generateDerCrl(
+                sharedKeyPair,
+                "Empty CA",
+                now.minus(1, ChronoUnit.DAYS),
+                null,
+                List.of()
+        );
+
+        CrlSnapshot snapshot = CrlParser.parse(der);
+        assertEquals(0, snapshot.revokedCount());
+        assertNull(snapshot.getNextUpdate());
+        assertFalse(snapshot.isExpired(now.plus(365, ChronoUnit.DAYS)));
+        assertTrue(snapshot.getCrlNumber().isEmpty());
+        assertNotNull(snapshot.getIssuerPrincipal());
+        assertNotNull(snapshot.getSigAlgOID());
+    }
+
+    @Test
+    @DisplayName("Hex serial normalization supports colons, hyphens, leading zeros, and safe null lookups")
+    void testHexNormalizationAndSafeLookups() throws Exception {
+        Instant now = Instant.now().truncatedTo(ChronoUnit.SECONDS);
+        BigInteger serial = new BigInteger("0A5F12", 16);
+        byte[] der = CrlTestUtil.generateDerCrl(
+                sharedKeyPair,
+                "Lookup CA",
+                now.minus(1, ChronoUnit.HOURS),
+                now.plus(1, ChronoUnit.DAYS),
+                List.of(new CrlTestUtil.RevokedCertSpec(serial, now, 3))
+        );
+
+        CrlSnapshot snapshot = CrlParser.parse(der);
+        assertTrue(snapshot.isRevoked("0A:5F:12"));
+        assertTrue(snapshot.isRevoked("0a-5f-12"));
+        assertTrue(snapshot.isRevoked("0000A5F12"));
+        assertTrue(snapshot.isRevoked(serial.toString(10)));
+
+        assertFalse(snapshot.isRevoked((BigInteger) null));
+        assertFalse(snapshot.isRevoked((String) null));
+        assertFalse(snapshot.isRevoked("   "));
+        assertTrue(snapshot.getRevocationInfo((BigInteger) null).isEmpty());
+        assertTrue(snapshot.getRevocationInfo("not-a-valid-serial").isEmpty());
+        assertEquals("0A5F12", RevocationInfo.formatHex(serial));
+    }
+
+    @Test
+    @DisplayName("Null arguments and invalid Base64 inside PEM headers throw expected exceptions")
+    void testNullArgumentsAndInvalidBase64Pem() {
+        assertThrows(NullPointerException.class, () -> CrlParser.parse((byte[]) null));
+        assertThrows(NullPointerException.class, () -> CrlParser.parsePem(null));
+        assertThrows(NullPointerException.class, () -> CrlParser.parse((InputStream) null));
+        assertThrows(NullPointerException.class, () -> CrlParser.fromX509CRL(null));
+
+        String badBase64Pem = "-----BEGIN X509 CRL-----\n@@@NOT_BASE64@@@\n-----END X509 CRL-----";
+        assertThrows(CrlParseException.class, () -> CrlParser.parsePem(badBase64Pem));
     }
 }
