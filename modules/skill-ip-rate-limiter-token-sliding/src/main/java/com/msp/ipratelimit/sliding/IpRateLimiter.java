@@ -1,4 +1,4 @@
-package com.msp.ipratelimit;
+package com.msp.ipratelimit.sliding;
 
 import java.time.Duration;
 import java.util.Map;

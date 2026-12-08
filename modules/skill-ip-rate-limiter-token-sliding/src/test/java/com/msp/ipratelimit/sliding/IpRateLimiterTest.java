@@ -1,4 +1,4 @@
-package com.msp.ipratelimit;
+package com.msp.ipratelimit.sliding;
 
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
