@@ -1,0 +1,1 @@
+description = 'TCP AIMD (Additive Increase / Multiplicative Decrease) adaptive concurrency limiter with AutoCloseable permits in pure Java 21'

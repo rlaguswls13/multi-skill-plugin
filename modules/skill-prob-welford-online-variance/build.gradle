@@ -1,0 +1,1 @@
+description = 'Numerically stable single-pass Welford online mean, variance, stdDev, min/max and Chan parallel merge in pure Java 21'

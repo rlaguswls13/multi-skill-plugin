@@ -1,0 +1,1 @@
+description = 'Keyed fencing-token lock manager issuing strictly monotonic 64-bit tokens with resource-side stale-token guard in pure Java 21'

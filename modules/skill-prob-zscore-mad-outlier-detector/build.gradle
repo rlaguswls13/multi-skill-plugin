@@ -1,0 +1,1 @@
+description = 'Z-Score and robust MAD (Median Absolute Deviation, modified Z-score 0.6745*(x-median)/MAD) outlier detector in pure Java 21'
