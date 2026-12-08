@@ -1,0 +1,1 @@
+description = 'Soft assertion collector recording all check failures without aborting early and throwing aggregated MultipleAssertionError on assertAll() in pure Java 21'

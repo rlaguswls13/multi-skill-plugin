@@ -1,0 +1,1 @@
+description = 'Kubernetes label selector parser & evaluator supporting equality (=/==/!=) and set-based (in/notin/exists/!exists) requirements in pure Java 21'

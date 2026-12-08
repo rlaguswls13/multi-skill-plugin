@@ -1,0 +1,1 @@
+description = 'Strict AWS ARN (arn:partition:service:region:account-id:resource) parser, validator, wildcard matcher, and fluent builder in pure Java 21'
