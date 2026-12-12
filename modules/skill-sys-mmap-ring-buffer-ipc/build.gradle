@@ -1,0 +1,1 @@
+description = 'Fixed-capacity file-backed ByteBuffer/FileChannel ring buffer for local IPC with wrap-around 4-byte length-prefix framing'

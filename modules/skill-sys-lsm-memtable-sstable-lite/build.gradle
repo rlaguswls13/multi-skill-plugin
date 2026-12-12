@@ -1,0 +1,1 @@
+description = 'Lightweight LSM-tree sorted SSTable writer and sparse-index binary-search reader with range scan and tombstone support'

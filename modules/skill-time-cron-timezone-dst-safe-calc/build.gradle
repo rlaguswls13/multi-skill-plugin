@@ -1,0 +1,1 @@
+description = 'DST-safe zoned schedule calculator handling spring-forward gaps and fall-back overlaps explicitly in pure Java 21'

@@ -1,0 +1,1 @@
+description = 'Size-based rolling file appender rotating app.log -> app.log.1 -> app.log.2 with optional GZIP archive compression and AutoCloseable safety'

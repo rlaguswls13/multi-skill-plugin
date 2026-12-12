@@ -1,0 +1,1 @@
+description = 'AWS EventBridge rate() and 6-field cron() expression parser, validator, and next-N execution calculator in pure Java 21'

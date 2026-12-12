@@ -1,9 +1,19 @@
 package com.msp.starter.cronsched;
 
+import com.msp.time.awsschedule.AwsScheduleExpression;
+import com.msp.time.awsschedule.ValidationResult;
 import com.msp.time.billingcycle.BillingCycleCalculator;
 import com.msp.time.billingcycle.BillingInterval;
 import com.msp.time.billingcycle.BillingPeriod;
 import com.msp.time.billingcycle.ProrationResult;
+import com.msp.time.cronconflict.ConflictWindow;
+import com.msp.time.cronconflict.CronConflictWindowFinder;
+import com.msp.time.cronconflict.ScheduledExecution;
+import com.msp.time.dstsafecron.DstEventKind;
+import com.msp.time.dstsafecron.DstResolution;
+import com.msp.time.dstsafecron.DstSafeScheduleCalculator;
+import com.msp.time.dstsafecron.GapPolicy;
+import com.msp.time.dstsafecron.OverlapPolicy;
 import com.msp.time.errorbudget.BurnRateSeverity;
 import com.msp.time.errorbudget.ErrorBudgetReport;
 import com.msp.time.errorbudget.MultiWindowBurnRateAlert;
@@ -12,16 +22,24 @@ import com.msp.time.hlc.HlcTimestamp;
 import com.msp.time.hlc.HybridLogicalClock;
 import com.msp.time.humanduration.DurationFormatStyle;
 import com.msp.time.humanduration.HumanDurationParser;
+import com.msp.time.quartzcron.QuartzCronExpression;
 import com.msp.time.slatimer.SlaBreachStatus;
 import com.msp.time.slatimer.WorkingHoursSchedule;
 import com.msp.time.slatimer.WorkingHoursSlaTimer;
+import com.msp.time.systemdcal.SystemdCalendarExpression;
 
 import java.math.BigDecimal;
 import java.time.Clock;
+import java.time.DayOfWeek;
 import java.time.Duration;
+import java.time.Instant;
 import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.time.LocalTime;
 import java.time.ZoneId;
 import java.time.ZonedDateTime;
+import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 
 /**
@@ -196,5 +214,113 @@ public final class CronSchedulingKit {
 
     public static Optional<Duration> estimateTimeToExhaustion(Duration sloWindow, double burnRate) {
         return SloErrorBudgetCalculator.estimateTimeToExhaustion(sloWindow, burnRate);
+    }
+
+    // --- 6. Quartz 6/7-Field Cron Parser ---
+
+    public static QuartzCronExpression parseQuartzCron(String expression) {
+        return QuartzCronExpression.parse(expression);
+    }
+
+    public static Optional<ZonedDateTime> nextQuartzExecution(String expression, ZonedDateTime after) {
+        return QuartzCronExpression.parse(expression).nextExecution(after);
+    }
+
+    public static List<ZonedDateTime> nextQuartzExecutions(String expression, ZonedDateTime after, int count) {
+        return QuartzCronExpression.parse(expression).nextExecutions(after, count);
+    }
+
+    // --- 7. AWS EventBridge Rate & Cron Schedule ---
+
+    public static AwsScheduleExpression parseAwsSchedule(String expression) {
+        return AwsScheduleExpression.parse(expression);
+    }
+
+    public static ValidationResult validateAwsSchedule(String expression) {
+        return AwsScheduleExpression.validate(expression);
+    }
+
+    public static List<ZonedDateTime> nextAwsExecutions(String expression, ZonedDateTime after, int count) {
+        return AwsScheduleExpression.parse(expression).nextExecutions(after, count);
+    }
+
+    // --- 8. systemd OnCalendar Expression ---
+
+    public static SystemdCalendarExpression parseSystemdCalendar(String expression) {
+        return SystemdCalendarExpression.parse(expression);
+    }
+
+    public static Optional<ZonedDateTime> nextSystemdExecution(String expression, ZonedDateTime after) {
+        return SystemdCalendarExpression.parse(expression).nextExecution(after);
+    }
+
+    public static List<ZonedDateTime> nextSystemdExecutions(String expression, ZonedDateTime after, int count) {
+        return SystemdCalendarExpression.parse(expression).nextExecutions(after, count);
+    }
+
+    // --- 9. Multi-Job Schedule Conflict Window Finder ---
+
+    public static List<ConflictWindow> findScheduleConflicts(
+            List<ScheduledExecution> executions,
+            Duration overlapRadius,
+            int minConcurrentJobs
+    ) {
+        return CronConflictWindowFinder.findConflicts(executions, overlapRadius, minConcurrentJobs);
+    }
+
+    public static List<ConflictWindow> findScheduleConflicts(
+            Map<String, List<Instant>> jobSchedules,
+            Duration overlapRadius,
+            int minConcurrentJobs
+    ) {
+        return CronConflictWindowFinder.findConflictsFromJobMap(jobSchedules, overlapRadius, minConcurrentJobs);
+    }
+
+    public static Optional<ConflictWindow> findWorstScheduleConflict(
+            List<ScheduledExecution> executions,
+            Duration overlapRadius,
+            int minConcurrentJobs
+    ) {
+        return CronConflictWindowFinder.findWorstConflict(executions, overlapRadius, minConcurrentJobs);
+    }
+
+    // --- 10. DST-Safe Zoned Schedule Calculator ---
+
+    public static DstEventKind classifyDst(LocalDateTime localDateTime, ZoneId zoneId) {
+        return DstSafeScheduleCalculator.classify(localDateTime, zoneId);
+    }
+
+    public static DstResolution resolveDstSafe(
+            LocalDateTime localDateTime,
+            ZoneId zoneId,
+            GapPolicy gapPolicy,
+            OverlapPolicy overlapPolicy
+    ) {
+        return DstSafeScheduleCalculator.resolve(localDateTime, zoneId, gapPolicy, overlapPolicy);
+    }
+
+    public static List<ZonedDateTime> nextDstSafeDailyExecutions(
+            ZonedDateTime after,
+            LocalTime targetLocalTime,
+            ZoneId zoneId,
+            int count,
+            GapPolicy gapPolicy,
+            OverlapPolicy overlapPolicy
+    ) {
+        return DstSafeScheduleCalculator.nextDailyExecutions(
+                after, targetLocalTime, zoneId, count, gapPolicy, overlapPolicy);
+    }
+
+    public static List<ZonedDateTime> nextDstSafeWeeklyExecutions(
+            ZonedDateTime after,
+            DayOfWeek dayOfWeek,
+            LocalTime targetLocalTime,
+            ZoneId zoneId,
+            int count,
+            GapPolicy gapPolicy,
+            OverlapPolicy overlapPolicy
+    ) {
+        return DstSafeScheduleCalculator.nextWeeklyExecutions(
+                after, dayOfWeek, targetLocalTime, zoneId, count, gapPolicy, overlapPolicy);
     }
 }

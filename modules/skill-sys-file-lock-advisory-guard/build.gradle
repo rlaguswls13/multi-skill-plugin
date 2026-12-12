@@ -1,0 +1,1 @@
+description = 'Cross-process advisory file lock guard with non-blocking tryLock, timeout blocking lock, stale lock detection, and AutoCloseable safety'

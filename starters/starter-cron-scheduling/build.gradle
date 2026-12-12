@@ -2,7 +2,7 @@ plugins {
     id 'java-library'
 }
 
-description = 'Scheduling, Cron, Calendar, Timezone & SLA Starter Bundle: Working-Hours SLA Timer, Human Duration Parser/Formatter, Hybrid Logical Clock (HLC), Billing Cycle & Proration, and SLO Error Budget Burn Rate'
+description = 'Scheduling, Cron, Calendar, Timezone & SLA Starter Bundle: Working-Hours SLA Timer, Human Duration Parser/Formatter, HLC, Billing Cycle & Proration, SLO Error Budget Burn Rate, Quartz 7-Field Cron, AWS EventBridge Schedule, systemd OnCalendar, Multi-Job Conflict Finder, and DST-Safe Schedule Calculator'
 
 dependencies {
     api project(':modules:skill-time-working-hours-sla-timer')
@@ -10,4 +10,9 @@ dependencies {
     api project(':modules:skill-time-hybrid-logical-clock-hlc')
     api project(':modules:skill-time-billing-cycle-proration')
     api project(':modules:skill-time-sla-error-budget-burn-rate')
+    api project(':modules:skill-time-cron-quartz-7field-parser')
+    api project(':modules:skill-time-cron-aws-rate-schedule')
+    api project(':modules:skill-time-cron-systemd-calendar')
+    api project(':modules:skill-time-cron-conflict-window-finder')
+    api project(':modules:skill-time-cron-timezone-dst-safe-calc')
 }

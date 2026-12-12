@@ -2,12 +2,19 @@ plugins {
     id 'java-library'
 }
 
-description = 'System, OS Process, File I/O & Storage Starter Bundle: Atomic File Writer, CRC32 Write-Ahead Log, Path Traversal Jail Guard, .env Parser, and POSIX CLI Args Parser'
+description = 'System, OS Process, File I/O & Storage Starter Bundle (10 skills): Atomic File Writer, CRC32 WAL, Path Jail Guard, .env Parser, POSIX CLI Args Parser, Advisory File Lock, File Ring Buffer IPC, LSM SSTable Lite, SHA-256 CAS Blob Store, and Rolling File Appender'
 
 dependencies {
+    // Batch 1
     api project(':modules:skill-sys-atomic-file-writer')
     api project(':modules:skill-sys-wal-append-only-log')
     api project(':modules:skill-sys-path-traversal-jail-guard')
     api project(':modules:skill-sys-dotenv-file-parser-loader')
     api project(':modules:skill-sys-cli-args-posix-parser')
+    // Batch 2
+    api project(':modules:skill-sys-file-lock-advisory-guard')
+    api project(':modules:skill-sys-mmap-ring-buffer-ipc')
+    api project(':modules:skill-sys-lsm-memtable-sstable-lite')
+    api project(':modules:skill-sys-content-addressed-blob-store')
+    api project(':modules:skill-sys-rolling-file-appender')
 }
