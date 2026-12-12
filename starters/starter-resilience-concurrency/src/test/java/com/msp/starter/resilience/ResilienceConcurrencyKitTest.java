@@ -148,7 +148,8 @@ class ResilienceConcurrencyKitTest {
         CountDownLatch release = new CountDownLatch(1);
 
         try (VirtualThreadRunner runner = ResilienceConcurrencyKit.createVirtualThreadRunner(4)) {
-            Callable<String> task = () -> sf.execute("hot-key", () -> {
+            CountDownLatch followersReady = new CountDownLatch(2);
+            Callable<String> leaderTask = () -> sf.execute("hot-key", () -> {
                 executions.incrementAndGet();
                 entered.countDown();
                 try {
@@ -158,11 +159,20 @@ class ResilienceConcurrencyKitTest {
                 }
                 return "shared-value";
             });
+            Callable<String> followerTask = () -> {
+                followersReady.countDown();
+                return sf.execute("hot-key", () -> {
+                    executions.incrementAndGet();
+                    return "shared-value";
+                });
+            };
 
-            Future<String> f1 = runner.submit(task);
+            Future<String> f1 = runner.submit(leaderTask);
             entered.await();
-            Future<String> f2 = runner.submit(task);
-            Future<String> f3 = runner.submit(task);
+            Future<String> f2 = runner.submit(followerTask);
+            Future<String> f3 = runner.submit(followerTask);
+            followersReady.await();
+            Thread.sleep(50);
             release.countDown();
 
             assertEquals("shared-value", f1.get());
