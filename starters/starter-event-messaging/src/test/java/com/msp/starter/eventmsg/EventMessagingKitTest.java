@@ -1,12 +1,25 @@
 package com.msp.starter.eventmsg;
 
 import com.msp.msg.cloudevents.CloudEvent;
+import com.msp.msg.commandbus.Command;
+import com.msp.msg.commandbus.CommandBus;
+import com.msp.msg.commandbus.CommandMiddlewares;
+import com.msp.msg.commandbus.CommandValidationException;
 import com.msp.msg.dagworkflow.DagWorkflow;
 import com.msp.msg.dagworkflow.WorkflowContext;
 import com.msp.msg.dagworkflow.WorkflowResults.TaskStatus;
 import com.msp.msg.dagworkflow.WorkflowResults.WorkflowResult;
+import com.msp.msg.eventstore.AppendOnlyEventStore;
+import com.msp.msg.eventstore.EventData;
+import com.msp.msg.eventstore.OptimisticConcurrencyException;
 import com.msp.msg.fsm.StateMachine;
 import com.msp.msg.idempotentconsumer.IdempotentConsumerStore;
+import com.msp.msg.projection.EventSource;
+import com.msp.msg.projection.ProjectionCheckpointRunner;
+import com.msp.msg.projection.ProjectionRunResult;
+import com.msp.msg.querybus.CacheableQueryBus;
+import com.msp.msg.querybus.Query;
+import com.msp.msg.snapshot.AggregateSnapshotManager;
 import com.msp.msg.topicrouter.TopicWildcardRouter;
 import org.junit.jupiter.api.Test;
 
@@ -15,8 +28,10 @@ import java.time.Duration;
 import java.time.Instant;
 import java.time.ZoneOffset;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.concurrent.atomic.AtomicInteger;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -24,6 +39,9 @@ class EventMessagingKitTest {
 
     enum PaymentState { PENDING, AUTHORIZED, SETTLED, FAILED }
     enum PaymentEvent { AUTHORIZE, SETTLE, FAIL }
+
+    record DepositMoney(String accountId, long amount) implements Command<Long> {}
+    record GetAccountBalance(String accountId) implements Query<Long> {}
 
     @Test
     void cloudEventJsonAndBinaryHeadersViaFacade() {
@@ -160,5 +178,142 @@ class EventMessagingKitTest {
         assertTrue(dagOutcomes.get(0).success());
         assertEquals(1, dedup.metrics().processedCount());
         assertEquals(1, dedup.metrics().duplicateCount());
+    }
+
+    @Test
+    void appendOnlyEventStoreViaFacade() {
+        AppendOnlyEventStore store = EventMessagingKit.newEventStore();
+        store.append("acc-100", 0, List.of(
+                EventData.of("AccountOpened", "0"),
+                EventData.of("Deposited", "500")
+        ));
+
+        assertEquals(2L, store.currentStreamVersion("acc-100"));
+        assertEquals(2, store.readAll(1).size());
+        assertThrows(OptimisticConcurrencyException.class, () ->
+                store.append("acc-100", 1, List.of(EventData.of("Deposited", "100"))));
+    }
+
+    @Test
+    void aggregateSnapshotManagerViaFacade() {
+        AggregateSnapshotManager<Long> snapshots = EventMessagingKit.newSnapshotManager(2);
+        assertTrue(EventMessagingKit.shouldSnapshot(10, 0, 10));
+        assertFalse(EventMessagingKit.shouldSnapshot(15, 10, 10));
+
+        snapshots.save("acc-100", 10, 1000L);
+        snapshots.save("acc-100", 20, 2000L);
+        snapshots.save("acc-100", 30, 3000L);
+
+        assertEquals(2, snapshots.snapshotCount("acc-100"));
+        assertEquals(2000L, snapshots.loadAtOrBefore("acc-100", 25).orElseThrow().state());
+        assertEquals(3000L, snapshots.loadLatest("acc-100").orElseThrow().state());
+    }
+
+    @Test
+    void projectionCheckpointRunnerViaFacade() {
+        AppendOnlyEventStore store = EventMessagingKit.newEventStore();
+        store.append("acc-1", 0, List.of(EventData.of("Deposited", "100"), EventData.of("Deposited", "250")));
+
+        ProjectionCheckpointRunner runner = EventMessagingKit.newProjectionRunner(1);
+        EventSource source = EventMessagingKit.asProjectionSource(store);
+        AtomicInteger total = new AtomicInteger();
+
+        ProjectionRunResult r1 = runner.catchUp("balance-proj", source, e -> total.addAndGet(Integer.parseInt(e.payload())));
+        assertEquals(2L, r1.eventsProcessed());
+        assertEquals(350, total.get());
+
+        store.append("acc-1", 2, List.of(EventData.of("Deposited", "50")));
+        ProjectionRunResult r2 = runner.catchUp("balance-proj", source, e -> total.addAndGet(Integer.parseInt(e.payload())));
+        assertEquals(1L, r2.eventsProcessed());
+        assertEquals(400, total.get());
+    }
+
+    @Test
+    void cqrsCommandBusPipelineViaFacade() {
+        List<String> logs = new ArrayList<>();
+        CommandBus bus = EventMessagingKit.newCommandBus()
+                .use(CommandMiddlewares.logging(logs::add))
+                .use(CommandMiddlewares.validation(DepositMoney.class, c -> c.amount() > 0, "amount must be > 0"))
+                .register(DepositMoney.class, c -> c.amount());
+
+        assertEquals(500L, bus.dispatch(new DepositMoney("acc-1", 500L)));
+        assertThrows(CommandValidationException.class, () -> bus.dispatch(new DepositMoney("acc-1", -10L)));
+        assertEquals(List.of("START DepositMoney", "SUCCESS DepositMoney", "START DepositMoney",
+                "FAILED DepositMoney: amount must be > 0"), logs);
+    }
+
+    @Test
+    void cacheableQueryBusViaFacade() {
+        Clock fixed = Clock.fixed(Instant.parse("2026-07-03T12:00:00Z"), ZoneOffset.UTC);
+        AtomicInteger dbReads = new AtomicInteger();
+        CacheableQueryBus queryBus = EventMessagingKit.newQueryBus(fixed)
+                .register(GetAccountBalance.class, q -> {
+                    dbReads.incrementAndGet();
+                    return 7700L;
+                }, Duration.ofMinutes(5));
+
+        assertEquals(7700L, queryBus.ask(new GetAccountBalance("acc-1")));
+        assertEquals(7700L, queryBus.ask(new GetAccountBalance("acc-1")));
+        assertEquals(1, dbReads.get());
+        assertEquals(1L, queryBus.stats().hits());
+        assertEquals(1L, queryBus.stats().misses());
+    }
+
+    @Test
+    void endToEndCqrsEventSourcingPipelineCombiningAllBatch2Skills() {
+        AppendOnlyEventStore eventStore = EventMessagingKit.newEventStore();
+        AggregateSnapshotManager<Long> snapshotManager = EventMessagingKit.newSnapshotManager(2);
+        ProjectionCheckpointRunner projectionRunner = EventMessagingKit.newProjectionRunner(10);
+        Map<String, Long> balanceReadModel = new HashMap<>();
+
+        CommandBus commandBus = EventMessagingKit.newCommandBus()
+                .use(CommandMiddlewares.validation(DepositMoney.class, c -> c.amount() > 0, "positive amount required"))
+                .register(DepositMoney.class, cmd -> {
+                    long currentVersion = eventStore.currentStreamVersion(cmd.accountId());
+                    eventStore.append(cmd.accountId(), currentVersion,
+                            List.of(EventData.of("Deposited", Long.toString(cmd.amount()))));
+                    long newVersion = eventStore.currentStreamVersion(cmd.accountId());
+
+                    long lastSnapVersion = snapshotManager.loadLatest(cmd.accountId())
+                            .map(s -> s.version()).orElse(0L);
+                    if (EventMessagingKit.shouldSnapshot(newVersion, lastSnapVersion, 2)) {
+                        long balance = eventStore.readStream(cmd.accountId()).stream()
+                                .mapToLong(e -> Long.parseLong(e.payload())).sum();
+                        snapshotManager.save(cmd.accountId(), newVersion, balance);
+                    }
+                    return newVersion;
+                });
+
+        AtomicInteger readModelQueries = new AtomicInteger();
+        CacheableQueryBus queryBus = EventMessagingKit.newQueryBus()
+                .register(GetAccountBalance.class, q -> {
+                    readModelQueries.incrementAndGet();
+                    return balanceReadModel.getOrDefault(q.accountId(), 0L);
+                }, Duration.ofMinutes(1));
+
+        // 1. Dispatch 2 commands -> appends 2 events & triggers snapshot at version 2
+        assertEquals(1L, commandBus.dispatch(new DepositMoney("acc-9", 1000L)));
+        assertEquals(2L, commandBus.dispatch(new DepositMoney("acc-9", 500L)));
+        assertEquals(1500L, snapshotManager.loadLatest("acc-9").orElseThrow().state());
+
+        // 2. Project event store into read model
+        EventSource source = EventMessagingKit.asProjectionSource(eventStore);
+        projectionRunner.catchUp("acc-balance-view", source, e ->
+                balanceReadModel.merge(e.streamId(), Long.parseLong(e.payload()), Long::sum));
+
+        // 3. Query via cacheable query bus (miss then hit)
+        assertEquals(1500L, queryBus.ask(new GetAccountBalance("acc-9")));
+        assertEquals(1500L, queryBus.ask(new GetAccountBalance("acc-9")));
+        assertEquals(1, readModelQueries.get());
+
+        // 4. Append 3rd deposit, catch up projection, invalidate query cache, and re-read
+        commandBus.dispatch(new DepositMoney("acc-9", 250L));
+        projectionRunner.catchUp("acc-balance-view", source, e ->
+                balanceReadModel.merge(e.streamId(), Long.parseLong(e.payload()), Long::sum));
+        queryBus.invalidate(new GetAccountBalance("acc-9"));
+
+        assertEquals(1750L, queryBus.ask(new GetAccountBalance("acc-9")));
+        assertEquals(2, readModelQueries.get());
+        assertEquals(3L, projectionRunner.currentCheckpoint("acc-balance-view"));
     }
 }

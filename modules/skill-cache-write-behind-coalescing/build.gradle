@@ -1,0 +1,1 @@
+description = 'Coalescing Write-Behind cache merging multiple dirty writes per key into batched flushes with AutoCloseable and metrics in pure Java 21'

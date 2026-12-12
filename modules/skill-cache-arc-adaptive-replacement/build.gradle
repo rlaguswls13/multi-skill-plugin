@@ -1,0 +1,1 @@
+description = 'Adaptive Replacement Cache (ARC) dynamically balancing recency (T1/B1) and frequency (T2/B2) via adaptive target p in pure Java 21'

@@ -1,0 +1,1 @@
+description = 'Resumable CQRS event projection runner with per-projection global sequence checkpoints, incremental catch-up, and reset/replay in pure Java 21'

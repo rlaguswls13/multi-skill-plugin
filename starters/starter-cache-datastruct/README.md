@@ -79,3 +79,65 @@ Each skill can also be built and dropped into any Java 21 project as a standalon
 .\gradlew.bat :modules:skill-ds-range-set-coalescing:jar
 ```
 Built JAR artifacts are placed under `modules/<skill-name>/build/libs/<skill-name>-2.0.0.jar`.
+
+
+---
+
+## Batch 2 — Advanced Eviction & Write-Behind Modules (+5 Modules, 10 Total)
+
+### Included Batch 2 Modules
+- `skill-cache-w-tinylfu-eviction` — Caffeine-inspired W-TinyLFU cache (Window LRU + 4-bit Count-Min Sketch frequency admission filter with periodic halving/reset + Probation/Protected SLRU)
+- `skill-cache-arc-adaptive-replacement` — Adaptive Replacement Cache (ARC) dynamically balancing recency (`T1`/`B1`) and frequency (`T2`/`B2`) via adaptive split target `p`
+- `skill-cache-two-queue-2q-eviction` — 2Q scan-resistant cache (`A1in` FIFO, `A1out` ghost FIFO, `Am` LRU) promoting keys to `Am` only upon second access
+- `skill-cache-clock-pro-eviction` — Low-overhead circular hand CLOCK-Pro (Second-Chance Pro) cache tracking hot/cold reference bits and eviction stats
+- `skill-cache-write-behind-coalescing` — Coalescing Write-Behind cache merging multiple dirty writes per key into batched flushes (`flush()`, `flushIfNeeded()`, `AutoCloseable`) with dirty & coalescing metrics
+
+### Batch 2 Quick Start (`CacheDataStructKit`)
+```java
+import com.msp.cache.arc.ArcCache;
+import com.msp.cache.clockpro.ClockProCache;
+import com.msp.cache.twoqueue.TwoQueueCache;
+import com.msp.cache.writebehind.WriteBehindCache;
+import com.msp.cache.wtinylfu.WTinyLfuCache;
+import com.msp.starter.cacheds.CacheDataStructKit;
+
+import java.util.HashMap;
+import java.util.Map;
+
+// 6. W-TinyLFU (Window LRU + 4-bit Count-Min Sketch + SLRU)
+WTinyLfuCache<String, String> wTiny = CacheDataStructKit.newWTinyLfuCache(1_000);
+wTiny.put("hot-key", "value");
+wTiny.get("hot-key");
+
+// 7. Adaptive Replacement Cache (ARC)
+ArcCache<String, String> arc = CacheDataStructKit.newArcCache(512);
+arc.put("page-1", "data");
+arc.get("page-1"); // promoted to T2; ghost hits in B1/B2 adapt targetP
+
+// 8. 2Q Scan-Resistant Cache
+TwoQueueCache<String, String> twoQ = CacheDataStructKit.newTwoQueueCache(512);
+twoQ.put("item", "v1");
+twoQ.get("item"); // promoted from A1in -> Am
+
+// 9. Circular-Hand CLOCK-Pro Cache
+ClockProCache<String, String> clockPro = CacheDataStructKit.newClockProCache(512);
+clockPro.put("block-1", "bytes");
+clockPro.get("block-1"); // sets reference bit with zero list mutation
+
+// 10. Coalescing Write-Behind Cache (AutoCloseable)
+Map<String, Integer> backingStore = new HashMap<>();
+try (WriteBehindCache<String, Integer> wb = CacheDataStructKit.newWriteBehindCache(256, 50, backingStore::putAll)) {
+    wb.put("counter", 1);
+    wb.put("counter", 2);
+    wb.put("counter", 3); // coalesced into a single pending write (counter -> 3)
+} // auto-flushed on close()
+```
+
+### Batch 2 Standalone JAR Extraction
+```powershell
+.\gradlew.bat :modules:skill-cache-w-tinylfu-eviction:jar
+.\gradlew.bat :modules:skill-cache-arc-adaptive-replacement:jar
+.\gradlew.bat :modules:skill-cache-two-queue-2q-eviction:jar
+.\gradlew.bat :modules:skill-cache-clock-pro-eviction:jar
+.\gradlew.bat :modules:skill-cache-write-behind-coalescing:jar
+```

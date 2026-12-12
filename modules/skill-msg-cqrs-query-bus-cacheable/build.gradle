@@ -1,0 +1,1 @@
+description = 'Typed CQRS Query Bus with per-query-type TTL caching, injectable Clock, selective invalidation, and hit/miss metrics in pure Java 21'

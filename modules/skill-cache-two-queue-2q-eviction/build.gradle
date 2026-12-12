@@ -1,0 +1,1 @@
+description = '2Q (A1in FIFO + A1out ghost FIFO + Am LRU) scan-resistant cache eviction engine in pure Java 21'
