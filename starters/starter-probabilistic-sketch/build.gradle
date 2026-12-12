@@ -2,7 +2,7 @@ plugins {
     id 'java-library'
 }
 
-description = 'Probabilistic Data Structures, Streaming Sketches & Statistics Starter Bundle: Misra-Gries Heavy Hitters, Welford Online Variance, Z-Score/MAD Outlier Detection, Wilson Score Ranker, and Vose Alias Weighted RNG'
+description = 'Probabilistic Data Structures, Streaming Sketches & Statistics Starter Bundle (10 modules): Misra-Gries, Welford, Z-Score/MAD, Wilson Score, Vose Alias, Xor Filter, Ribbon Filter, Blocked Bloom, Time-Decaying Bloom, and Signed Count-Sketch'
 
 dependencies {
     api project(':modules:skill-prob-heavy-hitters-misra-gries')
@@ -10,4 +10,9 @@ dependencies {
     api project(':modules:skill-prob-zscore-mad-outlier-detector')
     api project(':modules:skill-prob-wilson-score-ranker')
     api project(':modules:skill-prob-alias-method-weighted-rng')
+    api project(':modules:skill-prob-xor-filter-static-set')
+    api project(':modules:skill-prob-ribbon-filter-compact')
+    api project(':modules:skill-prob-bloom-filter-blocked-cache')
+    api project(':modules:skill-prob-bloom-filter-time-decay')
+    api project(':modules:skill-prob-count-sketch-signed')
 }

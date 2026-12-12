@@ -1,0 +1,1 @@
+description = 'Deficit Round-Robin (DRR) scheduler handling variable-cost tasks across flows using per-flow quantum and deficit counters in pure Java 21'

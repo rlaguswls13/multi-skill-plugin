@@ -1,0 +1,1 @@
+description = 'Little\'s Law (L = lambda * W) real-time concurrency, thread-pool sizing, and queue capacity estimator with safety headroom in pure Java 21'

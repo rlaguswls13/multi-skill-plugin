@@ -1,0 +1,1 @@
+description = 'Netflix Gradient2 adaptive concurrency limiter comparing short-window RTT vs long-window EWMA RTT in pure Java 21'

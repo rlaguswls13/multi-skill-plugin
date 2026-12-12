@@ -2,14 +2,23 @@
 
 > **Probabilistic Data Structures, Streaming Sketches & Statistics Starter Bundle — Misra-Gries Heavy Hitters, Welford Online Variance, Z-Score/MAD Outlier Detection, Wilson Score Ranker, and Vose's Alias Method O(1) Weighted RNG**
 
-Zero-dependency Java 21 domain starter aggregating 5 single-purpose streaming sketch & statistical modules behind the unified `ProbabilisticSketchKit` facade.
+Zero-dependency Java 21 domain starter aggregating 10 single-purpose streaming sketch, probabilistic filter & statistical modules behind the unified `ProbabilisticSketchKit` facade.
 
 ## Included Modules
+
+### Batch 1 — Streaming Sketches & Statistics
 - `skill-prob-heavy-hitters-misra-gries` — Streaming Top-K Heavy Hitters Misra-Gries summary (`add`, weighted `add(item, count)`, Agarwal `merge`, `topK`)
 - `skill-prob-welford-online-variance` — Numerically stable single-pass Welford online mean, population/sample variance, stdDev, min/max, and Chan's O(1) parallel `merge`
 - `skill-prob-zscore-mad-outlier-detector` — Classical Z-Score and robust MAD (`0.6745 * (x - median) / MAD`) outlier detector with configurable threshold and MAD==0 fallback
 - `skill-prob-wilson-score-ranker` — Wilson Score lower/upper binomial confidence interval calculator (`Z_90`, `Z_95`, `Z_99`) and review/upvote ranking comparator
 - `skill-prob-alias-method-weighted-rng` — O(1) Vose's Alias Method discrete weighted random sampler with O(n) primitive-stack preprocessing and seedable RNG
+
+### Batch 2 — Probabilistic Membership Filters & Signed Sketches
+- `skill-prob-xor-filter-static-set` — Static 8-bit/16-bit Xor Filter (`build`, `mightContain`) using 3-hash hypergraph peeling & reverse XOR fingerprint assignment (0% FN, ~0.39% FPR for 8-bit)
+- `skill-prob-ribbon-filter-compact` — Compact static membership Ribbon Filter (64-bit banded GF(2) Gaussian elimination + 8-bit fingerprints, ~8.6–9.0 bits/key)
+- `skill-prob-bloom-filter-blocked-cache` — Cache-line-aligned (512-bit / 64-byte / 8-long block) Blocked Bloom Filter with single-cache-line lookups and bitwise `merge`
+- `skill-prob-bloom-filter-time-decay` — Time-decaying rotating-window Bloom Filter expiring old elements automatically across `N` time buckets with injectable `Clock`
+- `skill-prob-count-sketch-signed` — Unbiased Count-Sketch using signed (`+1`/`-1`) hashes and median-of-rows point query estimator, supporting negative updates, linear `merge`, and `innerProduct`
 
 ## Gradle Dependency
 ```groovy
@@ -71,6 +80,30 @@ VoseAliasSampler<String> canaryRouter = ProbabilisticSketchKit.weightedSampler(
         new double[]{75.0, 20.0, 5.0},
         42L);
 String targetVariant = canaryRouter.sample();
+
+// 6. Static 8-bit / 16-bit Xor Filter (Zero False Negatives)
+XorFilter allowList = ProbabilisticSketchKit.xorFilter8(List.of("tenant-a", "tenant-b", "tenant-c"));
+boolean allowed = allowList.mightContain("tenant-a"); // true
+
+// 7. Compact GF(2) Ribbon Filter (~8.6 bits/key for 0.39% FPR)
+RibbonFilter revokedTokens = ProbabilisticSketchKit.ribbonFilter(List.of("tok-1", "tok-2", "tok-3"));
+boolean revoked = revokedTokens.mightContain("tok-2"); // true
+
+// 8. Cache-Line-Aligned (512-bit / 64-byte) Blocked Bloom Filter
+BlockedBloomFilter l1Bloom = ProbabilisticSketchKit.blockedBloomFilter(100_000, 0.01);
+l1Bloom.add("session-42");
+boolean seen = l1Bloom.mightContain("session-42"); // true (single L1 cache line)
+
+// 9. Time-Decaying Rotating-Window Bloom Filter (Injectable Clock)
+TimeDecayingBloomFilter recentIps = ProbabilisticSketchKit.timeDecayingBloomFilter(
+        6, Duration.ofSeconds(10), 10_000, 0.01, Clock.systemUTC());
+recentIps.add("203.0.113.10"); // expires automatically after 60s
+
+// 10. Unbiased Signed Count-Sketch (Negative Updates & Linear Merge)
+CountSketch deltaSketch = ProbabilisticSketchKit.countSketch(1024, 7, 42L);
+deltaSketch.add("sku-100", 120);
+deltaSketch.add("sku-100", -45); // supports decrements/deletions
+long netQty = deltaSketch.estimate("sku-100"); // ~75
 ```
 
 ## Standalone JAR Extraction Guide
@@ -81,5 +114,10 @@ Each skill can also be built and dropped into any Java 21 project as a standalon
 .\gradlew.bat :modules:skill-prob-zscore-mad-outlier-detector:jar
 .\gradlew.bat :modules:skill-prob-wilson-score-ranker:jar
 .\gradlew.bat :modules:skill-prob-alias-method-weighted-rng:jar
+.\gradlew.bat :modules:skill-prob-xor-filter-static-set:jar
+.\gradlew.bat :modules:skill-prob-ribbon-filter-compact:jar
+.\gradlew.bat :modules:skill-prob-bloom-filter-blocked-cache:jar
+.\gradlew.bat :modules:skill-prob-bloom-filter-time-decay:jar
+.\gradlew.bat :modules:skill-prob-count-sketch-signed:jar
 ```
 Built JAR artifacts are placed under `modules/<skill-name>/build/libs/<skill-name>-2.0.0.jar`.
