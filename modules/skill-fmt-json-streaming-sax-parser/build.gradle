@@ -1,0 +1,1 @@
+description = 'Event-driven O(1)-memory streaming JSON SAX and pull tokenizer over java.io.Reader in pure Java 21'

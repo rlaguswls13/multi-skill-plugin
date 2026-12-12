@@ -1,0 +1,1 @@
+description = 'JSON5 / JSONC lenient parser (comments, trailing commas, single-quoted strings, unquoted keys, hex numbers, leading/trailing decimal points) in pure Java 21'

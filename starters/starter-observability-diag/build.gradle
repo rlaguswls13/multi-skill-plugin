@@ -2,7 +2,7 @@ plugins {
     id 'java-library'
 }
 
-description = 'Observability & Diagnostics Starter Bundle: Prometheus Text Exporter (0.0.4), Apdex Satisfaction Calculator, Tamper-Evident SHA-256 Audit Trail Hash Chain, Sentry-Style Exception Fingerprinter, and High-Speed CLF/Combined Access Log Parser'
+description = 'Observability & Diagnostics Starter Bundle (10 modules): Prometheus Text Exporter, Apdex Calculator, SHA-256 Audit Chain, Exception Fingerprinter, CLF Log Parser, StatsD/DogStatsD Codec, OTLP/JSON Span Serializer, Ring-Buffer Span Tracer, Tail-Based & Head-Based Trace Samplers'
 
 dependencies {
     api project(':modules:skill-obs-prometheus-text-exporter')
@@ -10,4 +10,9 @@ dependencies {
     api project(':modules:skill-obs-audit-trail-hash-chain')
     api project(':modules:skill-obs-exception-fingerprint-hasher')
     api project(':modules:skill-obs-http-access-log-clf-parser')
+    api project(':modules:skill-obs-statsd-dogstatsd-formatter')
+    api project(':modules:skill-obs-otlp-span-json-serializer')
+    api project(':modules:skill-obs-span-context-ring-tracer')
+    api project(':modules:skill-obs-tail-based-trace-sampler')
+    api project(':modules:skill-obs-head-based-trace-sampler')
 }
