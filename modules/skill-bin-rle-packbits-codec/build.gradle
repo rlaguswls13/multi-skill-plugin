@@ -1,0 +1,1 @@
+description = 'Pure Java 21 Apple/TIFF PackBits RLE Compressor & Decompressor (-127..-1 repeat, 0..127 literal, -128 no-op) with zero runtime dependencies'

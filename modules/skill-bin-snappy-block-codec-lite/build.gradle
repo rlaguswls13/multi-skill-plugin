@@ -1,0 +1,1 @@
+description = 'Pure Java 21 Snappy Block Compressor & Decompressor (varint uncompressed length, literal & 1/2/4-byte copy tags) with zero runtime dependencies'

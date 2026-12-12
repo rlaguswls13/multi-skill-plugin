@@ -121,4 +121,98 @@ class BinaryCodecKitTest {
         long[] rxReadings = BinaryCodecKit.decodeDeltaLongs(rxDecompressed);
         assertArrayEquals(readings, rxReadings);
     }
+
+    // -------------------------------------------------------------------------
+    // Batch 2 Integration Tests
+    // -------------------------------------------------------------------------
+
+    @Test
+    void snappyBlockRoundTripViaFacade() {
+        byte[] payload = "snappy-wire-event-log-entry-2026;".repeat(40).getBytes(StandardCharsets.UTF_8);
+        byte[] compressed = BinaryCodecKit.snappyCompress(payload);
+        assertTrue(compressed.length < payload.length / 4);
+        assertEquals(payload.length, BinaryCodecKit.snappyUncompressedLength(compressed));
+        assertArrayEquals(payload, BinaryCodecKit.snappyDecompress(compressed));
+    }
+
+    @Test
+    void canonicalHuffmanRoundTripViaFacade() {
+        byte[] text = "aaaabbbccdeeeeeeeeffffggggghhhhhiiiijjjj".repeat(25).getBytes(StandardCharsets.UTF_8);
+        byte[] compressed = BinaryCodecKit.huffmanCompress(text);
+        assertTrue(compressed.length < text.length / 2);
+        assertArrayEquals(text, BinaryCodecKit.huffmanDecompress(compressed));
+    }
+
+    @Test
+    void packBitsRleRoundTripViaFacade() {
+        byte[] scanline = new byte[512];
+        Arrays.fill(scanline, 0, 200, (byte) 0xFF);
+        Arrays.fill(scanline, 200, 400, (byte) 0x00);
+        for (int i = 400; i < 512; i++) {
+            scanline[i] = (byte) (i & 0x7F);
+        }
+        byte[] compressed = BinaryCodecKit.packBitsCompress(scanline);
+        assertTrue(compressed.length < 150);
+        assertArrayEquals(scanline, BinaryCodecKit.packBitsDecompress(compressed));
+    }
+
+    @Test
+    void gorillaFloatXorRoundTripViaFacade() {
+        double[] metrics = new double[200];
+        for (int i = 0; i < metrics.length; i++) {
+            metrics[i] = 98.5 + ((i % 4) * 0.125);
+        }
+        byte[] compressed = BinaryCodecKit.gorillaCompressDoubles(metrics);
+        assertTrue(compressed.length < metrics.length * Double.BYTES / 4);
+        assertArrayEquals(metrics, BinaryCodecKit.gorillaDecompressDoubles(compressed));
+    }
+
+    @Test
+    void bitPackingIntArrayRoundTripViaFacade() {
+        int[] statusCodes = new int[300];
+        for (int i = 0; i < statusCodes.length; i++) {
+            statusCodes[i] = i % 32; // fits in 5 bits
+        }
+        assertEquals(5, BinaryCodecKit.minBitWidth(statusCodes));
+        byte[] packed = BinaryCodecKit.bitPackInts(statusCodes);
+        assertEquals(5 + 188, packed.length); // 5B header + ceil(300*5/8)=188B
+        assertArrayEquals(statusCodes, BinaryCodecKit.bitUnpackInts(packed));
+
+        byte[] fixed8 = BinaryCodecKit.bitPackInts(statusCodes, 8);
+        assertArrayEquals(statusCodes, BinaryCodecKit.bitUnpackInts(fixed8));
+    }
+
+    @Test
+    void endToEndBatch2ColumnarMetricsPipeline() {
+        // Combine Gorilla float metrics + BitPacked bucket IDs + Snappy outer block + xxHash64 integrity
+        double[] latenciesMs = new double[128];
+        int[] bucketIds = new int[128];
+        for (int i = 0; i < 128; i++) {
+            latenciesMs[i] = 12.25 + ((i % 8) * 0.25);
+            bucketIds[i] = i % 16;
+        }
+
+        byte[] gorillaBytes = BinaryCodecKit.gorillaCompressDoubles(latenciesMs);
+        byte[] packedBuckets = BinaryCodecKit.bitPackInts(bucketIds);
+
+        ByteBuffer combined = ByteBuffer.allocate(8 + gorillaBytes.length + packedBuckets.length);
+        combined.putInt(gorillaBytes.length);
+        combined.put(gorillaBytes);
+        combined.putInt(packedBuckets.length);
+        combined.put(packedBuckets);
+
+        byte[] snappyBlock = BinaryCodecKit.snappyCompress(combined.array());
+        long digest = BinaryCodecKit.xxHash64(snappyBlock, 0xCAFE_2026L);
+
+        // Verify & decode
+        assertEquals(digest, BinaryCodecKit.xxHash64(snappyBlock, 0xCAFE_2026L));
+        ByteBuffer rx = ByteBuffer.wrap(BinaryCodecKit.snappyDecompress(snappyBlock));
+        byte[] rxGorilla = new byte[rx.getInt()];
+        rx.get(rxGorilla);
+        byte[] rxBuckets = new byte[rx.getInt()];
+        rx.get(rxBuckets);
+
+        assertArrayEquals(latenciesMs, BinaryCodecKit.gorillaDecompressDoubles(rxGorilla));
+        assertArrayEquals(bucketIds, BinaryCodecKit.bitUnpackInts(rxBuckets));
+    }
 }

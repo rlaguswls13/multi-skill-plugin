@@ -1,0 +1,1 @@
+description = 'Pure Java 21 Canonical Huffman Compressor & Decompressor (compact code-length header + bit-packed payload) with zero runtime dependencies'

@@ -70,3 +70,50 @@ Each skill can also be built and dropped into any Java 21 project as a standalon
 .\gradlew.bat :modules:skill-bin-uuid-v7-v8-rfc9562-codec:jar
 ```
 Built JAR artifacts are placed under `modules/<skill-name>/build/libs/<skill-name>-2.0.0.jar`.
+
+---
+
+## Batch 2 Expansion (+5 Modules — Total 10 Modules)
+
+### Additional Included Modules (Batch 2)
+- `skill-bin-snappy-block-codec-lite` — Pure Java Snappy block compressor/decompressor (varint uncompressed length header, literal tags, 1/2/4-byte copy tags)
+- `skill-bin-huffman-canonical-codec` — Canonical Huffman compressor/decompressor with compact code-length table header and bit-packed payload
+- `skill-bin-rle-packbits-codec` — Apple/TIFF PackBits RLE compressor/decompressor (`-127..-1` repeat run, `0..127` literal run, `-128` no-op)
+- `skill-bin-gorilla-float-xor-codec` — Facebook Gorilla time-series `double[]` XOR bit-stream compressor/decompressor with leading/trailing zero window reuse
+- `skill-bin-bitpacking-simd-lite` — Fixed bit-width (`1..31` bits) non-negative `int[]` bit-packer/unpacker with automatic minimum bit-width calculation
+
+### Quick Start — Batch 2 (`BinaryCodecKit`)
+```java
+// 6. Snappy Block Compression
+byte[] snappy = BinaryCodecKit.snappyCompress(raw);
+int origLen = BinaryCodecKit.snappyUncompressedLength(snappy);
+byte[] snappyRestored = BinaryCodecKit.snappyDecompress(snappy);
+
+// 7. Canonical Huffman Compression
+byte[] huff = BinaryCodecKit.huffmanCompress(raw);
+byte[] huffRestored = BinaryCodecKit.huffmanDecompress(huff);
+
+// 8. Apple/TIFF PackBits RLE
+byte[] rle = BinaryCodecKit.packBitsCompress(scanlineBytes);
+byte[] rleRestored = BinaryCodecKit.packBitsDecompress(rle);
+
+// 9. Facebook Gorilla Time-Series double[] XOR
+double[] temps = {24.0, 24.25, 24.25, 24.5, 24.25};
+byte[] gorilla = BinaryCodecKit.gorillaCompressDoubles(temps);
+double[] tempsRestored = BinaryCodecKit.gorillaDecompressDoubles(gorilla);
+
+// 10. Fixed Bit-Width (1..31 bits) int[] BitPacking
+int[] buckets = {0, 3, 7, 15, 2, 9};
+int bw = BinaryCodecKit.minBitWidth(buckets); // 4
+byte[] bitPacked = BinaryCodecKit.bitPackInts(buckets);
+int[] bucketsRestored = BinaryCodecKit.bitUnpackInts(bitPacked);
+```
+
+### Standalone JAR Extraction — Batch 2
+```powershell
+.\gradlew.bat :modules:skill-bin-snappy-block-codec-lite:jar
+.\gradlew.bat :modules:skill-bin-huffman-canonical-codec:jar
+.\gradlew.bat :modules:skill-bin-rle-packbits-codec:jar
+.\gradlew.bat :modules:skill-bin-gorilla-float-xor-codec:jar
+.\gradlew.bat :modules:skill-bin-bitpacking-simd-lite:jar
+```

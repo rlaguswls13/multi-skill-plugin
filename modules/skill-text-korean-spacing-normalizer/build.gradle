@@ -1,0 +1,1 @@
+description = 'Korean/CJK text normalizer collapsing whitespace, converting full-width ASCII to half-width, normalizing smart quotes/dashes, and stripping invisible control characters in pure Java 21'
