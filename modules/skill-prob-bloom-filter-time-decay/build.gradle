@@ -1,0 +1,1 @@
+description = 'Time-decaying rotating-window Bloom Filter expiring old elements across N time buckets with injectable Clock in pure Java 21'

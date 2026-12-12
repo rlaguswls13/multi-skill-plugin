@@ -2,15 +2,23 @@ package com.msp.starter.resilienceflow;
 
 import com.msp.conc.aimd.AimdConcurrencyLimiter;
 import com.msp.conc.aimd.AimdConfig;
+import com.msp.conc.codel.CodelConfig;
+import com.msp.conc.codel.CodelQueueDropper;
 import com.msp.conc.decorrelatedjitter.BackoffConfig;
 import com.msp.conc.decorrelatedjitter.DecorrelatedJitterBackoff;
 import com.msp.conc.decorrelatedjitter.JitterStrategy;
+import com.msp.conc.drr.DeficitRoundRobinScheduler;
 import com.msp.conc.fencinglock.FencingLockManager;
 import com.msp.conc.fencinglock.FencingTokenGuard;
+import com.msp.conc.gradient2.Gradient2ConcurrencyLimiter;
+import com.msp.conc.gradient2.Gradient2Config;
 import com.msp.conc.hrwhash.RendezvousHasher;
 import com.msp.conc.hrwhash.WeightedNode;
 import com.msp.conc.jumphash.JumpConsistentHasher;
 import com.msp.conc.jumphash.KeyHashFunction;
+import com.msp.conc.littlelaw.CapacityEstimate;
+import com.msp.conc.littlelaw.LittleLawCapacityEstimator;
+import com.msp.conc.wfq.WeightedFairQueueScheduler;
 
 import java.time.Clock;
 import java.time.Duration;
@@ -116,5 +124,86 @@ public final class ResilienceFlowKit {
 
     public static List<String> selectRendezvousReplicas(String key, Collection<WeightedNode> nodes, int replicas) {
         return RendezvousHasher.selectTopN(key, nodes, replicas);
+    }
+
+    // --- 6. Netflix Gradient2 Adaptive Concurrency Limiter ---
+
+    public static Gradient2ConcurrencyLimiter gradient2Limiter(int minLimit, int maxLimit, int initialLimit) {
+        return new Gradient2ConcurrencyLimiter(Gradient2Config.of(minLimit, maxLimit, initialLimit));
+    }
+
+    public static Gradient2ConcurrencyLimiter gradient2Limiter(Gradient2Config config) {
+        return new Gradient2ConcurrencyLimiter(config);
+    }
+
+    public static Gradient2ConcurrencyLimiter gradient2Limiter(Gradient2Config config, LongSupplier nanoClock) {
+        return new Gradient2ConcurrencyLimiter(config, nanoClock);
+    }
+
+    // --- 7. CoDel (Controlled Delay) AQM Queue Dropper ---
+
+    public static <T> CodelQueueDropper<T> codelQueueDropper(
+            Duration targetDelay,
+            Duration interval,
+            int maxQueueCapacity
+    ) {
+        return new CodelQueueDropper<>(CodelConfig.of(targetDelay, interval, maxQueueCapacity));
+    }
+
+    public static <T> CodelQueueDropper<T> codelQueueDropper(CodelConfig config, LongSupplier nanoClock) {
+        return new CodelQueueDropper<>(config, nanoClock);
+    }
+
+    // --- 8. Little's Law Capacity & Thread-Pool Estimator ---
+
+    public static double estimateConcurrency(double arrivalRatePerSecond, Duration averageLatency) {
+        return LittleLawCapacityEstimator.estimateConcurrency(arrivalRatePerSecond, averageLatency);
+    }
+
+    public static CapacityEstimate estimateCapacity(
+            double arrivalRatePerSecond,
+            Duration averageLatency,
+            double headroomFactor
+    ) {
+        return LittleLawCapacityEstimator.estimateCapacity(arrivalRatePerSecond, averageLatency, headroomFactor);
+    }
+
+    public static LittleLawCapacityEstimator littleLawEstimator(
+            Duration observationWindow,
+            double headroomFactor,
+            double targetUtilization,
+            Duration burstWindow
+    ) {
+        return new LittleLawCapacityEstimator(observationWindow, headroomFactor, targetUtilization, burstWindow);
+    }
+
+    public static LittleLawCapacityEstimator littleLawEstimator(
+            Duration observationWindow,
+            double latencyAlpha,
+            double headroomFactor,
+            double targetUtilization,
+            Duration burstWindow,
+            LongSupplier nanoClock
+    ) {
+        return new LittleLawCapacityEstimator(
+                observationWindow,
+                latencyAlpha,
+                headroomFactor,
+                targetUtilization,
+                burstWindow,
+                nanoClock
+        );
+    }
+
+    // --- 9. Multi-Tenant Weighted Fair Queueing (WFQ) Scheduler ---
+
+    public static <T> WeightedFairQueueScheduler<T> weightedFairQueueScheduler() {
+        return new WeightedFairQueueScheduler<>();
+    }
+
+    // --- 10. Deficit Round-Robin (DRR) Variable-Cost Scheduler ---
+
+    public static <T> DeficitRoundRobinScheduler<T> deficitRoundRobinScheduler() {
+        return new DeficitRoundRobinScheduler<>();
     }
 }

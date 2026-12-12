@@ -1,0 +1,1 @@
+description = 'Cache-line-aligned (512-bit / 64-byte) Blocked Bloom Filter for CPU cache locality in pure Java 21'

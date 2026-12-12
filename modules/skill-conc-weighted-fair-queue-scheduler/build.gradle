@@ -1,0 +1,1 @@
+description = 'Multi-tenant Weighted Fair Queueing (WFQ) virtual finish-time scheduler ensuring proportional fairness in pure Java 21'

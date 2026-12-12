@@ -1,15 +1,23 @@
 package com.msp.starter.probsketch;
 
+import com.msp.prob.blockedbloom.BlockedBloomFilter;
+import com.msp.prob.countsketch.CountSketch;
+import com.msp.prob.decaybloom.TimeDecayingBloomFilter;
 import com.msp.prob.misragries.MisraGriesSummary;
 import com.msp.prob.outlier.OutlierDetector;
 import com.msp.prob.outlier.OutlierReport;
+import com.msp.prob.ribbonfilter.RibbonFilter;
 import com.msp.prob.vosealias.VoseAliasSampler;
 import com.msp.prob.welford.WelfordStats;
 import com.msp.prob.wilson.RankedItem;
 import com.msp.prob.wilson.VoteEntry;
 import com.msp.prob.wilson.WilsonInterval;
 import com.msp.prob.wilson.WilsonScoreRanker;
+import com.msp.prob.xorfilter.XorFilter;
 
+import java.time.Clock;
+import java.time.Duration;
+import java.util.Collection;
 import java.util.List;
 import java.util.Map;
 import java.util.random.RandomGenerator;
@@ -17,13 +25,18 @@ import java.util.random.RandomGenerator;
 /**
  * Unified facade for the {@code starter-probabilistic-sketch} domain bundle (Group G06).
  *
- * <p>Aggregates 5 zero-dependency Java 21 probabilistic, streaming sketch, and statistical skills:
+ * <p>Aggregates 10 zero-dependency Java 21 probabilistic, streaming sketch, and statistical skills:
  * <ul>
  *   <li>Misra-Gries Top-K Heavy Hitters ({@link MisraGriesSummary})</li>
  *   <li>Welford Online Variance &amp; Chan Parallel Merge ({@link WelfordStats})</li>
  *   <li>Z-Score &amp; Robust MAD Outlier Detection ({@link OutlierDetector})</li>
  *   <li>Wilson Score Confidence Interval &amp; Ranker ({@link WilsonScoreRanker})</li>
  *   <li>Vose's Alias Method O(1) Weighted RNG ({@link VoseAliasSampler})</li>
+ *   <li>Static 8-bit/16-bit Xor Filter ({@link XorFilter})</li>
+ *   <li>Compact GF(2) Ribbon Filter ({@link RibbonFilter})</li>
+ *   <li>Cache-Line-Aligned Blocked Bloom Filter ({@link BlockedBloomFilter})</li>
+ *   <li>Time-Decaying Rotating-Window Bloom Filter ({@link TimeDecayingBloomFilter})</li>
+ *   <li>Unbiased Signed Count-Sketch ({@link CountSketch})</li>
  * </ul>
  */
 public final class ProbabilisticSketchKit {
@@ -122,5 +135,85 @@ public final class ProbabilisticSketchKit {
 
     public static <T> VoseAliasSampler<T> weightedSampler(Map<T, Double> weightedItems, long seed) {
         return VoseAliasSampler.fromMap(weightedItems, seed);
+    }
+
+    // -------------------------------------------------------------------------
+    // 6. Static 8-bit / 16-bit Xor Filter
+    // -------------------------------------------------------------------------
+
+    public static XorFilter xorFilter(Collection<String> keys) {
+        return XorFilter.build(keys);
+    }
+
+    public static XorFilter xorFilter8(Collection<String> keys) {
+        return XorFilter.build8(keys);
+    }
+
+    public static XorFilter xorFilter16(Collection<String> keys) {
+        return XorFilter.build16(keys);
+    }
+
+    // -------------------------------------------------------------------------
+    // 7. Compact GF(2) Ribbon Filter
+    // -------------------------------------------------------------------------
+
+    public static RibbonFilter ribbonFilter(Collection<String> keys) {
+        return RibbonFilter.build(keys);
+    }
+
+    public static RibbonFilter ribbonFilter(Collection<String> keys, double overheadFactor) {
+        return RibbonFilter.build(keys, overheadFactor);
+    }
+
+    // -------------------------------------------------------------------------
+    // 8. Cache-Line-Aligned Blocked Bloom Filter
+    // -------------------------------------------------------------------------
+
+    public static BlockedBloomFilter blockedBloomFilter(long expectedInsertions, double falsePositiveRate) {
+        return BlockedBloomFilter.create(expectedInsertions, falsePositiveRate);
+    }
+
+    public static BlockedBloomFilter blockedBloomFilterWithBlocks(int blockCount, int hashFunctions) {
+        return BlockedBloomFilter.withBlocks(blockCount, hashFunctions);
+    }
+
+    // -------------------------------------------------------------------------
+    // 9. Time-Decaying Rotating-Window Bloom Filter
+    // -------------------------------------------------------------------------
+
+    public static TimeDecayingBloomFilter timeDecayingBloomFilter(
+            int bucketCount, Duration bucketDuration, long expectedInsertionsPerBucket, double falsePositiveRate) {
+        return TimeDecayingBloomFilter.create(
+                bucketCount, bucketDuration, expectedInsertionsPerBucket, falsePositiveRate);
+    }
+
+    public static TimeDecayingBloomFilter timeDecayingBloomFilter(
+            int bucketCount,
+            Duration bucketDuration,
+            long expectedInsertionsPerBucket,
+            double falsePositiveRate,
+            Clock clock) {
+        return TimeDecayingBloomFilter.create(
+                bucketCount, bucketDuration, expectedInsertionsPerBucket, falsePositiveRate, clock);
+    }
+
+    // -------------------------------------------------------------------------
+    // 10. Unbiased Signed Count-Sketch
+    // -------------------------------------------------------------------------
+
+    public static CountSketch countSketch(int width, int depth) {
+        return CountSketch.create(width, depth);
+    }
+
+    public static CountSketch countSketch(int width, int depth, long seed) {
+        return CountSketch.create(width, depth, seed);
+    }
+
+    public static CountSketch countSketchWithAccuracy(double epsilon, double delta) {
+        return CountSketch.withAccuracy(epsilon, delta);
+    }
+
+    public static CountSketch mergeCountSketches(CountSketch first, CountSketch second) {
+        return first.merge(second);
     }
 }

@@ -1,0 +1,1 @@
+description = 'CoDel (Controlled Delay, RFC 8289) AQM queue sojourn-time overload dropper with injectable clock in pure Java 21'

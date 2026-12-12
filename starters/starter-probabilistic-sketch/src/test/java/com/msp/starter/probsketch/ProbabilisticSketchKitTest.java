@@ -1,16 +1,27 @@
 package com.msp.starter.probsketch;
 
+import com.msp.prob.blockedbloom.BlockedBloomFilter;
+import com.msp.prob.countsketch.CountSketch;
+import com.msp.prob.decaybloom.TimeDecayingBloomFilter;
 import com.msp.prob.misragries.HeavyHitter;
 import com.msp.prob.misragries.MisraGriesSummary;
 import com.msp.prob.outlier.OutlierReport;
+import com.msp.prob.ribbonfilter.RibbonFilter;
 import com.msp.prob.vosealias.VoseAliasSampler;
 import com.msp.prob.welford.WelfordStats;
 import com.msp.prob.wilson.RankedItem;
 import com.msp.prob.wilson.VoteEntry;
 import com.msp.prob.wilson.WilsonInterval;
 import com.msp.prob.wilson.WilsonScoreRanker;
+import com.msp.prob.xorfilter.XorFilter;
 import org.junit.jupiter.api.Test;
 
+import java.time.Clock;
+import java.time.Duration;
+import java.time.Instant;
+import java.time.ZoneId;
+import java.time.ZoneOffset;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 
@@ -128,5 +139,104 @@ class ProbabilisticSketchKitTest {
         // 4. Rank endpoint satisfaction via Wilson Score
         WilsonInterval payScore = ProbabilisticSketchKit.wilson(95, 5, WilsonScoreRanker.Z_95);
         assertTrue(payScore.lowerBound() > 0.88);
+    }
+
+    @Test
+    void xorFilterFacadeBuilds8BitAnd16BitStaticSets() {
+        List<String> allowList = new ArrayList<>(500);
+        for (int i = 0; i < 500; i++) {
+            allowList.add("tenant-" + i);
+        }
+
+        XorFilter xor8 = ProbabilisticSketchKit.xorFilter8(allowList);
+        XorFilter xor16 = ProbabilisticSketchKit.xorFilter16(allowList);
+
+        assertEquals(500, xor8.itemCount());
+        assertEquals(500, xor16.itemCount());
+        for (String tenant : allowList) {
+            assertTrue(xor8.mightContain(tenant));
+            assertTrue(xor16.mightContain(tenant));
+        }
+        assertFalse(xor16.mightContain("unknown-tenant-99999"));
+    }
+
+    @Test
+    void ribbonFilterFacadeAchievesCompactMembershipQueries() {
+        List<String> blockList = new ArrayList<>(1_000);
+        for (int i = 0; i < 1_000; i++) {
+            blockList.add("revoked-token-" + i);
+        }
+
+        RibbonFilter ribbon = ProbabilisticSketchKit.ribbonFilter(blockList);
+        assertEquals(1_000, ribbon.itemCount());
+        for (String token : blockList) {
+            assertTrue(ribbon.mightContain(token));
+        }
+        assertTrue(ribbon.bitsPerKey() < 10.0);
+    }
+
+    @Test
+    void blockedBloomFacadeSupportsCacheLineAlignedInsertAndMerge() {
+        BlockedBloomFilter nodeA = ProbabilisticSketchKit.blockedBloomFilterWithBlocks(32, 5);
+        BlockedBloomFilter nodeB = ProbabilisticSketchKit.blockedBloomFilterWithBlocks(32, 5);
+
+        nodeA.add("req-101");
+        nodeB.add("req-202");
+
+        BlockedBloomFilter union = nodeA.merge(nodeB);
+        assertEquals(512, union.blockBits());
+        assertEquals(64, union.blockBytes());
+        assertTrue(union.mightContain("req-101"));
+        assertTrue(union.mightContain("req-202"));
+        assertFalse(union.mightContain("req-999"));
+    }
+
+    @Test
+    void timeDecayingBloomFacadeExpiresStaleItemsWithInjectableClock() {
+        final Instant[] now = {Instant.parse("2026-06-01T00:00:00Z")};
+        Clock fakeClock = new Clock() {
+            @Override
+            public ZoneId getZone() {
+                return ZoneOffset.UTC;
+            }
+
+            @Override
+            public Clock withZone(ZoneId zone) {
+                return this;
+            }
+
+            @Override
+            public Instant instant() {
+                return now[0];
+            }
+        };
+
+        TimeDecayingBloomFilter dedup = ProbabilisticSketchKit.timeDecayingBloomFilter(
+                3, Duration.ofSeconds(10), 200, 0.01, fakeClock);
+
+        dedup.add("msg-abc");
+        assertTrue(dedup.mightContain("msg-abc"));
+
+        now[0] = now[0].plusSeconds(20);
+        assertTrue(dedup.mightContain("msg-abc"));
+
+        now[0] = now[0].plusSeconds(10);
+        assertFalse(dedup.mightContain("msg-abc"));
+    }
+
+    @Test
+    void countSketchFacadeSupportsSignedUpdatesAndLinearMerge() {
+        CountSketch shardA = ProbabilisticSketchKit.countSketch(512, 7, 99L);
+        CountSketch shardB = ProbabilisticSketchKit.countSketch(512, 7, 99L);
+
+        shardA.add("sku-42", 150);
+        shardA.add("sku-42", -30);
+        shardB.add("sku-42", 80);
+        shardB.add("sku-99", -25);
+
+        CountSketch merged = ProbabilisticSketchKit.mergeCountSketches(shardA, shardB);
+        assertEquals(200L, merged.estimate("sku-42"));
+        assertEquals(-25L, merged.estimate("sku-99"));
+        assertEquals(175L, merged.netDeltaSum());
     }
 }
