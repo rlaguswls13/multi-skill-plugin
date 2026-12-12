@@ -1,0 +1,1 @@
+description = 'POSIX/resource bitmask ACL guard (READ=1, WRITE=2, DELETE=4, ADMIN=8, SHARE=16) evaluating owner, group, and public permissions with explicit deny precedence in pure Java 21'

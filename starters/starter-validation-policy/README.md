@@ -2,14 +2,19 @@
 
 > **Validation, Rule Engine, ABAC/RBAC Policy & Data Masking Starter Bundle — Hierarchical RBAC, ABAC PDP, NPM/Maven SemVer Range Matcher, Declarative Data Masking Policy Engine, and HTTP CRLF Injection Guard**
 
-Zero-dependency Java 21 domain starter aggregating 5 single-purpose authorization, validation, and compliance modules behind the unified `ValidationPolicyKit` facade.
+Zero-dependency Java 21 domain starter aggregating 10 single-purpose authorization, rule engine, validation, and compliance modules behind the unified `ValidationPolicyKit` facade.
 
-## Included Modules
+## Included Modules (Batch 1 + Batch 2)
 - `skill-val-rbac-hierarchy-evaluator` (`com.msp.val.rbac`) — Hierarchical RBAC evaluator with transitive role inheritance, cycle protection, wildcard permissions (`orders:*`, `orders:*:read`, `*`), explicit deny precedence, and effective permission resolution
 - `skill-val-abac-policy-engine` (`com.msp.val.abac`) — Attribute-Based Access Control (ABAC) Policy Decision Point (PDP) evaluating subject/resource/action/environment predicates with `DENY_OVERRIDES`, `PERMIT_OVERRIDES`, and `FIRST_APPLICABLE` combining algorithms
 - `skill-val-semver-range-npm-matcher` (`com.msp.val.semverrange`) — NPM/Maven-style SemVer range matcher supporting `^1.2.3`, `~1.2.3`, `>=1.0.0 <2.0.0`, `1.2.x`, `*`, hyphen ranges, `||` OR unions, and `maxSatisfying(versions, range)`
 - `skill-val-data-masking-policy-engine` (`com.msp.val.maskpolicy`) — Declarative field-level data masking policy engine supporting `PARTIAL_KEEP_ENDS`, `EMAIL_MASK`, `PHONE_MASK`, `SHA256_HASH`, `REDACT`, and `NULLIFY` over nested Maps and Lists
 - `skill-val-header-crlf-injection-guard` (`com.msp.val.crlfguard`) — HTTP response-splitting & CRLF injection guard detecting raw `\r`/`\n`, URL-encoded `%0d`/`%0a`, and Unicode line separators (`\u2028`, `\u2029`) with strict validation and fixed-point sanitization
+- `skill-val-rebac-zanzibar-graph-lite` (`com.msp.val.rebac`) — Google Zanzibar-style ReBAC tuple graph (`writeTuple`, `check`, `checkWithTrace`, `listObjects`) with transitive userset/group expansion, relation implications, wildcard subjects, and cycle guard
+- `skill-val-acl-bitmask-resource-guard` (`com.msp.val.aclbitmask`) — POSIX/resource bitmask ACL guard (`READ=1`, `WRITE=2`, `DELETE=4`, `ADMIN=8`, `SHARE=16`) evaluating owner, group, public, and per-principal scopes with explicit deny precedence
+- `skill-val-decision-table-engine` (`com.msp.val.decisiontable`) — DMN-style Decision Table engine supporting `FIRST`, `UNIQUE`, `PRIORITY`, and `COLLECT` hit policies over multi-column predicates (`eq`, `in`, `between`, `gt`, `lt`, `any`)
+- `skill-val-forward-chaining-rule-lite` (`com.msp.val.ruleengine`) — Declarative When-Then forward-chaining business rule engine with descending salience ordering, `STOP_ON_FIRST_MATCH` or `MULTI_PASS_CONVERGENCE` execution, and max-iteration loop guard
+- `skill-val-specification-pattern-dsl` (`com.msp.val.specdsl`) — Composable domain `Specification<T>` DSL (`and`, `or`, `not`, `allOf`, `anyOf`) with structured explanation trees (`explain(candidate)`, `unsatisfiedReasons()`, `formatTree()`)
 
 ## Gradle Dependency
 ```groovy
@@ -91,6 +96,47 @@ Map<String, Object> masked = ValidationPolicyKit.maskData(masker, Map.of(
 // 5. HTTP Header CRLF Injection Guard
 String safeRedirect = ValidationPolicyKit.sanitizeHeader("/home%0d%0aSet-Cookie:evil=1");
 ValidationPolicyKit.requireSafeHeader("Location", safeRedirect);
+
+// --- Batch 2 Skills ---
+
+// 6. Google Zanzibar-style ReBAC Tuple Graph
+ZanzibarRebacGraph rebac = ValidationPolicyKit.rebacGraph()
+        .addImpliedRelation("doc", "owner", "viewer")
+        .writeTuple("doc:roadmap", "viewer", "group:eng#member")
+        .writeTuple("group:eng", "member", "user:alice");
+boolean canView = ValidationPolicyKit.checkRebac(rebac, "user:alice", "viewer", "doc:roadmap"); // true
+
+// 7. POSIX/Resource Bitmask ACL Guard
+ResourceAcl acl = ValidationPolicyKit.resourceAclBuilder("u-owner")
+        .ownerAllow(AclPermission.ALL)
+        .group("g-eng", AclPermission.READ | AclPermission.WRITE | AclPermission.SHARE)
+        .groupDeny(AclPermission.SHARE)
+        .publicAllow(AclPermission.READ)
+        .build();
+boolean canWrite = ValidationPolicyKit.isAclAllowed(acl, AclPrincipal.of("u-dev", "g-eng"), AclPermission.WRITE); // true
+boolean canShare = ValidationPolicyKit.isAclAllowed(acl, AclPrincipal.of("u-dev", "g-eng"), AclPermission.SHARE); // false (explicit deny)
+
+// 8. DMN-Style Decision Table Engine
+DecisionTableEngine pricing = ValidationPolicyKit.decisionTableBuilder(HitPolicy.PRIORITY)
+        .rule("std", 10, Map.of("region", ColumnPredicate.in("US", "KR")), Map.of("fee", 5.0))
+        .rule("vip", 100, Map.of("tier", ColumnPredicate.eq("VIP"), "amount", ColumnPredicate.gt(100)), Map.of("fee", 0.0))
+        .build();
+DecisionResult feeResult = ValidationPolicyKit.evaluateDecisionTable(
+        pricing, Map.of("region", "KR", "tier", "VIP", "amount", 250)); // fee=0.0
+
+// 9. Forward-Chaining Business Rule Engine
+ForwardChainingRuleEngine ruleEngine = ValidationPolicyKit.ruleEngineBuilder()
+        .mode(ExecutionMode.MULTI_PASS_CONVERGENCE)
+        .rule("r-perk", 100, ctx -> "VIP".equals(ctx.get("segment")) && !ctx.contains("freeShipping"), ctx -> ctx.set("freeShipping", true))
+        .rule("r-seg", 50, ctx -> ctx.getDouble("ltv", 0) >= 5000 && !ctx.contains("segment"), ctx -> ctx.set("segment", "VIP"))
+        .build();
+RuleExecutionReport ruleReport = ValidationPolicyKit.executeRules(ruleEngine, Map.of("ltv", 8200));
+
+// 10. Composable Specification Pattern DSL
+Specification<Integer> adult = ValidationPolicyKit.spec("Adult", age -> age >= 18, a -> "ok", a -> "age " + a + " < 18");
+Specification<Integer> under65 = ValidationPolicyKit.spec("Under65", age -> age < 65);
+EvaluationNode explanation = ValidationPolicyKit.explainSpec(adult.and("WorkingAge", under65), 16);
+// explanation.unsatisfiedReasons() -> ["age 16 < 18"]
 ```
 
 ## Standalone JAR Extraction Guide
@@ -101,5 +147,10 @@ Each skill can also be built and dropped into any Java 21 project as a standalon
 .\gradlew.bat :modules:skill-val-semver-range-npm-matcher:jar
 .\gradlew.bat :modules:skill-val-data-masking-policy-engine:jar
 .\gradlew.bat :modules:skill-val-header-crlf-injection-guard:jar
+.\gradlew.bat :modules:skill-val-rebac-zanzibar-graph-lite:jar
+.\gradlew.bat :modules:skill-val-acl-bitmask-resource-guard:jar
+.\gradlew.bat :modules:skill-val-decision-table-engine:jar
+.\gradlew.bat :modules:skill-val-forward-chaining-rule-lite:jar
+.\gradlew.bat :modules:skill-val-specification-pattern-dsl:jar
 ```
 Built JAR artifacts are placed under `modules/<skill-name>/build/libs/<skill-name>-2.0.0.jar`.

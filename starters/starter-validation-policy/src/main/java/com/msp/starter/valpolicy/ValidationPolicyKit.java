@@ -5,20 +5,35 @@ import com.msp.val.abac.AbacPolicy;
 import com.msp.val.abac.AbacPolicyEngine;
 import com.msp.val.abac.AbacRequest;
 import com.msp.val.abac.CombiningAlgorithm;
+import com.msp.val.aclbitmask.AclBitmaskResourceGuard;
+import com.msp.val.aclbitmask.AclEvaluation;
+import com.msp.val.aclbitmask.AclPrincipal;
+import com.msp.val.aclbitmask.ResourceAcl;
 import com.msp.val.crlfguard.CrlfInspectionResult;
 import com.msp.val.crlfguard.HeaderCrlfInjectionGuard;
+import com.msp.val.decisiontable.DecisionResult;
+import com.msp.val.decisiontable.DecisionTableEngine;
+import com.msp.val.decisiontable.HitPolicy;
 import com.msp.val.maskpolicy.DataMaskingPolicyEngine;
 import com.msp.val.maskpolicy.MaskingRule;
 import com.msp.val.rbac.EffectivePermissions;
 import com.msp.val.rbac.RbacDecision;
 import com.msp.val.rbac.RbacHierarchyEvaluator;
+import com.msp.val.rebac.CheckResult;
+import com.msp.val.rebac.ZanzibarRebacGraph;
+import com.msp.val.ruleengine.ForwardChainingRuleEngine;
+import com.msp.val.ruleengine.RuleExecutionReport;
 import com.msp.val.semverrange.SemVer;
 import com.msp.val.semverrange.SemVerRangeMatcher;
+import com.msp.val.specdsl.EvaluationNode;
+import com.msp.val.specdsl.Specification;
 
 import java.util.Collection;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.function.Function;
+import java.util.function.Predicate;
 
 /**
  * Unified zero-dependency Java 21 facade for Group G16 (Validation, Rule Engine, ABAC/RBAC Policy & Data Masking).
@@ -116,5 +131,83 @@ public final class ValidationPolicyKit {
 
     public static String sanitizeHeader(String value) {
         return HeaderCrlfInjectionGuard.sanitize(value);
+    }
+
+    // --- 6. Zanzibar ReBAC Tuple Graph ---
+
+    public static ZanzibarRebacGraph rebacGraph() {
+        return new ZanzibarRebacGraph();
+    }
+
+    public static boolean checkRebac(
+            ZanzibarRebacGraph graph,
+            String subject,
+            String relation,
+            String object) {
+        return graph.check(subject, relation, object);
+    }
+
+    public static CheckResult checkRebacWithTrace(
+            ZanzibarRebacGraph graph,
+            String subject,
+            String relation,
+            String object) {
+        return graph.checkWithTrace(subject, relation, object);
+    }
+
+    // --- 7. POSIX/Resource Bitmask ACL Guard ---
+
+    public static ResourceAcl.Builder resourceAclBuilder(String ownerId) {
+        return ResourceAcl.builder(ownerId);
+    }
+
+    public static AclEvaluation evaluateAcl(ResourceAcl acl, AclPrincipal principal, int requiredMask) {
+        return AclBitmaskResourceGuard.evaluate(acl, principal, requiredMask);
+    }
+
+    public static boolean isAclAllowed(ResourceAcl acl, AclPrincipal principal, int requiredMask) {
+        return AclBitmaskResourceGuard.isAllowed(acl, principal, requiredMask);
+    }
+
+    public static int effectiveAclMask(ResourceAcl acl, AclPrincipal principal) {
+        return AclBitmaskResourceGuard.effectiveMask(acl, principal);
+    }
+
+    // --- 8. DMN-Style Decision Table Engine ---
+
+    public static DecisionTableEngine.Builder decisionTableBuilder(HitPolicy hitPolicy) {
+        return DecisionTableEngine.builder(hitPolicy);
+    }
+
+    public static DecisionResult evaluateDecisionTable(DecisionTableEngine engine, Map<String, Object> inputs) {
+        return engine.evaluate(inputs);
+    }
+
+    // --- 9. Forward-Chaining Business Rule Engine ---
+
+    public static ForwardChainingRuleEngine.Builder ruleEngineBuilder() {
+        return ForwardChainingRuleEngine.builder();
+    }
+
+    public static RuleExecutionReport executeRules(ForwardChainingRuleEngine engine, Map<String, Object> initialFacts) {
+        return engine.execute(initialFacts);
+    }
+
+    // --- 10. Composable Specification Pattern DSL ---
+
+    public static <T> Specification<T> spec(String name, Predicate<T> predicate) {
+        return Specification.of(name, predicate);
+    }
+
+    public static <T> Specification<T> spec(
+            String name,
+            Predicate<T> predicate,
+            Function<T, String> passReason,
+            Function<T, String> failReason) {
+        return Specification.of(name, predicate, passReason, failReason);
+    }
+
+    public static <T> EvaluationNode explainSpec(Specification<T> specification, T candidate) {
+        return specification.explain(candidate);
     }
 }

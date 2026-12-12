@@ -1,7 +1,15 @@
 package com.msp.starter.fintech;
 
+import com.msp.fin.fxtriang.FxConversionResult;
+import com.msp.fin.fxtriang.FxSide;
+import com.msp.fin.fxtriang.FxTriangulationConverter;
+import com.msp.fin.iso4217.Iso4217CurrencyRegistry;
+import com.msp.fin.krincometax.IncomeTaxReport;
+import com.msp.fin.krsocialins.SocialInsuranceDeduction;
+import com.msp.fin.krsocialins.SocialInsuranceRates;
 import com.msp.fin.krvat.KrVatRoundingMode;
 import com.msp.fin.krvat.VatBreakdown;
+import com.msp.fin.krwht.WithholdingTaxResult;
 import com.msp.fin.ledger.Account;
 import com.msp.fin.ledger.AccountType;
 import com.msp.fin.ledger.DoubleEntryLedger;
@@ -137,6 +145,90 @@ class FintechLedgerKitTest {
                         FintechLedgerKit.credit("2110", vat.vatAmount())
                 )));
 
+        assertTrue(ledger.trialBalance("KRW").balanced());
+        assertTrue(ledger.verifyAccountingEquation("KRW"));
+    }
+
+    @Test
+    void iso4217CurrencyRegistryViaFacade() {
+        assertEquals("₩1,250,000", FintechLedgerKit.formatMinorCurrency("KRW", 1_250_000L));
+        assertEquals("$49.99", FintechLedgerKit.formatMinorCurrency("USD", 4_999L));
+        assertEquals(3, FintechLedgerKit.currency("KWD").minorUnits());
+
+        Iso4217CurrencyRegistry custom = FintechLedgerKit.newCurrencyRegistry();
+        custom.registerCustom("BTC", 0, 8, "₿", "Bitcoin");
+        assertEquals("₿0.50000000", custom.formatMinor("BTC", 50_000_000L));
+    }
+
+    @Test
+    void fxTriangulationConverterViaFacade() {
+        FxTriangulationConverter fx = FintechLedgerKit.newFxConverter("USD");
+        fx.registerRate("USD", "KRW", new BigDecimal("1400.00"), 20);
+        fx.registerRate("USD", "EUR", new BigDecimal("0.92"), 20);
+
+        FxConversionResult res = fx.convert(new BigDecimal("1400000"), "KRW", "EUR", 2, FxSide.MID);
+        assertEquals(new BigDecimal("920.00"), res.convertedAmount());
+        assertEquals(List.of("KRW", "USD", "EUR"), res.route());
+        assertTrue(res.isTriangulated());
+    }
+
+    @Test
+    void koreanWithholdingTaxViaFacade() {
+        WithholdingTaxResult biz = FintechLedgerKit.krWithholdingBusiness3_3(1_000_000L);
+        assertEquals(33_000L, biz.totalWithholdingTax());
+        assertEquals(967_000L, biz.netPayAmount());
+
+        WithholdingTaxResult other = FintechLedgerKit.krWithholdingOther8_8(1_000_000L);
+        assertEquals(88_000L, other.totalWithholdingTax());
+        assertEquals(912_000L, other.netPayAmount());
+
+        WithholdingTaxResult exempt = FintechLedgerKit.krWithholdingOther8_8(125_000L, true);
+        assertTrue(exempt.smallAmountExempt());
+        assertEquals(0L, exempt.totalWithholdingTax());
+
+        WithholdingTaxResult div = FintechLedgerKit.krWithholdingInterestDividend15_4(1_000_000L);
+        assertEquals(154_000L, div.totalWithholdingTax());
+    }
+
+    @Test
+    void koreanIncomeTaxBracketsViaFacade() {
+        IncomeTaxReport report = FintechLedgerKit.krComprehensiveIncomeTax(80_000_000L);
+        assertEquals(3, report.appliedBracketIndex());
+        assertEquals(13_440_000L, report.nationalIncomeTax());
+        assertEquals(1_344_000L, report.localIncomeTax());
+        assertEquals(14_784_000L, report.totalTax());
+        assertEquals(new BigDecimal("0.24"), report.marginalRate());
+    }
+
+    @Test
+    void koreanSocialInsuranceAndPayrollLedgerFlowViaFacade() {
+        SocialInsuranceDeduction payroll = FintechLedgerKit.krSocialInsurance(4_000_000L);
+        assertEquals(376_160L, payroll.totalEmployeeDeduction());
+        assertEquals(386_160L, payroll.totalEmployerContribution());
+        assertEquals(3_623_840L, payroll.netAfterInsurance());
+
+        // Custom rate table check
+        SocialInsuranceDeduction custom = FintechLedgerKit.krSocialInsurance(
+                4_000_000L,
+                SocialInsuranceRates.standard2025().withEmploymentEmployerRate(new BigDecimal("0.0175")));
+        assertEquals(70_000L, custom.employmentInsurance().employer());
+
+        // Post balanced payroll journal entry using DoubleEntryLedger + ISO4217 formatting
+        DoubleEntryLedger ledger = FintechLedgerKit.newLedger();
+        ledger.registerAccount(new Account("5010", "Salary Expense", AccountType.EXPENSE, "KRW"));
+        ledger.registerAccount(new Account("2120", "Social Insurance Payable", AccountType.LIABILITY, "KRW"));
+        ledger.registerAccount(new Account("1010", "Bank Cash", AccountType.ASSET, "KRW"));
+
+        ledger.post(FintechLedgerKit.journalEntry(
+                "JE-PAYROLL-202603",
+                Instant.parse("2026-03-25T09:00:00Z"),
+                "Monthly payroll for " + FintechLedgerKit.formatMinorCurrency("KRW", payroll.monthlyTaxableWage()),
+                "KRW",
+                List.of(
+                        FintechLedgerKit.debit("5010", payroll.monthlyTaxableWage()),
+                        FintechLedgerKit.credit("2120", payroll.totalEmployeeDeduction()),
+                        FintechLedgerKit.credit("1010", payroll.netAfterInsurance())
+                )));
         assertTrue(ledger.trialBalance("KRW").balanced());
         assertTrue(ledger.verifyAccountingEquation("KRW"));
     }

@@ -1,0 +1,1 @@
+description = 'Declarative When-Then forward-chaining business rule engine with salience ordering, stop-on-first-match, multi-pass convergence, and max-iteration loop guard in pure Java 21'

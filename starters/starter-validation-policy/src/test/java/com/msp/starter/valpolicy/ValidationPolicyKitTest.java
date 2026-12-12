@@ -7,13 +7,28 @@ import com.msp.val.abac.AbacPredicates;
 import com.msp.val.abac.AbacRequest;
 import com.msp.val.abac.CombiningAlgorithm;
 import com.msp.val.abac.DecisionEffect;
+import com.msp.val.aclbitmask.AclEvaluation;
+import com.msp.val.aclbitmask.AclPermission;
+import com.msp.val.aclbitmask.AclPrincipal;
+import com.msp.val.aclbitmask.ResourceAcl;
 import com.msp.val.crlfguard.CrlfInjectionException;
+import com.msp.val.decisiontable.ColumnPredicate;
+import com.msp.val.decisiontable.DecisionResult;
+import com.msp.val.decisiontable.DecisionTableEngine;
+import com.msp.val.decisiontable.HitPolicy;
 import com.msp.val.maskpolicy.DataMaskingPolicyEngine;
 import com.msp.val.maskpolicy.MaskingRule;
 import com.msp.val.maskpolicy.MaskingStrategy;
 import com.msp.val.rbac.Effect;
 import com.msp.val.rbac.RbacDecision;
 import com.msp.val.rbac.RbacHierarchyEvaluator;
+import com.msp.val.rebac.CheckResult;
+import com.msp.val.rebac.ZanzibarRebacGraph;
+import com.msp.val.ruleengine.ExecutionMode;
+import com.msp.val.ruleengine.ForwardChainingRuleEngine;
+import com.msp.val.ruleengine.RuleExecutionReport;
+import com.msp.val.specdsl.EvaluationNode;
+import com.msp.val.specdsl.Specification;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;
@@ -150,5 +165,139 @@ class ValidationPolicyKitTest {
         ));
         assertEquals("c***@acme.com", safeResponse.get("email"));
         assertEquals(64, ((String) safeResponse.get("ssn")).length());
+    }
+
+    // --- Batch 2 Integration Tests ---
+
+    @Test
+    void rebacFacadeResolvesTransitiveGroupMembershipWithCycleGuard() {
+        ZanzibarRebacGraph graph = ValidationPolicyKit.rebacGraph()
+                .addImpliedRelation("doc", "owner", "viewer")
+                .writeTuple("doc:q4-plan", "viewer", "group:eng#member")
+                .writeTuple("group:eng", "member", "team:platform#member")
+                .writeTuple("team:platform", "member", "user:alice")
+                .writeTuple("group:loopA", "member", "group:loopB#member")
+                .writeTuple("group:loopB", "member", "group:loopA#member")
+                .writeTuple("doc:secret", "viewer", "group:loopA#member");
+
+        CheckResult allowed = ValidationPolicyKit.checkRebacWithTrace(graph, "user:alice", "viewer", "doc:q4-plan");
+        assertTrue(allowed.allowed());
+        assertEquals(3, allowed.resolutionPath().size());
+
+        CheckResult cyclic = ValidationPolicyKit.checkRebacWithTrace(graph, "user:eve", "viewer", "doc:secret");
+        assertFalse(cyclic.allowed());
+        assertTrue(cyclic.cycleDetected());
+    }
+
+    @Test
+    void aclBitmaskFacadeEvaluatesOwnerGroupPublicAndExplicitDeny() {
+        ResourceAcl acl = ValidationPolicyKit.resourceAclBuilder("u-owner")
+                .ownerAllow(AclPermission.ALL)
+                .group("g-eng", AclPermission.READ | AclPermission.WRITE | AclPermission.SHARE)
+                .groupDeny(AclPermission.SHARE)
+                .publicAllow(AclPermission.READ)
+                .build();
+
+        AclPrincipal dev = AclPrincipal.of("u-dev", "g-eng");
+        assertTrue(ValidationPolicyKit.isAclAllowed(acl, dev, AclPermission.READ | AclPermission.WRITE));
+
+        AclEvaluation denied = ValidationPolicyKit.evaluateAcl(acl, dev, AclPermission.SHARE);
+        assertFalse(denied.allowed());
+        assertEquals(AclPermission.SHARE, denied.missingMask());
+        assertEquals(AclPermission.READ | AclPermission.WRITE, ValidationPolicyKit.effectiveAclMask(acl, dev));
+    }
+
+    @Test
+    void decisionTableFacadeSupportsPriorityAndCollectHitPolicies() {
+        DecisionTableEngine pricing = ValidationPolicyKit.decisionTableBuilder(HitPolicy.PRIORITY)
+                .rule("std", 10, Map.of("region", ColumnPredicate.in("US", "KR")), Map.of("fee", 5.0))
+                .rule("vip", 100, Map.of("tier", ColumnPredicate.eq("VIP"), "amount", ColumnPredicate.gt(100)), Map.of("fee", 0.0))
+                .build();
+
+        DecisionResult result = ValidationPolicyKit.evaluateDecisionTable(
+                pricing, Map.of("region", "KR", "tier", "VIP", "amount", 250));
+        assertTrue(result.matched());
+        assertEquals(List.of("vip"), result.matchedRuleIds());
+        assertEquals(0.0, result.output().get("fee"));
+    }
+
+    @Test
+    void forwardChainingRuleEngineFacadeConvergesMultiPassFacts() {
+        ForwardChainingRuleEngine engine = ValidationPolicyKit.ruleEngineBuilder()
+                .mode(ExecutionMode.MULTI_PASS_CONVERGENCE)
+                .rule("r-grant-vip-perk", 100,
+                        ctx -> "VIP".equals(ctx.get("segment")) && !ctx.contains("freeShipping"),
+                        ctx -> ctx.set("freeShipping", true))
+                .rule("r-segment", 50,
+                        ctx -> ctx.getDouble("ltv", 0) >= 5000 && !ctx.contains("segment"),
+                        ctx -> ctx.set("segment", "VIP"))
+                .build();
+
+        RuleExecutionReport report = ValidationPolicyKit.executeRules(engine, Map.of("ltv", 8200));
+        assertTrue(report.converged());
+        assertEquals(List.of("r-segment", "r-grant-vip-perk"), report.firedRuleIds());
+        assertEquals(true, report.finalFacts().get("freeShipping"));
+    }
+
+    @Test
+    void specificationDslFacadeExplainsCompositeDomainValidation() {
+        record Order(double total, boolean verified, boolean sanctioned) {
+        }
+
+        Specification<Order> minTotal = ValidationPolicyKit.spec(
+                "MinTotal", o -> o.total() >= 50,
+                o -> "total ok", o -> "total " + o.total() + " < 50");
+        Specification<Order> verified = ValidationPolicyKit.spec("Verified", Order::verified);
+        Specification<Order> notSanctioned = ValidationPolicyKit.spec("Sanctioned", Order::sanctioned)
+                .not("NotSanctioned");
+
+        Specification<Order> checkoutPolicy = minTotal.and("CheckoutPolicy", verified).and("FullPolicy", notSanctioned);
+
+        EvaluationNode pass = ValidationPolicyKit.explainSpec(checkoutPolicy, new Order(120, true, false));
+        assertTrue(pass.satisfied());
+
+        EvaluationNode fail = ValidationPolicyKit.explainSpec(checkoutPolicy, new Order(20, false, true));
+        assertFalse(fail.satisfied());
+        assertEquals(3, fail.unsatisfiedReasons().size());
+    }
+
+    @Test
+    void endToEndBatch2AuthorizationAndDecisionWorkflow() {
+        // 1. ReBAC graph verifies document access via team membership
+        ZanzibarRebacGraph rebac = ValidationPolicyKit.rebacGraph()
+                .writeTuple("doc:loan-101", "reviewer", "group:underwriters#member")
+                .writeTuple("group:underwriters", "member", "user:sara");
+        assertTrue(ValidationPolicyKit.checkRebac(rebac, "user:sara", "reviewer", "doc:loan-101"));
+
+        // 2. Bitmask ACL confirms WRITE permission on the resource without explicit deny
+        ResourceAcl acl = ValidationPolicyKit.resourceAclBuilder("user:owner")
+                .group("underwriters", AclPermission.READ | AclPermission.WRITE)
+                .build();
+        assertTrue(ValidationPolicyKit.isAclAllowed(
+                acl, AclPrincipal.of("user:sara", "underwriters"), AclPermission.WRITE));
+
+        // 3. Decision Table determines base risk tier
+        DecisionTableEngine riskTable = ValidationPolicyKit.decisionTableBuilder(HitPolicy.FIRST)
+                .rule("prime", Map.of("creditScore", ColumnPredicate.between(720, 850)), Map.of("risk", "LOW"))
+                .rule("fallback", Map.of("creditScore", ColumnPredicate.any()), Map.of("risk", "HIGH"))
+                .build();
+        DecisionResult riskDecision = ValidationPolicyKit.evaluateDecisionTable(riskTable, Map.of("creditScore", 760));
+        assertEquals("LOW", riskDecision.output().get("risk"));
+
+        // 4. Forward-chaining rule engine derives final approval rate
+        ForwardChainingRuleEngine approvalEngine = ValidationPolicyKit.ruleEngineBuilder()
+                .mode(ExecutionMode.MULTI_PASS_CONVERGENCE)
+                .fireOnceRule("r-rate", 10,
+                        ctx -> "LOW".equals(ctx.get("risk")),
+                        ctx -> ctx.set("apr", 4.25))
+                .build();
+        RuleExecutionReport ruleReport = ValidationPolicyKit.executeRules(
+                approvalEngine, Map.of("risk", riskDecision.output().get("risk")));
+        assertEquals(4.25, ruleReport.finalFacts().get("apr"));
+
+        // 5. Specification DSL verifies final offer invariants with explanation
+        Specification<Map<String, Object>> offerSpec = ValidationPolicyKit.spec(
+                "ValidApr", m -> ((Number) m.get("apr")).doubleValue() <= 5.0);
+        assertTrue(ValidationPolicyKit.explainSpec(offerSpec, ruleReport.finalFacts()).satisfied());
     }
 }

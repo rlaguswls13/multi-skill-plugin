@@ -1,0 +1,1 @@
+description = 'DMN-style Decision Table engine supporting FIRST, UNIQUE, PRIORITY, and COLLECT hit policies over multi-column predicates (eq, in, between, gt, lt, any) in pure Java 21'
