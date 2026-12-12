@@ -2,7 +2,7 @@ plugins {
     id 'java-library'
 }
 
-description = 'Fintech, Settlement & Accounting Starter Bundle: Double-Entry Ledger, Penny-Exact Money Allocator, Korean VAT Calculator, ISO 13616 IBAN / ISO 9362 BIC Validator, and FIFO Point/Mileage Ledger'
+description = 'Fintech, Settlement, Currency & Korean Tax Starter Bundle (10 modules): Double-Entry Ledger, Money Allocator, Korean VAT, IBAN/BIC, Point FIFO, ISO 4217 Registry, FX Triangulation, Korean Withholding Tax, Income Tax Brackets, and 4대보험 Social Insurance'
 
 dependencies {
     api project(':modules:skill-fin-double-entry-ledger-core')
@@ -10,4 +10,9 @@ dependencies {
     api project(':modules:skill-fin-vat-tax-kr-inclusive-calc')
     api project(':modules:skill-fin-iban-bic-swift-validator')
     api project(':modules:skill-fin-point-mileage-fifo-ledger')
+    api project(':modules:skill-fin-iso4217-currency-registry')
+    api project(':modules:skill-fin-fx-triangulation-converter')
+    api project(':modules:skill-fin-kr-withholding-tax-calc')
+    api project(':modules:skill-fin-kr-income-tax-bracket-calc')
+    api project(':modules:skill-fin-kr-social-insurance-calc')
 }

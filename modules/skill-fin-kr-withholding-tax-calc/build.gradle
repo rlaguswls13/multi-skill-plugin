@@ -1,0 +1,1 @@
+description = 'Korean withholding tax calculator supporting 3.3% business income, 8.8% other income (60% expense deduction), 15.4% interest/dividend, and 10-won truncation in pure Java 21'

@@ -2,7 +2,7 @@ plugins {
     id 'java-library'
 }
 
-description = 'Validation, Rule Engine, ABAC/RBAC Policy & Data Masking Starter Bundle: Hierarchical RBAC, ABAC PDP, SemVer Range Matcher, Data Masking Policy Engine, and HTTP CRLF Injection Guard'
+description = 'Validation, Rule Engine, ABAC/RBAC/ReBAC Policy & Data Masking Starter Bundle: Hierarchical RBAC, ABAC PDP, SemVer Range Matcher, Data Masking Policy Engine, HTTP CRLF Guard, Zanzibar ReBAC Graph, Bitmask ACL Guard, Decision Table Engine, Forward-Chaining Rule Engine, and Specification DSL'
 
 dependencies {
     api project(':modules:skill-val-rbac-hierarchy-evaluator')
@@ -10,4 +10,9 @@ dependencies {
     api project(':modules:skill-val-semver-range-npm-matcher')
     api project(':modules:skill-val-data-masking-policy-engine')
     api project(':modules:skill-val-header-crlf-injection-guard')
+    api project(':modules:skill-val-rebac-zanzibar-graph-lite')
+    api project(':modules:skill-val-acl-bitmask-resource-guard')
+    api project(':modules:skill-val-decision-table-engine')
+    api project(':modules:skill-val-forward-chaining-rule-lite')
+    api project(':modules:skill-val-specification-pattern-dsl')
 }

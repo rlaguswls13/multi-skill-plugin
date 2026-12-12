@@ -1,0 +1,1 @@
+description = 'FX rate table and pivot-currency triangulation converter with inverse rates, configurable bid/ask spread (bps), and BigDecimal rounding in pure Java 21'

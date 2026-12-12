@@ -1,13 +1,25 @@
 package com.msp.starter.fintech;
 
 import com.msp.fin.allocator.MoneyAllocator;
+import com.msp.fin.fxtriang.FxTriangulationConverter;
 import com.msp.fin.iban.BicSwiftValidator;
 import com.msp.fin.iban.BicValidationResult;
 import com.msp.fin.iban.IbanValidationResult;
 import com.msp.fin.iban.IbanValidator;
+import com.msp.fin.iso4217.CurrencySpec;
+import com.msp.fin.iso4217.Iso4217CurrencyRegistry;
+import com.msp.fin.krincometax.IncomeTaxReport;
+import com.msp.fin.krincometax.KoreanIncomeTaxCalculator;
+import com.msp.fin.krincometax.TaxBracket;
+import com.msp.fin.krsocialins.KoreanSocialInsuranceCalculator;
+import com.msp.fin.krsocialins.SocialInsuranceDeduction;
+import com.msp.fin.krsocialins.SocialInsuranceRates;
 import com.msp.fin.krvat.KoreanVatCalculator;
 import com.msp.fin.krvat.KrVatRoundingMode;
 import com.msp.fin.krvat.VatBreakdown;
+import com.msp.fin.krwht.KoreanWithholdingTaxCalculator;
+import com.msp.fin.krwht.WithholdingTaxResult;
+import com.msp.fin.krwht.WithholdingTaxType;
 import com.msp.fin.ledger.DoubleEntryLedger;
 import com.msp.fin.ledger.JournalEntry;
 import com.msp.fin.ledger.Posting;
@@ -18,10 +30,13 @@ import java.time.Instant;
 import java.util.List;
 
 /**
- * Unified zero-dependency facade aggregating all 5 Group G15 Fintech, Settlement,
- * Accounting &amp; Tax single-skill modules.
+ * Unified zero-dependency facade aggregating all 10 Group G15 Fintech, Settlement,
+ * Currency, Accounting &amp; Korean Tax single-skill modules.
  */
 public final class FintechLedgerKit {
+
+    private static final Iso4217CurrencyRegistry DEFAULT_CURRENCY_REGISTRY =
+            Iso4217CurrencyRegistry.createDefault();
 
     private FintechLedgerKit() {
     }
@@ -127,5 +142,76 @@ public final class FintechLedgerKit {
 
     public static PointFifoLedger newPointLedger() {
         return new PointFifoLedger();
+    }
+
+    // --- 6. ISO 4217 Currency Registry ---
+
+    public static Iso4217CurrencyRegistry newCurrencyRegistry() {
+        return Iso4217CurrencyRegistry.createDefault();
+    }
+
+    public static CurrencySpec currency(String alphaCode) {
+        return DEFAULT_CURRENCY_REGISTRY.getByAlpha(alphaCode);
+    }
+
+    public static String formatMinorCurrency(String alphaCode, long minorAmount) {
+        return DEFAULT_CURRENCY_REGISTRY.formatMinor(alphaCode, minorAmount);
+    }
+
+    public static String formatMajorCurrency(String alphaCode, BigDecimal majorAmount) {
+        return DEFAULT_CURRENCY_REGISTRY.formatMajor(alphaCode, majorAmount);
+    }
+
+    // --- 7. FX Triangulation Converter ---
+
+    public static FxTriangulationConverter newFxConverter() {
+        return new FxTriangulationConverter();
+    }
+
+    public static FxTriangulationConverter newFxConverter(String pivotCurrency) {
+        return new FxTriangulationConverter(pivotCurrency);
+    }
+
+    // --- 8. Korean Withholding Tax Calculator (3.3% / 8.8% / 15.4%) ---
+
+    public static WithholdingTaxResult krWithholdingTax(long grossAmount, WithholdingTaxType type) {
+        return KoreanWithholdingTaxCalculator.calculate(grossAmount, type);
+    }
+
+    public static WithholdingTaxResult krWithholdingBusiness3_3(long grossAmount) {
+        return KoreanWithholdingTaxCalculator.calculateBusinessIncome(grossAmount);
+    }
+
+    public static WithholdingTaxResult krWithholdingOther8_8(long grossAmount) {
+        return KoreanWithholdingTaxCalculator.calculateOtherIncome(grossAmount);
+    }
+
+    public static WithholdingTaxResult krWithholdingOther8_8(long grossAmount, boolean applySmallAmountExemption) {
+        return KoreanWithholdingTaxCalculator.calculateOtherIncome(grossAmount, applySmallAmountExemption);
+    }
+
+    public static WithholdingTaxResult krWithholdingInterestDividend15_4(long grossAmount) {
+        return KoreanWithholdingTaxCalculator.calculateInterestOrDividend(grossAmount);
+    }
+
+    // --- 9. Korean Comprehensive Income Tax Bracket Calculator (6% ~ 45%) ---
+
+    public static IncomeTaxReport krComprehensiveIncomeTax(long taxableBase) {
+        return KoreanIncomeTaxCalculator.standard().calculate(taxableBase);
+    }
+
+    public static KoreanIncomeTaxCalculator customIncomeTaxCalculator(
+            List<TaxBracket> brackets, BigDecimal localTaxRatio) {
+        return KoreanIncomeTaxCalculator.custom(brackets, localTaxRatio);
+    }
+
+    // --- 10. Korean 4대보험 Social Insurance Payroll Calculator ---
+
+    public static SocialInsuranceDeduction krSocialInsurance(long monthlyTaxableWage) {
+        return KoreanSocialInsuranceCalculator.standard().calculate(monthlyTaxableWage);
+    }
+
+    public static SocialInsuranceDeduction krSocialInsurance(long monthlyTaxableWage, SocialInsuranceRates rates) {
+        return KoreanSocialInsuranceCalculator.withRates(rates).calculate(monthlyTaxableWage);
     }
 }
