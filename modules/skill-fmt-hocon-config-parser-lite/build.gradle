@@ -1,0 +1,1 @@
+description = 'Lightbend HOCON-lite config parser (dotted path keys, optional =/:, #/// comments, object merging, ${var}/${?optional} substitution) in pure Java 21'

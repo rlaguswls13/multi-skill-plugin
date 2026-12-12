@@ -1,0 +1,1 @@
+description = 'Deterministic TraceId-Hash Head-Based Trace Sampler with Per-Second Rate-Limit Cap in pure Java 21'

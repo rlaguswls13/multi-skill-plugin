@@ -9,13 +9,31 @@ import com.msp.obs.auditchain.ChainVerificationResult;
 import com.msp.obs.clfparser.AccessLogEntry;
 import com.msp.obs.clfparser.LogFormat;
 import com.msp.obs.excfingerprint.ExceptionFingerprint;
+import com.msp.obs.headsampler.HeadBasedTraceSampler;
+import com.msp.obs.headsampler.HeadSamplingDecision;
+import com.msp.obs.otlp.OtlpSpan;
+import com.msp.obs.otlp.OtlpSpanKind;
+import com.msp.obs.otlp.OtlpStatus;
 import com.msp.obs.prometheus.PrometheusRegistry;
+import com.msp.obs.ringtracer.RingSpanTracer;
+import com.msp.obs.ringtracer.TraceSpan;
+import com.msp.obs.statsd.StatsdMetric;
+import com.msp.obs.statsd.StatsdMetricType;
+import com.msp.obs.tailsampler.SamplingDecision;
+import com.msp.obs.tailsampler.SamplingReason;
+import com.msp.obs.tailsampler.TailBasedTraceSampler;
+import com.msp.obs.tailsampler.TailSamplingConfig;
+import com.msp.obs.tailsampler.TailSamplingResult;
+import com.msp.obs.tailsampler.TailSpan;
 import org.junit.jupiter.api.Test;
 
+import java.time.Clock;
 import java.time.Instant;
+import java.time.ZoneOffset;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.concurrent.atomic.AtomicLong;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -132,5 +150,132 @@ class ObservabilityDiagKitTest {
         assertEquals(ApdexRating.POOR, report.rating());
         assertTrue(registry.export().contains("edge_apdex_score 0.5"));
         assertTrue(audit.verifyChain().valid());
+    }
+
+    @Test
+    void shouldFormatAndParseStatsdAndDogStatsdPacketsViaKit() {
+        StatsdMetric metric = StatsdMetric.distribution(
+                "orders.latency.ms", 84.5, 0.25, List.of("env:prod", "tier:gold"));
+        String packet = ObservabilityDiagKit.formatStatsd(metric);
+        assertEquals("orders.latency.ms:84.5|d|@0.25|#env:prod,tier:gold", packet);
+
+        StatsdMetric parsed = ObservabilityDiagKit.parseStatsd(packet);
+        assertEquals(StatsdMetricType.DISTRIBUTION, parsed.type());
+        assertEquals(metric, parsed);
+        assertTrue(ObservabilityDiagKit.tryParseStatsd("broken").isEmpty());
+    }
+
+    @Test
+    void shouldSerializeOtlpResourceSpansJsonViaKit() {
+        OtlpSpan span = OtlpSpan.builder()
+                .traceId("4bf92f3577b34da6a3ce929d0e0e4736")
+                .spanId("00f067aa0ba902b7")
+                .name("POST /payments")
+                .kind(OtlpSpanKind.SERVER)
+                .startTimeUnixNano(1_700_000_000_000_000_000L)
+                .endTimeUnixNano(1_700_000_000_120_000_000L)
+                .attribute("http.status_code", 201L)
+                .status(OtlpStatus.ok())
+                .build();
+
+        String json = ObservabilityDiagKit.serializeOtlpSpans("payment-service", List.of(span));
+        assertTrue(json.contains("\"resourceSpans\""));
+        assertTrue(json.contains("\"service.name\",\"value\":{\"stringValue\":\"payment-service\"}"));
+        assertTrue(json.contains("\"traceId\":\"4bf92f3577b34da6a3ce929d0e0e4736\""));
+        assertTrue(json.contains("\"status\":{\"code\":1}"));
+    }
+
+    @Test
+    void shouldCollectSpansInRingTracerAndRenderAsciiTreeViaKit() {
+        RingSpanTracer tracer = ObservabilityDiagKit.newRingSpanTracer(8);
+        tracer.record(TraceSpan.of("t100", "root", null, "GET /orders", 1000, 90, false));
+        tracer.record(TraceSpan.of("t100", "child", "root", "inventory.check", 1010, 35, false));
+
+        String tree = tracer.renderAsciiTree("t100");
+        assertTrue(tree.contains("GET /orders [90ms] (span=root)"));
+        assertTrue(tree.contains("└── inventory.check [35ms] (span=child)"));
+        assertEquals(2, tracer.findByTraceId("t100").size());
+    }
+
+    @Test
+    void shouldEvaluateTailBasedTraceSamplingPoliciesViaKit() {
+        TailBasedTraceSampler sampler = ObservabilityDiagKit.newTailBasedTraceSampler(200, 0.0);
+        sampler.addSpan(new TailSpan("t-err", "s1", "api", 0, 40, false));
+        sampler.addSpan(new TailSpan("t-err", "s2", "db", 10, 20, true));
+
+        TailSamplingResult errResult = sampler.completeTrace("t-err");
+        assertEquals(SamplingDecision.KEEP, errResult.decision());
+        assertEquals(SamplingReason.ERROR_DETECTED, errResult.reason());
+
+        sampler.addSpan(new TailSpan("t-fast", "s3", "health", 0, 5, false));
+        TailSamplingResult fastResult = sampler.completeTrace("t-fast");
+        assertEquals(SamplingDecision.DROP, fastResult.decision());
+    }
+
+    @Test
+    void shouldEvaluateDeterministicHeadBasedSamplingWithRateLimitViaKit() {
+        AtomicLong sec = new AtomicLong(1_700_000_000L);
+        Clock fixedClock = new Clock() {
+            @Override public java.time.ZoneId getZone() { return ZoneOffset.UTC; }
+            @Override public Clock withZone(java.time.ZoneId zone) { return this; }
+            @Override public Instant instant() { return Instant.ofEpochSecond(sec.get()); }
+        };
+
+        HeadBasedTraceSampler sampler = ObservabilityDiagKit.newHeadBasedTraceSampler(1.0, 1, fixedClock);
+        assertEquals(HeadSamplingDecision.SAMPLED, sampler.shouldSample("trace-a").decision());
+        assertEquals(HeadSamplingDecision.DROPPED_BY_RATE_LIMIT, sampler.shouldSample("trace-b").decision());
+
+        sec.incrementAndGet();
+        assertEquals(HeadSamplingDecision.SAMPLED, sampler.shouldSample("trace-c").decision());
+    }
+
+    @Test
+    void shouldRunEndToEndDistributedTracingAndExportPipeline() {
+        String traceId = "abcdef0123456789abcdef0123456789";
+        AtomicLong sec = new AtomicLong(1_700_000_010L);
+        Clock clock = new Clock() {
+            @Override public java.time.ZoneId getZone() { return ZoneOffset.UTC; }
+            @Override public Clock withZone(java.time.ZoneId zone) { return this; }
+            @Override public Instant instant() { return Instant.ofEpochSecond(sec.get()); }
+        };
+
+        // 1. Head-based admission
+        HeadBasedTraceSampler head = ObservabilityDiagKit.newHeadBasedTraceSampler(1.0, 100, clock);
+        assertTrue(head.shouldSample(traceId).isSampled());
+
+        // 2. Collect in ring tracer & tail sampler
+        RingSpanTracer ring = ObservabilityDiagKit.newRingSpanTracer(16);
+        TailBasedTraceSampler tail = ObservabilityDiagKit.newTailBasedTraceSampler(
+                TailSamplingConfig.of(100, 0.0), () -> 0.99);
+
+        ring.record(TraceSpan.of(traceId, "1111111111111111", null, "edge.gateway", 1000, 140, false));
+        ring.record(TraceSpan.of(traceId, "2222222222222222", "1111111111111111", "search.rpc", 1010, 120, false));
+
+        for (TraceSpan s : ring.findByTraceId(traceId)) {
+            tail.addSpan(new TailSpan(s.traceId(), s.spanId(), s.name(), s.startEpochMillis(), s.durationMillis(), s.error()));
+        }
+
+        // 3. Tail decision keeps slow trace -> serialize to OTLP/JSON & emit StatsD counter
+        TailSamplingResult decision = tail.completeTrace(traceId);
+        assertTrue(decision.isKept());
+        assertEquals(SamplingReason.LATENCY_THRESHOLD_EXCEEDED, decision.reason());
+
+        List<OtlpSpan> otlpSpans = ring.findByTraceId(traceId).stream()
+                .map(s -> OtlpSpan.builder()
+                        .traceId(s.traceId())
+                        .spanId(s.spanId())
+                        .parentSpanId(s.parentSpanId())
+                        .name(s.name())
+                        .startTimeUnixNano(s.startEpochMillis() * 1_000_000L)
+                        .endTimeUnixNano((s.startEpochMillis() + s.durationMillis()) * 1_000_000L)
+                        .build())
+                .toList();
+
+        String otlpJson = ObservabilityDiagKit.serializeOtlpSpans("search-gateway", otlpSpans);
+        String statsdPacket = ObservabilityDiagKit.formatStatsd(
+                StatsdMetric.counter("traces.exported", 1L, List.of("reason:latency")));
+
+        assertTrue(otlpJson.contains("\"parentSpanId\":\"1111111111111111\""));
+        assertEquals("traces.exported:1|c|#reason:latency", statsdPacket);
     }
 }

@@ -1,0 +1,1 @@
+description = 'StatsD & DogStatsD Packet Formatter and Parser (Counter, Gauge, Timer, Histogram, Set, Distribution) in pure Java 21'

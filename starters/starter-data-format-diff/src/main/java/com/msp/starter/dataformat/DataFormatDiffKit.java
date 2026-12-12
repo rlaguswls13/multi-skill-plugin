@@ -3,12 +3,23 @@ package com.msp.starter.dataformat;
 import com.msp.fmt.csvwriter.CsvOptions;
 import com.msp.fmt.csvwriter.CsvParser;
 import com.msp.fmt.csvwriter.CsvWriter;
+import com.msp.fmt.hocon.HoconParser;
 import com.msp.fmt.jcs.JcsCanonicalizer;
+import com.msp.fmt.json5.Json5Parser;
 import com.msp.fmt.jsonmerge.JsonMergePatch;
 import com.msp.fmt.jsonpointer.JsonPointer;
+import com.msp.fmt.jsonsax.JsonEvent;
+import com.msp.fmt.jsonsax.JsonPullParser;
+import com.msp.fmt.jsonsax.JsonSaxHandler;
+import com.msp.fmt.jsonschemagen.JsonSchemaGenerator;
+import com.msp.fmt.jsonschemagen.SchemaOptions;
+import com.msp.fmt.jsontransform.JsonTransformer;
+import com.msp.fmt.jsontransform.TransformSpec;
 import com.msp.fmt.toml.TomlParser;
 import com.msp.fmt.toml.TomlWriter;
 
+import java.io.IOException;
+import java.io.Reader;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -100,5 +111,71 @@ public final class DataFormatDiffKit {
 
     public static List<List<String>> parseCsv(String csv, char delimiter) {
         return CsvParser.parse(csv, delimiter);
+    }
+
+    // --- 6. JSON5 / JSONC Lenient Parser (Batch 2) ---
+
+    public static Object parseJson5(String json5) {
+        return Json5Parser.parse(json5);
+    }
+
+    public static Map<String, Object> parseJson5Object(String json5) {
+        return Json5Parser.parseObject(json5);
+    }
+
+    public static List<Object> parseJson5Array(String json5) {
+        return Json5Parser.parseArray(json5);
+    }
+
+    // --- 7. HOCON-Lite Config Parser (Batch 2) ---
+
+    public static Map<String, Object> parseHocon(String hocon) {
+        return HoconParser.parse(hocon);
+    }
+
+    public static Map<String, Object> parseHocon(String hocon, Map<String, ?> externalVars) {
+        return HoconParser.parse(hocon, externalVars);
+    }
+
+    // --- 8. Draft 2020-12 JSON Schema Generator from Samples (Batch 2) ---
+
+    public static Map<String, Object> inferJsonSchema(Object sample) {
+        return JsonSchemaGenerator.generate(sample);
+    }
+
+    public static Map<String, Object> inferJsonSchema(List<?> samples) {
+        return JsonSchemaGenerator.generate(samples);
+    }
+
+    public static Map<String, Object> inferJsonSchema(List<?> samples, SchemaOptions options) {
+        return JsonSchemaGenerator.generate(samples, options);
+    }
+
+    // --- 9. O(1)-Memory Streaming JSON SAX / Pull Parser (Batch 2) ---
+
+    public static void streamJson(Reader reader, JsonSaxHandler handler) throws IOException {
+        JsonPullParser.parse(reader, handler);
+    }
+
+    public static void streamJson(String json, JsonSaxHandler handler) {
+        JsonPullParser.parse(json, handler);
+    }
+
+    public static List<JsonEvent> tokenizeJson(Reader reader) throws IOException {
+        return JsonPullParser.readAll(reader);
+    }
+
+    // --- 10. Jolt-Lite Declarative JSON Transformer (Batch 2) ---
+
+    public static Object transformJson(Object input, TransformSpec spec) {
+        return JsonTransformer.transform(input, spec);
+    }
+
+    public static Object transformJson(Object input, List<Map<String, Object>> specList) {
+        return JsonTransformer.transform(input, specList);
+    }
+
+    public static Map<String, Object> shiftJson(Map<String, Object> input, Map<String, Object> shiftSpec) {
+        return JsonTransformer.shift(input, shiftSpec);
     }
 }
