@@ -1,0 +1,1 @@
+description = 'Minimum Spanning Tree (MST) Solver implementing Kruskal (Union-Find) and Prim (PriorityQueue) algorithms in pure Java 21'

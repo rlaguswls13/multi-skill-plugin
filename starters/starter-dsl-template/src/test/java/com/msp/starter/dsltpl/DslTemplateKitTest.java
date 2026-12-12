@@ -121,4 +121,72 @@ class DslTemplateKitTest {
         assertTrue(releaseNotes.contains("- [feat] switch token format to Ed25519 (BREAKING)"));
         assertTrue(releaseNotes.contains("```mermaid\nflowchart TD"));
     }
+
+    // ==================== Batch 2 Integration Tests ====================
+
+    @Test
+    void convertsInfixToRpnAndEvaluatesWithVariablesAndFunctions() {
+        List<String> rpn = DslTemplateKit.toRpn("sqrt(abs(x)) + 2 ^ 3 ^ 2");
+        assertEquals(List.of("x", "abs", "sqrt", "2", "3", "2", "^", "^", "+"), rpn);
+        assertEquals(516.0, DslTemplateKit.evalRpn("sqrt(abs(x)) + 2 ^ 3 ^ 2", Map.of("x", -16)), 1e-9);
+    }
+
+    @Test
+    void evaluatesCelLiteAccessPolicyExpression() {
+        Map<String, Object> ctx = Map.of(
+                "request", Map.of(
+                        "path", "/api/v2/admin/users",
+                        "user", Map.of("role", "admin", "scopes", List.of("read", "write"))
+                )
+        );
+        boolean allowed = DslTemplateKit.evalCelBoolean(
+                "request.user.role == \"admin\" && \"write\" in request.user.scopes && request.path.startsWith('/api/v2/')",
+                ctx
+        );
+        assertTrue(allowed);
+        assertEquals("HIGH", DslTemplateKit.evalCel("size(request.user.scopes) >= 2 ? 'HIGH' : 'LOW'", ctx));
+    }
+
+    @Test
+    void navigatesNestedObjectGraphSafelyWithFallback() {
+        record Owner(String name) {}
+        Map<String, Object> graph = Map.of(
+                "clusters", List.of(Map.of("owner", new Owner("platform-team")))
+        );
+
+        assertEquals("platform-team", DslTemplateKit.navigateProperty(graph, "clusters[0].owner.name"));
+        assertEquals("unassigned", DslTemplateKit.navigatePropertyOrDefault(graph, "clusters[0].backup?.owner?.name", "unassigned"));
+    }
+
+    @Test
+    void queriesNestedJsonWithJmesPathFilterSortAndMultiSelect() {
+        Map<String, Object> payload = Map.of(
+                "items", List.of(
+                        Map.of("name", "b", "price", 30),
+                        Map.of("name", "a", "price", 15),
+                        Map.of("name", "c", "price", 5)
+                )
+        );
+
+        Object sortedNames = DslTemplateKit.searchJmesPath(
+                "items[?price > 10] | sort_by(@, &price) | [*].name",
+                payload
+        );
+        assertEquals(List.of("a", "b"), sortedNames);
+    }
+
+    @Test
+    void filtersAndTransformsNestedDataWithJqLitePipeEngine() {
+        Map<String, Object> payload = Map.of(
+                "items", List.of(
+                        Map.of("name", "svc-a", "active", true, "replicas", 2),
+                        Map.of("name", "svc-b", "active", false, "replicas", 1),
+                        Map.of("name", "svc-c", "active", true, "replicas", 4)
+                )
+        );
+
+        List<Object> activeNames = DslTemplateKit.evalJq(".items[] | select(.active == true) | .name", payload);
+        assertEquals(List.of("svc-a", "svc-c"), activeNames);
+        assertEquals(List.of(4L, 2L, 8L), DslTemplateKit.evalJqSingle(".items | map(.replicas * 2)", payload));
+    }
 }

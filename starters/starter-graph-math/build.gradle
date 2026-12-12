@@ -2,7 +2,7 @@ plugins {
     id 'java-library'
 }
 
-description = 'Graph, Pathfinding, Optimization & Exact Math Starter Bundle: Dijkstra Shortest Path, Kahn Topological Sort, Tarjan SCC, FFD Bin Packing, and Exact Rational Arithmetic'
+description = 'Graph, Pathfinding, Optimization & Exact Math Starter Bundle: Dijkstra, Kahn TopoSort, Tarjan SCC, FFD Bin Packing, Exact Rational, A* Heuristic Router, Bellman-Ford, Floyd-Warshall, Bridge/Articulation SPOF, and Kruskal/Prim MST'
 
 dependencies {
     api project(':modules:skill-graph-dijkstra-shortest-path')
@@ -10,4 +10,9 @@ dependencies {
     api project(':modules:skill-graph-tarjan-scc-detector')
     api project(':modules:skill-graph-bin-packing-ffd-solver')
     api project(':modules:skill-math-rational-exact-fraction')
+    api project(':modules:skill-graph-astar-heuristic-router')
+    api project(':modules:skill-graph-bellman-ford-neg-cycle')
+    api project(':modules:skill-graph-floyd-warshall-all-pairs')
+    api project(':modules:skill-graph-bridge-articulation-point')
+    api project(':modules:skill-graph-kruskal-prim-mst')
 }

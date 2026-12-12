@@ -1,0 +1,1 @@
+description = 'Safe SpEL-style object/Map/List graph property path navigator (a.b[0].c?.d) with null-safe ?., indexing, Java record/getter access, and default fallback in pure Java 21'

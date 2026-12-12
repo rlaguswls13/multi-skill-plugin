@@ -1,0 +1,1 @@
+description = 'Undirected Graph Single-Point-of-Failure (SPOF) Analyzer finding Articulation Points and Bridges in O(V+E) via Tarjan DFS in pure Java 21'
