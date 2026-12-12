@@ -1,0 +1,1 @@
+description = 'systemd OnCalendar expression parser (shorthands, weekday ranges, date/time wildcards) and next execution calculator in pure Java 21'

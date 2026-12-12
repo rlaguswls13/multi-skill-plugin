@@ -1,0 +1,1 @@
+description = 'Multi-job schedule collision and spike window detector for identifying concurrent job overlaps in pure Java 21'

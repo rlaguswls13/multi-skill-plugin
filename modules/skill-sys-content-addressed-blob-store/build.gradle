@@ -1,0 +1,1 @@
+description = 'SHA-256 content-addressed local blob store with aa/bb/<hash> sharded layout, deduplication, integrity verification, and atomic writes'
