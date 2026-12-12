@@ -1,0 +1,1 @@
+description = 'Google CEL-lite safe policy expression evaluator (dot property access, in membership, size/startsWith/endsWith/contains, ternary ?:, boolean & comparison ops) in pure Java 21'

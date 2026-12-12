@@ -1,0 +1,1 @@
+description = 'JMESPath-lite JSON query engine over nested Map/List structures (projections [*], filters [?...], pipe |, multi-select hash, length/sort_by functions) in pure Java 21'

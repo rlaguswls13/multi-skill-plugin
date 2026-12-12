@@ -1,0 +1,1 @@
+description = 'Dijkstra Shunting-Yard infix-to-RPN converter and stack evaluator (+, -, *, /, %, ^, unary minus, parentheses, variables, sin/cos/sqrt/abs) in pure Java 21'

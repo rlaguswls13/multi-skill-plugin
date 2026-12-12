@@ -1,0 +1,1 @@
+description = 'jq-lite pipe filter engine (.items[] | select(.active == true) | .name, keys, length, map(...)) over nested Map/List structures in pure Java 21'

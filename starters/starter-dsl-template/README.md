@@ -2,7 +2,7 @@
 
 > **Compiler, AST, DSL, Template & Expression Engine Starter Bundle — Pratt Expression Parser, Mustache Template Engine, JsonLogic Rule Evaluator, Conventional Commits 1.0 Parser, and Mermaid Diagram Builder**
 
-Zero-dependency Java 21 domain starter aggregating 5 single-purpose DSL, template, and AST modules behind the unified `DslTemplateKit` facade.
+Zero-dependency Java 21 domain starter aggregating 10 single-purpose DSL, template, expression, and query modules behind the unified `DslTemplateKit` facade.
 
 ## Included Modules
 - `skill-dsl-pratt-expression-parser` — Extensible Pratt expression parser & evaluator (`+`, `-`, `*`, `/`, `^`, unary `-`/`!`, comparisons, `&&`/`||`, variables, built-in `max`/`min`/`abs` + custom functions)
@@ -10,6 +10,11 @@ Zero-dependency Java 21 domain starter aggregating 5 single-purpose DSL, templat
 - `skill-dsl-json-logic-rule-evaluator` — Standard JsonLogic business rule evaluator on `Map`/`List` ASTs (`var`, `if`, `==`, `!=`, `<`, `<=`, `>`, `>=`, `and`, `or`, `!`, `+`, `-`, `*`, `/`, `in`, `missing`)
 - `skill-dsl-conventional-commit-parser` — Conventional Commits 1.0.0 parser (`type(scope)!: description`, body, footers, `BREAKING CHANGE:`) + SemVer bump calculator (`MAJOR`/`MINOR`/`PATCH`/`NONE`)
 - `skill-dsl-mermaid-diagram-builder` — Fluent Mermaid diagram builder (`flowchart TD/LR` with nodes/edges/labels/subgraphs and `sequenceDiagram` with participants/actors/messages/notes) with safe label quoting
+- `skill-dsl-shunting-yard-rpn-eval` — Dijkstra Shunting-Yard infix-to-RPN converter & stack evaluator (`+`, `-`, `*`, `/`, `%`, `^`, unary minus, parentheses, variables, `sin`/`cos`/`sqrt`/`abs`)
+- `skill-dsl-cel-expression-lite` — Google CEL-lite safe policy expression evaluator (dot property access, `in` membership, `size()`, `startsWith()`, `endsWith()`, `contains()`, ternary `?:`, boolean ops)
+- `skill-dsl-spel-property-navigator` — Safe object/Map/List graph path navigator (`a.b[0].c?.d`) with null-safe `?.`, indexing, Java record/getter access, and default fallback
+- `skill-dsl-jmespath-query-engine` — JMESPath-lite JSON query engine over nested `Map`/`List` (projections `[*]`, filters `[?...]`, pipe `|`, multi-select hash, `length`/`sort_by`)
+- `skill-dsl-jq-filter-lite-engine` — jq-lite streaming pipe filter engine (`.items[] | select(.active == true) | .name`, `keys`, `length`, `map(...)`)
 
 ## Gradle Dependency
 ```groovy
@@ -78,6 +83,31 @@ String sequence = DslTemplateKit.sequenceDiagram()
         .message("client", "api", "POST /checkout", ArrowType.SOLID_ARROW)
         .noteRightOf("api", "Evaluate pricing formula")
         .buildMarkdown();
+
+// 6. Shunting-Yard RPN Converter & Evaluator (Batch 2)
+List<String> rpn = DslTemplateKit.toRpn("sqrt(abs(x)) + 2 ^ 3 ^ 2");
+double rpnValue = DslTemplateKit.evalRpn("sqrt(abs(x)) + 2 ^ 3 ^ 2", Map.of("x", -16)); // 516.0
+
+// 7. Google CEL-lite Policy Evaluator (Batch 2)
+boolean allowed = DslTemplateKit.evalCelBoolean(
+        "request.user.role == \"admin\" && \"write\" in request.user.scopes",
+        Map.of("request", Map.of("user", Map.of("role", "admin", "scopes", List.of("read", "write"))))); // true
+
+// 8. Safe SpEL-style Property Navigator (Batch 2)
+String city = DslTemplateKit.navigatePropertyOrDefault(
+        Map.of("a", Map.of("b", List.of(Map.of()))),
+        "a.b[0].c?.d",
+        "N/A"); // "N/A"
+
+// 9. JMESPath-lite JSON Query Engine (Batch 2)
+Object expensive = DslTemplateKit.searchJmesPath(
+        "items[?price > 10] | sort_by(@, &price) | [*].name",
+        Map.of("items", List.of(Map.of("name", "B", "price", 30), Map.of("name", "A", "price", 15)))); // ["A", "B"]
+
+// 10. jq-lite Streaming Pipe Filter Engine (Batch 2)
+List<Object> active = DslTemplateKit.evalJq(
+        ".items[] | select(.active == true) | .name",
+        Map.of("items", List.of(Map.of("name", "alpha", "active", true), Map.of("name", "beta", "active", false)))); // ["alpha"]
 ```
 
 ## Standalone JAR Extraction Guide
@@ -88,5 +118,10 @@ Each skill can also be built and embedded as an independent zero-dependency `.ja
 .\gradlew.bat :modules:skill-dsl-json-logic-rule-evaluator:jar
 .\gradlew.bat :modules:skill-dsl-conventional-commit-parser:jar
 .\gradlew.bat :modules:skill-dsl-mermaid-diagram-builder:jar
+.\gradlew.bat :modules:skill-dsl-shunting-yard-rpn-eval:jar
+.\gradlew.bat :modules:skill-dsl-cel-expression-lite:jar
+.\gradlew.bat :modules:skill-dsl-spel-property-navigator:jar
+.\gradlew.bat :modules:skill-dsl-jmespath-query-engine:jar
+.\gradlew.bat :modules:skill-dsl-jq-filter-lite-engine:jar
 ```
 Built JAR artifacts are located at `modules/<skill-name>/build/libs/<skill-name>-2.0.0.jar`.

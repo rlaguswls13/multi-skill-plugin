@@ -1,0 +1,1 @@
+description = 'Bellman-Ford Shortest-Path Solver supporting negative edge weights and negative-weight cycle detection in pure Java 21'

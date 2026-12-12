@@ -1,8 +1,14 @@
 package com.msp.starter.dsltpl;
 
+import com.msp.dsl.cel.CelEvaluator;
+import com.msp.dsl.cel.CelExpression;
 import com.msp.dsl.convcommit.ConventionalCommit;
 import com.msp.dsl.convcommit.ConventionalCommitParser;
 import com.msp.dsl.convcommit.SemVerBump;
+import com.msp.dsl.jmespath.JmesPathEngine;
+import com.msp.dsl.jmespath.JmesPathExpression;
+import com.msp.dsl.jqlite.JqFilter;
+import com.msp.dsl.jqlite.JqLiteEngine;
 import com.msp.dsl.jsonlogic.JsonLogicEvaluator;
 import com.msp.dsl.mermaid.FlowchartBuilder;
 import com.msp.dsl.mermaid.FlowchartDirection;
@@ -12,13 +18,16 @@ import com.msp.dsl.mustache.MustacheEngine;
 import com.msp.dsl.mustache.MustacheTemplate;
 import com.msp.dsl.pratt.Expr;
 import com.msp.dsl.pratt.PrattExpressionParser;
+import com.msp.dsl.propnav.PropertyNavigator;
+import com.msp.dsl.propnav.PropertyPath;
+import com.msp.dsl.rpn.ShuntingYardEvaluator;
 
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 
 /**
- * Unified Facade Kit for {@code starter-dsl-template} aggregating all 5 pure Java 21
+ * Unified Facade Kit for {@code starter-dsl-template} aggregating all 10 pure Java 21
  * Compiler, AST, DSL, Template &amp; Expression Engine modules.
  */
 public final class DslTemplateKit {
@@ -110,5 +119,79 @@ public final class DslTemplateKit {
 
     public static SequenceDiagramBuilder sequenceDiagram() {
         return MermaidDiagramBuilder.sequenceDiagram();
+    }
+
+    // ==================== 6. Shunting-Yard RPN Evaluator ====================
+
+    public static ShuntingYardEvaluator newRpnEvaluator() {
+        return new ShuntingYardEvaluator();
+    }
+
+    public static List<String> toRpn(String infix) {
+        return ShuntingYardEvaluator.toRpnDefault(infix);
+    }
+
+    public static double evalRpn(String infix) {
+        return ShuntingYardEvaluator.evalDefault(infix);
+    }
+
+    public static double evalRpn(String infix, Map<String, ? extends Number> variables) {
+        return ShuntingYardEvaluator.evalDefault(infix, variables);
+    }
+
+    // ==================== 7. CEL-lite Policy Expression Evaluator ====================
+
+    public static CelExpression compileCel(String expression) {
+        return CelEvaluator.compile(expression);
+    }
+
+    public static Object evalCel(String expression, Map<String, ?> context) {
+        return CelEvaluator.eval(expression, context);
+    }
+
+    public static boolean evalCelBoolean(String expression, Map<String, ?> context) {
+        return CelEvaluator.evalBoolean(expression, context);
+    }
+
+    // ==================== 8. SpEL Property Navigator ====================
+
+    public static PropertyPath parsePropertyPath(String path) {
+        return PropertyNavigator.parse(path);
+    }
+
+    public static Object navigateProperty(Object root, String path) {
+        return PropertyNavigator.get(root, path);
+    }
+
+    public static Optional<Object> findProperty(Object root, String path) {
+        return PropertyNavigator.find(root, path);
+    }
+
+    public static <T> T navigatePropertyOrDefault(Object root, String path, T defaultValue) {
+        return PropertyNavigator.getOrDefault(root, path, defaultValue);
+    }
+
+    // ==================== 9. JMESPath-lite Query Engine ====================
+
+    public static JmesPathExpression compileJmesPath(String query) {
+        return JmesPathEngine.compile(query);
+    }
+
+    public static Object searchJmesPath(String query, Object data) {
+        return JmesPathEngine.search(query, data);
+    }
+
+    // ==================== 10. jq-lite Filter Engine ====================
+
+    public static JqFilter compileJq(String filter) {
+        return JqLiteEngine.compile(filter);
+    }
+
+    public static List<Object> evalJq(String filter, Object input) {
+        return JqLiteEngine.eval(filter, input);
+    }
+
+    public static Object evalJqSingle(String filter, Object input) {
+        return JqLiteEngine.evalSingle(filter, input);
     }
 }
