@@ -1,0 +1,1 @@
+description = 'Fail-fast startup configuration schema validator verifying required keys, types (STRING, INT, LONG, BOOLEAN, URL, DURATION), numeric bounds, and allowed enum values in pure Java 21'

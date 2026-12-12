@@ -2,7 +2,7 @@ plugins {
     id 'java-library'
 }
 
-description = 'Testing, Chaos & QA Engineering Starter Bundle: Time-Travel Clock, Soft Assertions, Pairwise Combinatorial Generator, Chaos Exception Monkey, and Ephemeral Port Allocator'
+description = 'Testing, Chaos & QA Engineering Starter Bundle (10 modules): Time-Travel Clock, Soft Assertions, Pairwise Combinatorial, Chaos Monkey, Ephemeral Port Allocator, Property-Based Shrinking, Byte Fuzz Mutator, Korean Realistic Faker, Deterministic Seeded Faker, and JSON Snapshot Verifier'
 
 dependencies {
     api project(':modules:skill-test-clock-time-travel-driver')
@@ -10,4 +10,9 @@ dependencies {
     api project(':modules:skill-test-pairwise-combinatorial')
     api project(':modules:skill-test-chaos-exception-monkey')
     api project(':modules:skill-test-port-ephemeral-allocator')
+    api project(':modules:skill-test-property-based-shrinking')
+    api project(':modules:skill-test-fuzz-byte-mutator')
+    api project(':modules:skill-test-kr-faker-realistic-data')
+    api project(':modules:skill-test-deterministic-seeded-faker')
+    api project(':modules:skill-test-json-snapshot-verifier')
 }

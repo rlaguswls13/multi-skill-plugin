@@ -2,13 +2,20 @@ package com.msp.starter.cloudconfig;
 
 import com.msp.cloud.awsarn.AwsArn;
 import com.msp.cloud.awsarn.AwsArnMatcher;
+import com.msp.cloud.configbus.ConfigHotReloadBus;
+import com.msp.cloud.configschema.ConfigSchemaValidator;
 import com.msp.cloud.featureflag.EvaluationContext;
 import com.msp.cloud.featureflag.FeatureFlag;
 import com.msp.cloud.featureflag.FeatureFlagEngine;
 import com.msp.cloud.k8sqty.K8sQuantity;
 import com.msp.cloud.k8sselector.LabelSelector;
+import com.msp.cloud.killswitch.KillSwitchRegistry;
 import com.msp.cloud.layeredconfig.LayeredConfig;
+import com.msp.cloud.rollout.GradualRolloutHasher;
+import com.msp.cloud.rollout.HashAlgorithm;
+import com.msp.cloud.secretresolver.SecretPlaceholderResolver;
 
+import java.time.Clock;
 import java.time.Duration;
 import java.util.Arrays;
 import java.util.Collection;
@@ -19,13 +26,18 @@ import java.util.Map;
  * Unified Facade Kit for {@code starter-cloud-config} (Group G20 — Cloud Native,
  * Configuration, Feature Flags &amp; Deployment).
  *
- * <p>Aggregates 5 zero-dependency Java 21 single-skill modules:
+ * <p>Aggregates 10 zero-dependency Java 21 single-skill modules:
  * <ul>
  *   <li>{@code skill-cloud-feature-flag-engine} — Local feature flags with kill-switches, allow/deny lists, targeting rules &amp; SHA-256 rollouts</li>
  *   <li>{@code skill-cloud-dynamic-config-layered} — Multi-layer config resolver ({@code DEFAULT < FILE < ENV < OVERRIDE}) with provenance &amp; fail-fast validation</li>
  *   <li>{@code skill-cloud-aws-arn-parser-builder} — Strict AWS ARN parser, validator, wildcard matcher &amp; fluent builder</li>
  *   <li>{@code skill-cloud-k8s-resource-qty-parser} — Exact Kubernetes CPU/Memory quantity parser, arithmetic &amp; canonical formatting</li>
  *   <li>{@code skill-cloud-k8s-label-selector-eval} — Kubernetes equality &amp; set-based label selector parser &amp; evaluator</li>
+ *   <li>{@code skill-cloud-gradual-rollout-hasher} — Deterministic Murmur3/SHA-256 {@code [0, 10000)} bucketing for gradual rollouts &amp; A/B/C splits</li>
+ *   <li>{@code skill-cloud-kill-switch-registry} — Thread-safe global kill-switch registry with audit metadata, TTL expiry &amp; listeners</li>
+ *   <li>{@code skill-cloud-config-hot-reload-bus} — In-memory config snapshot diff &amp; prefix-filtered hot-reload event bus</li>
+ *   <li>{@code skill-cloud-config-schema-validator} — Fail-fast startup config schema validator collecting all violations in one report</li>
+ *   <li>{@code skill-cloud-secret-placeholder-resolver} — Multi-source secret placeholder resolver ({@code env}, {@code file}, {@code map}) with cycle detection</li>
  * </ul>
  */
 public final class CloudConfigKit {
@@ -126,5 +138,61 @@ public final class CloudConfigKit {
 
     public static boolean matchesLabels(String selectorExpression, Map<String, String> labels) {
         return LabelSelector.parse(selectorExpression).matches(labels);
+    }
+
+    // -------------------------------------------------------------------------
+    // 6. Gradual Rollout Hasher (Batch 2)
+    // -------------------------------------------------------------------------
+
+    public static GradualRolloutHasher newRolloutHasher() {
+        return GradualRolloutHasher.sha256();
+    }
+
+    public static GradualRolloutHasher newRolloutHasher(HashAlgorithm algorithm) {
+        return GradualRolloutHasher.of(algorithm);
+    }
+
+    public static GradualRolloutHasher newRolloutHasher(HashAlgorithm algorithm, String salt) {
+        return GradualRolloutHasher.of(algorithm, salt);
+    }
+
+    // -------------------------------------------------------------------------
+    // 7. Kill-Switch Registry (Batch 2)
+    // -------------------------------------------------------------------------
+
+    public static KillSwitchRegistry newKillSwitchRegistry() {
+        return new KillSwitchRegistry();
+    }
+
+    public static KillSwitchRegistry newKillSwitchRegistry(Clock clock) {
+        return new KillSwitchRegistry(clock);
+    }
+
+    // -------------------------------------------------------------------------
+    // 8. Config Hot-Reload Bus (Batch 2)
+    // -------------------------------------------------------------------------
+
+    public static ConfigHotReloadBus newConfigHotReloadBus() {
+        return new ConfigHotReloadBus();
+    }
+
+    public static ConfigHotReloadBus newConfigHotReloadBus(Map<String, String> initialSnapshot) {
+        return new ConfigHotReloadBus(initialSnapshot);
+    }
+
+    // -------------------------------------------------------------------------
+    // 9. Config Schema Validator (Batch 2)
+    // -------------------------------------------------------------------------
+
+    public static ConfigSchemaValidator.Builder configSchemaBuilder() {
+        return ConfigSchemaValidator.builder();
+    }
+
+    // -------------------------------------------------------------------------
+    // 10. Secret Placeholder Resolver (Batch 2)
+    // -------------------------------------------------------------------------
+
+    public static SecretPlaceholderResolver.Builder secretResolverBuilder() {
+        return SecretPlaceholderResolver.builder();
     }
 }

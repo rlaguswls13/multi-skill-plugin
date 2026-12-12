@@ -1,0 +1,1 @@
+description = 'Multi-source secret placeholder resolver supporting ${env:KEY}, ${env:KEY:-default}, ${file:/path}, and ${map:KEY} with cycle detection and strict/lenient modes in pure Java 21'

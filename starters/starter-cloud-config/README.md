@@ -2,14 +2,22 @@
 
 > **Cloud Native, Configuration, Feature Flags & Deployment Starter Bundle — Feature Flag Engine, Layered Dynamic Config, AWS ARN Parser/Builder, Kubernetes Resource Quantity Parser, and Kubernetes Label Selector Evaluator**
 
-Zero-dependency Java 21 domain starter aggregating 5 single-purpose cloud-native & deployment modules behind the unified `CloudConfigKit` facade.
+Zero-dependency Java 21 domain starter aggregating 10 single-purpose cloud-native & deployment modules behind the unified `CloudConfigKit` facade.
 
-## Included Modules
+## Included Modules (Batch 1 + Batch 2)
+### Batch 1
 - `skill-cloud-feature-flag-engine` — Local feature flag evaluation engine with kill-switches, user/tenant allow & deny lists, attribute targeting rules, and deterministic SHA-256 percentage rollouts (`0..100%`)
 - `skill-cloud-dynamic-config-layered` — Multi-layer priority configuration resolver (`DEFAULT < FILE < ENV < OVERRIDE`) with typed getters (`String`, `int`, `long`, `double`, `boolean`, `Duration`), provenance tracking, and fail-fast required key validation
 - `skill-cloud-aws-arn-parser-builder` — Strict AWS ARN (`arn:partition:service:region:account-id:resource`) parser, validator, IAM wildcard matcher (`*`, `?`), and fluent builder
 - `skill-cloud-k8s-resource-qty-parser` — Exact Kubernetes resource quantity parser & `BigDecimal`/`BigInteger` arithmetic (`500m`, `2`, `128Mi`, `2Gi`, `1.5G`, `1000Ki`), comparison, sum, and canonical formatting
 - `skill-cloud-k8s-label-selector-eval` — Kubernetes label selector parser & evaluator supporting equality (`=`, `==`, `!=`) and set-based (`in`, `notin`, `exists`, `!exists`) requirements
+
+### Batch 2
+- `skill-cloud-gradual-rollout-hasher` — Deterministic Murmur3 / SHA-256 bucketing engine mapping `(experimentKey, userId)` to `[0, 10000)` (`0.01%` granularity) for monotonic gradual rollouts and multi-variant A/B/C splits
+- `skill-cloud-kill-switch-registry` — Thread-safe global kill-switch registry with instant trip/reset, reason & actor audit metadata, TTL expiry with injectable `Clock`, and listener callbacks
+- `skill-cloud-config-hot-reload-bus` — In-memory config snapshot diff (`ADDED`, `MODIFIED`, `REMOVED`) and key-prefix filtered hot-reload event bus
+- `skill-cloud-config-schema-validator` — Fail-fast startup configuration schema validator (`STRING`, `INT`, `LONG`, `BOOLEAN`, `URL`, `DURATION`), numeric min/max bounds, allowed enum values, and full aggregated violation reports
+- `skill-cloud-secret-placeholder-resolver` — Multi-source secret placeholder resolver (`${env:KEY}`, `${env:KEY:-default}`, `${file:/path}`, `${map:KEY}`) with cycle detection and `STRICT`/`LENIENT` modes
 
 ## Gradle Dependency
 ```groovy
@@ -78,6 +86,42 @@ K8sQuantity totalMem = CloudConfigKit.sumQuantities("512Mi", "512Mi"); // 1Gi
 boolean podMatches = CloudConfigKit.matchesLabels(
         "env in (prod, stage), tier!=frontend, canary, !deprecated",
         Map.of("env", "prod", "tier", "api", "canary", "true")); // true
+
+// --- Batch 2 Skills ---
+
+// 6. Gradual Rollout Hasher (0.01% granularity, Murmur3 / SHA-256)
+var hasher = CloudConfigKit.newRolloutHasher(com.msp.cloud.rollout.HashAlgorithm.MURMUR3_32, "release-2026");
+boolean inCanary = hasher.isInRollout("checkout-v3", "user-42", 12.5);
+var variant = hasher.assignVariantByPercent("homepage-ab", "user-42",
+        Map.of("control", 50.0, "variant-a", 25.0, "variant-b", 25.0));
+
+// 7. Global Kill-Switch Registry with TTL & Audit Metadata
+var killSwitches = CloudConfigKit.newKillSwitchRegistry();
+killSwitches.trip("pg-payments", "Upstream 503 spike", "sre-alice", Duration.ofMinutes(15));
+boolean blocked = killSwitches.isTripped("pg-payments"); // true
+
+// 8. In-Memory Config Hot-Reload Bus with Prefix Subscribers
+var bus = CloudConfigKit.newConfigHotReloadBus(Map.of("db.pool", "10", "cache.ttl", "60s"));
+bus.subscribePrefix("db.", (diff, snapshot) -> System.out.println("DB config changed: " + diff.modified()));
+bus.publish(Map.of("db.pool", "32", "cache.ttl", "60s"));
+
+// 9. Fail-Fast Startup Config Schema Validator
+var validator = CloudConfigKit.configSchemaBuilder()
+        .requireInt("server.port", 1024, 65535)
+        .requireUrl("api.endpoint")
+        .requireDuration("http.timeout")
+        .requireEnum("app.env", "dev", "stage", "prod")
+        .build();
+validator.validateOrThrow(Map.of(
+        "server.port", "8080", "api.endpoint", "https://api.example.com",
+        "http.timeout", "30s", "app.env", "prod"));
+
+// 10. Multi-Source Secret Placeholder Resolver (${env:...}, ${file:...}, ${map:...})
+var resolver = CloudConfigKit.secretResolverBuilder()
+        .env(Map.of("DB_HOST", "pg-prod.internal"))
+        .putMap("db.port", "5432")
+        .build();
+String dsn = resolver.resolve("jdbc:postgresql://${env:DB_HOST}:${map:db.port}/${env:DB_NAME:-orders}");
 ```
 
 ## Standalone JAR Extraction Guide
@@ -88,5 +132,10 @@ Each skill can also be built and dropped into any Java 21 project as a standalon
 .\gradlew.bat :modules:skill-cloud-aws-arn-parser-builder:jar
 .\gradlew.bat :modules:skill-cloud-k8s-resource-qty-parser:jar
 .\gradlew.bat :modules:skill-cloud-k8s-label-selector-eval:jar
+.\gradlew.bat :modules:skill-cloud-gradual-rollout-hasher:jar
+.\gradlew.bat :modules:skill-cloud-kill-switch-registry:jar
+.\gradlew.bat :modules:skill-cloud-config-hot-reload-bus:jar
+.\gradlew.bat :modules:skill-cloud-config-schema-validator:jar
+.\gradlew.bat :modules:skill-cloud-secret-placeholder-resolver:jar
 ```
 Built JAR artifacts are placed under `modules/<skill-name>/build/libs/<skill-name>-2.0.0.jar`.

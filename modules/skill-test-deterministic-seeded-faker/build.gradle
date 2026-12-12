@@ -1,0 +1,1 @@
+description = 'Deterministic seeded global test data factory producing reproducible UUIDs, emails, usernames, IPv4 addresses, dates, and weighted enum choices in pure Java 21'

@@ -1,0 +1,1 @@
+description = 'In-memory configuration snapshot diff and hot-reload event bus computing added/modified/removed keys and notifying key-prefix subscribers in pure Java 21'
