@@ -1,0 +1,1 @@
+description = 'Optimistic-concurrency append-only event store with stream versioning and global sequence ordering in pure Java 21'

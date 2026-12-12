@@ -1,14 +1,21 @@
 package com.msp.starter.cacheds;
 
+import com.msp.cache.arc.ArcCache;
+import com.msp.cache.clockpro.ClockProCache;
 import com.msp.cache.lfu.LfuCache;
 import com.msp.cache.s3fifo.S3FifoCache;
+import com.msp.cache.twoqueue.TwoQueueCache;
+import com.msp.cache.writebehind.WriteBehindCache;
+import com.msp.cache.wtinylfu.WTinyLfuCache;
 import com.msp.ds.fenwick.FenwickTree;
 import com.msp.ds.rangeset.Range;
 import com.msp.ds.rangeset.RangeSet;
 import com.msp.ds.unionfind.DisjointSet;
 import org.junit.jupiter.api.Test;
 
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -107,5 +114,104 @@ class CacheDataStructKitTest {
 
         assertEquals(Optional.of("page-42"), blockCache.get(42L));
         assertEquals(Optional.of(20), indexMeta.get("shard-2"));
+    }
+
+    @Test
+    void testWTinyLfuCacheViaFacade() {
+        WTinyLfuCache<String, String> cache = CacheDataStructKit.newWTinyLfuCache(20, 0.10, 0.80);
+        for (int i = 0; i < 8; i++) {
+            cache.put("hot-" + i, "val-" + i);
+            for (int r = 0; r < 5; r++) {
+                cache.get("hot-" + i);
+            }
+        }
+        for (int i = 0; i < 12; i++) {
+            cache.put("warm-" + i, "w-" + i);
+        }
+        for (int i = 0; i < 100; i++) {
+            cache.put("scan-" + i, "s-" + i);
+        }
+        assertTrue(cache.containsKey("hot-0"));
+        assertTrue(cache.stats().rejections() >= 80);
+    }
+
+    @Test
+    void testArcCacheViaFacade() {
+        ArcCache<String, String> cache = CacheDataStructKit.newArcCache(4);
+        cache.put("k1", "v1");
+        cache.put("k2", "v2");
+        cache.put("k3", "v3");
+        cache.put("k4", "v4");
+        cache.get("k3");
+        cache.get("k4");
+        cache.put("k5", "v5"); // evicts k1 -> B1
+        cache.put("k1", "v1-again"); // B1 ghost hit -> adapts p upward
+
+        assertTrue(cache.targetP() > 0);
+        assertEquals(1L, cache.stats().b1Hits());
+        assertEquals(Optional.of("v1-again"), cache.get("k1"));
+    }
+
+    @Test
+    void testTwoQueueCacheViaFacade() {
+        TwoQueueCache<String, String> cache = CacheDataStructKit.newTwoQueueCache(8);
+        cache.put("hot", "payload");
+        cache.get("hot"); // promotes to Am
+        for (int i = 0; i < 50; i++) {
+            cache.put("scan-" + i, "v-" + i);
+        }
+        assertEquals(Optional.of("payload"), cache.get("hot"));
+        assertTrue(cache.stats().promotions() >= 1);
+    }
+
+    @Test
+    void testClockProCacheViaFacade() {
+        ClockProCache<String, String> cache = CacheDataStructKit.newClockProCache(4);
+        cache.put("a", "1");
+        cache.put("b", "2");
+        cache.put("c", "3");
+        cache.put("d", "4");
+        cache.get("a");
+        cache.get("b");
+        cache.put("e", "5");
+
+        assertTrue(cache.containsKey("a"));
+        assertTrue(cache.containsKey("b"));
+        assertTrue(cache.stats().secondChances() >= 2);
+    }
+
+    @Test
+    void testWriteBehindCacheViaFacade() {
+        Map<String, Integer> db = new HashMap<>();
+        try (WriteBehindCache<String, Integer> cache = CacheDataStructKit.newWriteBehindCache(10, 0, db::putAll)) {
+            cache.put("views", 1);
+            cache.put("views", 2);
+            cache.put("views", 3);
+            assertEquals(1, cache.dirtyCount());
+            assertEquals(2L, cache.stats().coalescedWrites());
+        }
+        assertEquals(3, db.get("views"));
+    }
+
+    @Test
+    void testBatch2MultiTierCachePipelineViaFacade() {
+        // Combine W-TinyLFU read-tier + Write-Behind coalescing write-tier + ARC adaptive tier
+        Map<String, String> store = new HashMap<>();
+        WTinyLfuCache<String, String> readTier = CacheDataStructKit.newWTinyLfuCache(16);
+        ArcCache<String, String> adaptiveTier = CacheDataStructKit.newArcCache(8);
+
+        try (WriteBehindCache<String, String> writeTier = CacheDataStructKit.newWriteBehindCache(8, 2, store::putAll)) {
+            writeTier.put("user:1", "v1");
+            writeTier.put("user:1", "v2"); // coalesced
+            writeTier.put("user:2", "v1"); // triggers auto-flush (threshold=2)
+
+            assertEquals("v2", store.get("user:1"));
+            assertEquals("v1", store.get("user:2"));
+
+            readTier.put("user:1", store.get("user:1"));
+            adaptiveTier.put("user:2", store.get("user:2"));
+            assertEquals(Optional.of("v2"), readTier.get("user:1"));
+            assertEquals(Optional.of("v1"), adaptiveTier.get("user:2"));
+        }
     }
 }

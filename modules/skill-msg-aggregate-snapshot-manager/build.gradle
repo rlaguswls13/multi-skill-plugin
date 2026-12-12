@@ -1,0 +1,1 @@
+description = 'Event-sourced aggregate snapshot store, interval policy, point-in-time loading, and last-N retention in pure Java 21'

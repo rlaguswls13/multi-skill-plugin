@@ -1,0 +1,1 @@
+description = 'Typed CQRS Command Bus with composable validation, logging, timing, and error-handling middleware pipeline in pure Java 21'
