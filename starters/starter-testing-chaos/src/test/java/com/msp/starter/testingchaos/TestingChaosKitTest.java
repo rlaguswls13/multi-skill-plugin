@@ -3,21 +3,34 @@ package com.msp.starter.testingchaos;
 import com.msp.test.chaosmonkey.ChaosException;
 import com.msp.test.chaosmonkey.ChaosMonkey;
 import com.msp.test.clockdriver.TimeTravelClock;
+import com.msp.test.fuzzmutator.ByteFuzzMutator;
+import com.msp.test.jsonsnapshot.JsonSnapshotVerifier;
+import com.msp.test.jsonsnapshot.SnapshotVerificationResult;
+import com.msp.test.krfaker.KoreanFaker;
+import com.msp.test.krfaker.KoreanPerson;
 import com.msp.test.pairwise.ParameterFactor;
 import com.msp.test.pairwise.TestCase;
+import com.msp.test.propcheck.PropertyResult;
+import com.msp.test.propcheck.PropertyTester;
+import com.msp.test.seededfaker.SeededFaker;
 import com.msp.test.softassert.MultipleAssertionError;
 import com.msp.test.softassert.SoftAssertions;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
 
 import java.io.IOException;
 import java.net.InetAddress;
 import java.net.InetSocketAddress;
 import java.net.ServerSocket;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Path;
 import java.time.Duration;
 import java.time.Instant;
+import java.time.LocalDate;
 import java.time.ZoneId;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.concurrent.atomic.AtomicInteger;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -155,6 +168,100 @@ class TestingChaosKitTest {
                 .assertTrue(clock.elapsedSinceStart().getSeconds() == chaos.stats().faultCount(), "clock advanced per fault");
 
         assertDoesNotThrow(softly::assertAll);
+    }
+
+    // --- Batch 2 Integration Tests ---
+
+    enum Tier {
+        FREE, PRO, ENTERPRISE
+    }
+
+    @Test
+    void propertyTesterViaFacadeShrinksFailingCounterexample() {
+        PropertyTester tester = TestingChaosKit.propertyTester(42L, 200);
+        PropertyResult<Integer> result = tester.check(PropertyTester.ints(0, 5000), n -> n < 100);
+
+        assertFalse(result.passed());
+        assertEquals(100, result.minimalCounterexample());
+        assertTrue(result.shrinkSteps() > 0);
+    }
+
+    @Test
+    void byteFuzzMutatorViaFacadeProducesDeterministicCorpusAndCrossover() {
+        byte[] payloadA = "{\"cmd\":\"transfer\",\"amount\":100}".getBytes(StandardCharsets.UTF_8);
+        byte[] payloadB = "{\"cmd\":\"refund\",\"amount\":50}".getBytes(StandardCharsets.UTF_8);
+
+        ByteFuzzMutator m1 = TestingChaosKit.byteFuzzMutator(2026L);
+        ByteFuzzMutator m2 = TestingChaosKit.byteFuzzMutator(2026L);
+
+        assertArrayEquals(m1.mutateHavoc(payloadA, 4), m2.mutateHavoc(payloadA, 4));
+        assertArrayEquals(m1.crossover(payloadA, payloadB), m2.crossover(payloadA, payloadB));
+    }
+
+    @Test
+    void koreanFakerViaFacadeGeneratesValidRealisticPersonasAndBrn() {
+        KoreanFaker fakerA = TestingChaosKit.koreanFaker(82L);
+        KoreanFaker fakerB = TestingChaosKit.koreanFaker(82L);
+
+        KoreanPerson p1 = fakerA.person();
+        KoreanPerson p2 = fakerB.person();
+
+        assertEquals(p1, p2);
+        assertTrue(p1.phoneNumber().startsWith("010-"));
+        assertTrue(p1.address().postalCode().matches("\\d{5}"));
+        assertTrue(TestingChaosKit.isValidKoreanBrn(p1.businessRegistrationNumber()));
+    }
+
+    @Test
+    void seededFakerViaFacadeProducesReproducibleGlobalTestData() {
+        SeededFaker f1 = TestingChaosKit.seededFaker(9001L);
+        SeededFaker f2 = TestingChaosKit.seededFaker(9001L);
+
+        assertEquals(f1.uuid(), f2.uuid());
+        assertEquals(f1.email("qa.dev"), f2.email("qa.dev"));
+        assertEquals(f1.ipv4(), f2.ipv4());
+        assertEquals(
+                f1.localDate(LocalDate.of(2026, 1, 1), LocalDate.of(2026, 12, 31)),
+                f2.localDate(LocalDate.of(2026, 1, 1), LocalDate.of(2026, 12, 31))
+        );
+        Tier chosen = f1.weightedEnumChoice(Map.of(Tier.FREE, 0.7, Tier.PRO, 0.25, Tier.ENTERPRISE, 0.05));
+        assertNotNull(chosen);
+    }
+
+    @Test
+    void jsonSnapshotVerifierViaFacadeUpdatesAndVerifiesGoldenFile(@TempDir Path tempDir) {
+        Path golden = tempDir.resolve("persona-snapshot.json");
+        KoreanPerson person = TestingChaosKit.koreanFaker(101L).person();
+        String jsonV1 = """
+                {
+                  "requestId": "req-1",
+                  "timestamp": "2026-07-01T00:00:00Z",
+                  "name": "%s",
+                  "brn": "%s",
+                  "postalCode": "%s"
+                }
+                """.formatted(person.fullName(), person.businessRegistrationNumber(), person.address().postalCode());
+        String jsonV2 = """
+                {
+                  "postalCode": "%s",
+                  "brn": "%s",
+                  "name": "%s",
+                  "timestamp": "2026-07-02T12:00:00Z",
+                  "requestId": "req-2"
+                }
+                """.formatted(person.address().postalCode(), person.businessRegistrationNumber(), person.fullName());
+
+        JsonSnapshotVerifier updater = TestingChaosKit.jsonSnapshotVerifierBuilder()
+                .ignoreFields("requestId", "timestamp")
+                .updateSnapshots(true)
+                .build();
+        SnapshotVerificationResult updated = updater.assertMatches(golden, jsonV1);
+        assertTrue(updated.updated());
+
+        JsonSnapshotVerifier verifier = TestingChaosKit.jsonSnapshotVerifier("requestId", "timestamp");
+        SnapshotVerificationResult verified = verifier.assertMatches(golden, jsonV2);
+        assertTrue(verified.matched());
+        assertFalse(verified.updated());
     }
 
     private static boolean runSafely(ChaosMonkey monkey) {

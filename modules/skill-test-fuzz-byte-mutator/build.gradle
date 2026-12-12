@@ -1,0 +1,1 @@
+description = 'Seedable fuzzing byte mutator with bit-flips, insertions, deletions, boundary-integer splicing, and crossover mutations in pure Java 21'

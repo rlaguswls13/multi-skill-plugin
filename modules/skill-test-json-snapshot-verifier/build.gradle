@@ -1,0 +1,1 @@
+description = 'Golden-file JSON snapshot verifier with key-order-insensitive comparison, ignored dynamic fields, update-snapshot mode, and structured diff reporting in pure Java 21'

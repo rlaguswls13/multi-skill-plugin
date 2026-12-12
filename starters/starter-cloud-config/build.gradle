@@ -2,7 +2,7 @@ plugins {
     id 'java-library'
 }
 
-description = 'Cloud Native, Configuration, Feature Flags & Deployment Starter Bundle: Feature Flag Engine, Layered Dynamic Config, AWS ARN Parser/Builder, Kubernetes Resource Quantity Parser, and Kubernetes Label Selector Evaluator'
+description = 'Cloud Native, Configuration, Feature Flags & Deployment Starter Bundle: Feature Flag Engine, Layered Dynamic Config, AWS ARN Parser/Builder, K8s Resource Quantity Parser, K8s Label Selector Evaluator, Gradual Rollout Hasher, Kill-Switch Registry, Config Hot-Reload Bus, Config Schema Validator, and Secret Placeholder Resolver'
 
 dependencies {
     api project(':modules:skill-cloud-feature-flag-engine')
@@ -10,4 +10,9 @@ dependencies {
     api project(':modules:skill-cloud-aws-arn-parser-builder')
     api project(':modules:skill-cloud-k8s-resource-qty-parser')
     api project(':modules:skill-cloud-k8s-label-selector-eval')
+    api project(':modules:skill-cloud-gradual-rollout-hasher')
+    api project(':modules:skill-cloud-kill-switch-registry')
+    api project(':modules:skill-cloud-config-hot-reload-bus')
+    api project(':modules:skill-cloud-config-schema-validator')
+    api project(':modules:skill-cloud-secret-placeholder-resolver')
 }

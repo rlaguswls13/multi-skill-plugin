@@ -1,6 +1,10 @@
 package com.msp.starter.cloudconfig;
 
 import com.msp.cloud.awsarn.AwsArn;
+import com.msp.cloud.configbus.ConfigDiff;
+import com.msp.cloud.configbus.ConfigHotReloadBus;
+import com.msp.cloud.configschema.ConfigSchemaValidator;
+import com.msp.cloud.configschema.ValidationReport;
 import com.msp.cloud.featureflag.AttributeCondition;
 import com.msp.cloud.featureflag.EvaluationContext;
 import com.msp.cloud.featureflag.EvaluationReason;
@@ -9,12 +13,26 @@ import com.msp.cloud.featureflag.FeatureFlagEngine;
 import com.msp.cloud.featureflag.TargetingRule;
 import com.msp.cloud.k8sqty.K8sQuantity;
 import com.msp.cloud.k8sselector.LabelSelector;
+import com.msp.cloud.killswitch.KillSwitchEvent;
+import com.msp.cloud.killswitch.KillSwitchRegistry;
 import com.msp.cloud.layeredconfig.ConfigLayer;
 import com.msp.cloud.layeredconfig.LayeredConfig;
+import com.msp.cloud.rollout.GradualRolloutHasher;
+import com.msp.cloud.rollout.HashAlgorithm;
+import com.msp.cloud.secretresolver.ResolutionMode;
+import com.msp.cloud.secretresolver.SecretPlaceholderResolver;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
 
 import java.math.BigInteger;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.time.Clock;
 import java.time.Duration;
+import java.time.Instant;
+import java.time.ZoneOffset;
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
@@ -128,5 +146,123 @@ class CloudConfigKitTest {
                 .rolloutPercentage(10.0)
                 .build());
         assertTrue(flags.isEnabled("checkout-v2-canary", CloudConfigKit.evalContext("qa-lead", "internal", Map.of())));
+    }
+
+    @Test
+    void gradualRolloutHasherViaFacade() {
+        GradualRolloutHasher hasher = CloudConfigKit.newRolloutHasher(HashAlgorithm.MURMUR3_32, "release-2026");
+        int bucket = hasher.bucket("search-v3", "user-42");
+        assertTrue(bucket >= 0 && bucket < GradualRolloutHasher.TOTAL_BUCKETS);
+        assertEquals(bucket, hasher.bucket("search-v3", "user-42"));
+
+        Map<String, Double> split = new LinkedHashMap<>();
+        split.put("control", 50.0);
+        split.put("treatment-a", 25.0);
+        split.put("treatment-b", 25.0);
+        assertTrue(hasher.assignVariantByPercent("search-v3", "user-42", split).isPresent());
+    }
+
+    @Test
+    void killSwitchRegistryViaFacade() {
+        Clock fixed = Clock.fixed(Instant.parse("2026-12-12T18:00:00Z"), ZoneOffset.UTC);
+        KillSwitchRegistry registry = CloudConfigKit.newKillSwitchRegistry(fixed);
+        List<KillSwitchEvent.Type> events = new ArrayList<>();
+        registry.addListener(e -> events.add(e.type()));
+
+        registry.trip("recommendation-ml", "High CPU", "sre-oncall", Duration.ofMinutes(10));
+        assertTrue(registry.isTripped("recommendation-ml"));
+
+        registry.reset("recommendation-ml", "sre-oncall");
+        assertFalse(registry.isTripped("recommendation-ml"));
+        assertEquals(List.of(KillSwitchEvent.Type.TRIPPED, KillSwitchEvent.Type.RESET), events);
+    }
+
+    @Test
+    void configHotReloadBusViaFacade() {
+        ConfigHotReloadBus bus = CloudConfigKit.newConfigHotReloadBus(Map.of("db.pool", "8", "cache.ttl", "60s"));
+        List<ConfigDiff> dbEvents = new ArrayList<>();
+        bus.subscribePrefix("db.", (diff, snap) -> dbEvents.add(diff));
+
+        ConfigDiff diff = bus.publish(Map.of("db.pool", "24", "cache.ttl", "60s", "db.timeout", "5s"));
+        assertEquals(2L, diff.version());
+        assertEquals(1, dbEvents.size());
+        assertEquals(1, dbEvents.get(0).added().size());
+        assertEquals(1, dbEvents.get(0).modified().size());
+    }
+
+    @Test
+    void configSchemaValidatorViaFacade() {
+        ConfigSchemaValidator validator = CloudConfigKit.configSchemaBuilder()
+                .requireInt("server.port", 1024, 65535)
+                .requireUrl("api.baseUrl")
+                .requireDuration("http.timeout")
+                .requireEnum("app.env", "dev", "stage", "prod")
+                .build();
+
+        ValidationReport ok = validator.validate(Map.of(
+                "server.port", "8080",
+                "api.baseUrl", "https://api.example.com",
+                "http.timeout", "15s",
+                "app.env", "prod"
+        ));
+        assertTrue(ok.isValid());
+
+        ValidationReport bad = validator.validate(Map.of("server.port", "80", "app.env", "invalid"));
+        assertEquals(4, bad.violations().size());
+    }
+
+    @Test
+    void secretPlaceholderResolverViaFacade(@TempDir Path tempDir) throws Exception {
+        Path tokenFile = tempDir.resolve("api.token");
+        Files.writeString(tokenFile, "tok_live_98765\n");
+
+        SecretPlaceholderResolver resolver = CloudConfigKit.secretResolverBuilder()
+                .env(Map.of("API_HOST", "payments.internal"))
+                .putMap("api.version", "v2")
+                .baseDir(tempDir)
+                .mode(ResolutionMode.STRICT)
+                .build();
+
+        String resolved = resolver.resolve(
+                "https://${env:API_HOST}/${map:api.version}?token=${file:api.token}&region=${env:REGION:-ap-northeast-2}");
+        assertEquals("https://payments.internal/v2?token=tok_live_98765&region=ap-northeast-2", resolved);
+    }
+
+    @Test
+    void endToEndBatch2StartupConfigSecretValidationAndHotReload(@TempDir Path tempDir) throws Exception {
+        Files.writeString(tempDir.resolve("db.pass"), "ultra-secret\n");
+
+        // 1. Resolve secret placeholders in startup config
+        SecretPlaceholderResolver resolver = CloudConfigKit.secretResolverBuilder()
+                .env(Map.of("APP_ENV", "prod", "API_URL", "https://orders.internal"))
+                .baseDir(tempDir)
+                .build();
+        Map<String, String> resolvedConfig = resolver.resolveAll(Map.of(
+                "app.env", "${env:APP_ENV}",
+                "api.url", "${env:API_URL}",
+                "db.pool", "${env:DB_POOL:-16}",
+                "db.password", "${file:db.pass}",
+                "http.timeout", "10s"
+        ));
+
+        // 2. Fail-fast schema validation on resolved config
+        ConfigSchemaValidator validator = CloudConfigKit.configSchemaBuilder()
+                .requireEnum("app.env", "dev", "prod")
+                .requireUrl("api.url")
+                .requireInt("db.pool", 1, 128)
+                .requireString("db.password")
+                .requireDuration("http.timeout")
+                .build();
+        assertDoesNotThrow(() -> validator.validateOrThrow(resolvedConfig));
+
+        // 3. Seed Hot-Reload Bus and observe runtime pool tuning
+        ConfigHotReloadBus bus = CloudConfigKit.newConfigHotReloadBus(resolvedConfig);
+        List<String> updatedPools = new ArrayList<>();
+        bus.subscribePrefix("db.", (diff, snap) -> updatedPools.add(snap.get("db.pool")));
+
+        Map<String, String> tuned = new LinkedHashMap<>(resolvedConfig);
+        tuned.put("db.pool", "32");
+        bus.publish(tuned);
+        assertEquals(List.of("32"), updatedPools);
     }
 }

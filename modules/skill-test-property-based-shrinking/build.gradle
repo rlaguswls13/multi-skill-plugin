@@ -1,0 +1,1 @@
+description = 'Property-based testing runner with seedable generators and automatic failure-case shrinking in pure Java 21'

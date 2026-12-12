@@ -1,15 +1,24 @@
 # 🧪 starter-testing-chaos
 
-> **Testing, Chaos & QA Engineering Starter Bundle — Time-Travel Clock, Soft Assertions, Pairwise Combinatorial Generator, Chaos Exception Monkey, and Ephemeral Port Allocator**
+> **Testing, Chaos & QA Engineering Starter Bundle (10 modules) — Batch 1 + Batch 2**
 
-Zero-dependency Java 21 domain starter aggregating 5 single-purpose testing, QA, and chaos engineering modules behind the unified `TestingChaosKit` facade.
+Zero-dependency Java 21 domain starter aggregating 10 single-purpose testing, fuzzing, synthetic data, snapshot verification, and chaos engineering modules behind the unified `TestingChaosKit` facade.
 
 ## Included Modules
+
+### Batch 1 (Core Testing & Chaos)
 - `skill-test-clock-time-travel-driver` — Thread-safe controllable `TimeTravelClock extends java.time.Clock` (`advanceBy`, `rewindBy`, `setInstant`, `tick`, `reset`)
 - `skill-test-soft-assertion-collector` — Multi-failure `SoftAssertions` collector aggregating all failures into a single `MultipleAssertionError` on `assertAll()`
 - `skill-test-pairwise-combinatorial` — Deterministic All-Pairs (2-Way) IPO combinatorial test case generator guaranteeing 100% pair coverage
 - `skill-test-chaos-exception-monkey` — Seedable & scheduled `ChaosMonkey` fault/latency injector with `ChaosStats` telemetry
 - `skill-test-port-ephemeral-allocator` — Collision-free local loopback TCP & UDP ephemeral port allocator and availability checker
+
+### Batch 2 (Property-Based, Fuzzing, Synthetic Data & Golden Snapshots)
+- `skill-test-property-based-shrinking` — Property-based testing runner (`PropertyTester`) with seedable `ints`/`strings`/`lists` generators and automatic minimal counterexample shrinking
+- `skill-test-fuzz-byte-mutator` — Deterministic byte-level fuzzing mutator (`ByteFuzzMutator`) with bit-flips, insertions, deletions, boundary-byte splicing (`0x00`, `0xFF`, `0x7F`, `0x80`), and crossover
+- `skill-test-kr-faker-realistic-data` — Seeded Korean realistic data generator (`KoreanFaker`) for Hangul full names, `010-XXXX-XXXX` phone numbers, 5-digit postal codes, Seoul/Busan/Gyeonggi road addresses, NTS-checksum-valid BRNs (`XXX-XX-XXXXX`), and company names
+- `skill-test-deterministic-seeded-faker` — Deterministic global test data factory (`SeededFaker`) for RFC 4122 v4 UUIDs, emails, usernames, IPv4 addresses, dates, and weighted enum choices
+- `skill-test-json-snapshot-verifier` — Golden-file JSON snapshot verifier (`JsonSnapshotVerifier`) with key-order-insensitive matching, dynamic ignored fields (`timestamp`, `requestId`), update-snapshot mode, and structured diff reports
 
 ## Gradle Dependency
 ```groovy
@@ -72,15 +81,46 @@ String payload = monkey.execute(() -> fetchUpstream());
 // 5. Collision-Free Ephemeral Port Allocation
 List<Integer> ports = TestingChaosKit.allocateTcpPorts(3);
 boolean free = TestingChaosKit.isPortAvailable(ports.get(0));
+
+// 6. Property-Based Testing with Automatic Shrinking (Batch 2)
+var propResult = TestingChaosKit.propertyTester(42L, 200)
+        .check(PropertyTester.ints(0, 10_000), n -> n < 42);
+// propResult.minimalCounterexample() == 42
+
+// 7. Seedable Byte-Level Fuzz Mutator (Batch 2)
+var mutator = TestingChaosKit.byteFuzzMutator(2026L);
+byte[] fuzzed = mutator.mutateHavoc(payloadBytes, 4);
+byte[] spliced = mutator.spliceBoundary(payloadBytes);
+
+// 8. Deterministic Korean Realistic Faker (Batch 2)
+var kr = TestingChaosKit.koreanFaker(82L);
+var person = kr.person(); // Hangul name, 010-XXXX-XXXX, Seoul/Busan/Gyeonggi address, valid BRN
+
+// 9. Deterministic Global Seeded Faker (Batch 2)
+var faker = TestingChaosKit.seededFaker(9001L);
+var id = faker.uuid();
+var email = faker.email("qa.dev");
+
+// 10. Golden-File JSON Snapshot Verifier (Batch 2)
+var verifier = TestingChaosKit.jsonSnapshotVerifier("timestamp", "requestId");
+verifier.assertMatches(Path.of("src/test/resources/snapshots/order.json"), actualJson);
 ```
 
 ## Standalone JAR Extraction Guide
 Each skill can also be built and dropped into any Java 21 project as a standalone zero-dependency `.jar`:
 ```powershell
+# Batch 1
 .\gradlew.bat :modules:skill-test-clock-time-travel-driver:jar
 .\gradlew.bat :modules:skill-test-soft-assertion-collector:jar
 .\gradlew.bat :modules:skill-test-pairwise-combinatorial:jar
 .\gradlew.bat :modules:skill-test-chaos-exception-monkey:jar
 .\gradlew.bat :modules:skill-test-port-ephemeral-allocator:jar
+
+# Batch 2
+.\gradlew.bat :modules:skill-test-property-based-shrinking:jar
+.\gradlew.bat :modules:skill-test-fuzz-byte-mutator:jar
+.\gradlew.bat :modules:skill-test-kr-faker-realistic-data:jar
+.\gradlew.bat :modules:skill-test-deterministic-seeded-faker:jar
+.\gradlew.bat :modules:skill-test-json-snapshot-verifier:jar
 ```
 Built JAR artifacts are placed under `modules/<skill-name>/build/libs/<skill-name>-2.0.0.jar`.

@@ -1,0 +1,1 @@
+description = 'Deterministic Murmur3 and SHA-256 gradual rollout bucketing engine [0, 10000) for monotonic percentage rollouts and multi-variant A/B/C splits in pure Java 21'

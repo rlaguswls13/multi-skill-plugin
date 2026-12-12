@@ -1,0 +1,1 @@
+description = 'Thread-safe global kill-switch registry with instant trip/reset, reason & actor audit metadata, TTL expiry with injectable Clock, and listener callbacks in pure Java 21'

@@ -3,9 +3,14 @@ package com.msp.starter.testingchaos;
 import com.msp.test.chaosmonkey.ChaosMonkey;
 import com.msp.test.clockdriver.TimeTravelClock;
 import com.msp.test.ephemeralport.EphemeralPortAllocator;
+import com.msp.test.fuzzmutator.ByteFuzzMutator;
+import com.msp.test.jsonsnapshot.JsonSnapshotVerifier;
+import com.msp.test.krfaker.KoreanFaker;
 import com.msp.test.pairwise.PairwiseGenerator;
 import com.msp.test.pairwise.ParameterFactor;
 import com.msp.test.pairwise.TestCase;
+import com.msp.test.propcheck.PropertyTester;
+import com.msp.test.seededfaker.SeededFaker;
 import com.msp.test.softassert.SoftAssertions;
 
 import java.time.Instant;
@@ -17,13 +22,18 @@ import java.util.function.Consumer;
 /**
  * Unified Facade Kit for {@code starter-testing-chaos} (Group G19 — Testing, Chaos &amp; QA Engineering).
  * <p>
- * Aggregates 5 zero-dependency Java 21 testing &amp; resilience modules:
+ * Aggregates 10 zero-dependency Java 21 testing, fuzzing &amp; resilience modules:
  * <ul>
  *   <li>{@link TimeTravelClock} — deterministic time-travel {@code java.time.Clock} driver</li>
  *   <li>{@link SoftAssertions} — multi-failure soft assertion collector</li>
  *   <li>{@link PairwiseGenerator} — All-Pairs (2-Way) IPO combinatorial test case generator</li>
  *   <li>{@link ChaosMonkey} — deterministic/probabilistic fault &amp; latency injector</li>
  *   <li>{@link EphemeralPortAllocator} — collision-free loopback TCP/UDP ephemeral port allocator</li>
+ *   <li>{@link PropertyTester} — property-based testing runner with automatic failure shrinking</li>
+ *   <li>{@link ByteFuzzMutator} — seedable byte-level fuzzing mutator (bit-flips, splice, crossover)</li>
+ *   <li>{@link KoreanFaker} — deterministic Korean realistic persona, address, and BRN generator</li>
+ *   <li>{@link SeededFaker} — deterministic global UUID, email, IPv4, date, and weighted enum factory</li>
+ *   <li>{@link JsonSnapshotVerifier} — golden-file JSON snapshot verifier with diff reporting</li>
  * </ul>
  */
 public final class TestingChaosKit {
@@ -112,5 +122,57 @@ public final class TestingChaosKit {
 
     public static boolean isUdpPortAvailable(int port) {
         return EphemeralPortAllocator.isUdpPortAvailable(port);
+    }
+
+    // --- 6. Property-Based Testing with Shrinking ---
+
+    public static PropertyTester propertyTester(long seed) {
+        return PropertyTester.withSeed(seed);
+    }
+
+    public static PropertyTester propertyTester(long seed, int trials) {
+        return PropertyTester.withSeed(seed, trials);
+    }
+
+    public static PropertyTester.Builder propertyTesterBuilder() {
+        return PropertyTester.builder();
+    }
+
+    // --- 7. Byte Fuzz Mutator ---
+
+    public static ByteFuzzMutator byteFuzzMutator(long seed) {
+        return ByteFuzzMutator.withSeed(seed);
+    }
+
+    public static ByteFuzzMutator byteFuzzMutator(long seed, int maxLength) {
+        return ByteFuzzMutator.withSeed(seed, maxLength);
+    }
+
+    // --- 8. Korean Realistic Faker ---
+
+    public static KoreanFaker koreanFaker(long seed) {
+        return KoreanFaker.withSeed(seed);
+    }
+
+    public static boolean isValidKoreanBrn(String businessRegistrationNumber) {
+        return KoreanFaker.isValidBusinessRegistrationNumber(businessRegistrationNumber);
+    }
+
+    // --- 9. Deterministic Seeded Global Faker ---
+
+    public static SeededFaker seededFaker(long seed) {
+        return SeededFaker.withSeed(seed);
+    }
+
+    // --- 10. Golden-File JSON Snapshot Verifier ---
+
+    public static JsonSnapshotVerifier jsonSnapshotVerifier(String... ignoredFields) {
+        return JsonSnapshotVerifier.builder()
+                .ignoreFields(ignoredFields)
+                .build();
+    }
+
+    public static JsonSnapshotVerifier.Builder jsonSnapshotVerifierBuilder() {
+        return JsonSnapshotVerifier.builder();
     }
 }
