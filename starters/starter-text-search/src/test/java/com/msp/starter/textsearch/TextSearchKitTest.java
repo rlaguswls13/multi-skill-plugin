@@ -2,7 +2,11 @@ package com.msp.starter.textsearch;
 
 import com.msp.text.bktree.BkTree;
 import com.msp.text.bktree.BkTreeMatch;
+import com.msp.text.confusable.ConfusableAnalysis;
 import com.msp.text.glob.GlobPattern;
+import com.msp.text.hanja.KoreanHanjaMapper;
+import com.msp.text.profanity.ProfanityMatch;
+import com.msp.text.profanity.ProfanityTrieFilter;
 import org.junit.jupiter.api.Test;
 
 import java.util.ArrayList;
@@ -92,5 +96,71 @@ class TextSearchKitTest {
 
         BkTree index = TextSearchKit.newBkTree(List.of("elasticsearch", "opensearch", "lucene"));
         assertEquals("elasticsearch", index.findClosest(event.get("typo"), 1).orElseThrow().term());
+    }
+
+    @Test
+    void qwertyTypoFixerFacadeConvertsBidirectionally() {
+        assertEquals("한글", TextSearchKit.qwertyToHangul("gksrmf"));
+        assertEquals("안녕하세요", TextSearchKit.qwertyToHangul("dkssudgktpdy"));
+        assertEquals("hello", TextSearchKit.hangulToQwerty("ㅗ디ㅣㅐ"));
+    }
+
+    @Test
+    void koreanSpacingNormalizerFacadeCleansFullWidthQuotesAndInvisibleChars() {
+        String raw = "\uFEFF　“ＡＢＣ１２３”\u200B  —  한글　테스트　";
+        assertEquals("\"ABC123\" - 한글 테스트", TextSearchKit.normalizeKoreanText(raw));
+    }
+
+    @Test
+    void hanjaMapperFacadeConvertsWithDueumBeopchikAndCustomDictionary() {
+        assertEquals("대한민국 역사 노동", TextSearchKit.hanjaToHangul("大韓民國 歷史 勞動"));
+        assertTrue(TextSearchKit.containsHanja("서울特別市"));
+
+        KoreanHanjaMapper custom = TextSearchKit.hanjaMapperBuilder()
+                .putChar('醫', "의")
+                .build();
+        assertEquals("한의", custom.toHangul("韓醫"));
+    }
+
+    @Test
+    void profanityFilterFacadeDetectsAndMasksObfuscatedWords() {
+        ProfanityTrieFilter filter = TextSearchKit.profanityFilterBuilder()
+                .addWords(List.of("불법도박", "스팸"))
+                .allowWord("스팸차단")
+                .build();
+
+        String text = "스팸차단 공지: 불.법12도*박 금지";
+        List<ProfanityMatch> matches = filter.findMatches(text);
+        assertEquals(1, matches.size());
+        assertEquals("불법도박", matches.get(0).matchedWord());
+        assertEquals("스팸차단 공지: ******** 금지", filter.mask(text));
+    }
+
+    @Test
+    void unicodeConfusableGuardFacadeDetectsHomoglyphSpoofing() {
+        String spoofed = "p\u0430ypal.com";
+        assertTrue(TextSearchKit.areConfusable("paypal.com", spoofed));
+        assertEquals("paypal.com", TextSearchKit.confusableSkeleton(spoofed));
+        assertFalse(TextSearchKit.isSafeLatinIdentifier(spoofed));
+
+        ConfusableAnalysis analysis = TextSearchKit.analyzeConfusables(spoofed);
+        assertTrue(analysis.isSuspicious());
+        assertTrue(analysis.mixedScript());
+    }
+
+    @Test
+    void batch2EndToEndKoreanSearchSanitizationPipelineWorksTogether() {
+        // 1. Normalize messy user query (full-width + invisible chars + smart quotes)
+        String cleaned = TextSearchKit.normalizeKoreanText("\u200B　ｄｋｓｓｕｄｇｋｔｐｄｙ　歷史");
+        assertEquals("dkssudgktpdy 歷史", cleaned);
+
+        // 2. Fix QWERTY typo + convert Hanja to Hangul
+        String converted = TextSearchKit.hanjaToHangul(TextSearchKit.qwertyToHangul(cleaned));
+        assertEquals("안녕하세요 역사", converted);
+
+        // 3. Verify clean against profanity filter and confusable guard
+        ProfanityTrieFilter filter = TextSearchKit.newProfanityFilter(List.of("불법도박"));
+        assertFalse(filter.containsProfanity(converted));
+        assertFalse(TextSearchKit.analyzeConfusables(converted).isSuspicious());
     }
 }
