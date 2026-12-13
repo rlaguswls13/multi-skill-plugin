@@ -1,0 +1,1 @@
+description = 'RFC 5545 iCalendar (.ics) VEVENT and VALARM parser and builder with line folding and text escaping in pure Java 21'

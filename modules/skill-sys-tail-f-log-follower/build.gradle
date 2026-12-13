@@ -1,0 +1,1 @@
+description = 'Rotation-aware (inode/fileKey & truncation) real-time tail -f log follower with polling and AutoCloseable background streaming'

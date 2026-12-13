@@ -1,0 +1,1 @@
+description = 'Balanced AVL-augmented Interval Tree for O(log N) overlap queries on tens of thousands of time intervals in pure Java 21'

@@ -2,7 +2,7 @@ plugins {
     id 'java-library'
 }
 
-description = 'Scheduling, Cron, Calendar, Timezone & SLA Starter Bundle: Working-Hours SLA Timer, Human Duration Parser/Formatter, HLC, Billing Cycle & Proration, SLO Error Budget Burn Rate, Quartz 7-Field Cron, AWS EventBridge Schedule, systemd OnCalendar, Multi-Job Conflict Finder, and DST-Safe Schedule Calculator'
+description = 'Scheduling, Cron, Calendar, Timezone & SLA Starter Bundle (15 Modules): Working-Hours SLA Timer, Human Duration, HLC, Billing Proration, SLO Burn Rate, Quartz 7-Field Cron, AWS EventBridge, systemd OnCalendar, Multi-Job Conflict Finder, DST-Safe Calculator, iCalendar RFC 5545 Codec, RRULE/EXDATE/RDATE Expander, Interval Tree Overlap, Free/Busy Slot Finder, and Shift/On-Call Rotation Roster'
 
 dependencies {
     api project(':modules:skill-time-working-hours-sla-timer')
@@ -15,4 +15,9 @@ dependencies {
     api project(':modules:skill-time-cron-systemd-calendar')
     api project(':modules:skill-time-cron-conflict-window-finder')
     api project(':modules:skill-time-cron-timezone-dst-safe-calc')
+    api project(':modules:skill-time-ical-vevent-rfc5545-codec')
+    api project(':modules:skill-time-rrule-exdate-expander')
+    api project(':modules:skill-time-interval-tree-overlap')
+    api project(':modules:skill-time-free-busy-slot-finder')
+    api project(':modules:skill-time-shift-rotation-roster')
 }

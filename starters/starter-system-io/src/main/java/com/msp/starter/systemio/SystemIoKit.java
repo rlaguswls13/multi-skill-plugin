@@ -7,22 +7,36 @@ import com.msp.sys.atomicfile.CheckedOutputStreamConsumer;
 import com.msp.sys.casblob.ContentAddressedBlobStore;
 import com.msp.sys.cliargs.CliParseResult;
 import com.msp.sys.cliargs.PosixCliParser;
+import com.msp.sys.dedup.DuplicateFileFinder;
+import com.msp.sys.dedup.DuplicateFinderOptions;
+import com.msp.sys.dedup.DuplicateScanReport;
+import com.msp.sys.dirsync.DirectoryTreeDiffSync;
+import com.msp.sys.dirsync.SyncApplyResult;
+import com.msp.sys.dirsync.SyncOptions;
+import com.msp.sys.dirsync.SyncPlan;
 import com.msp.sys.dotenv.DotenvDocument;
 import com.msp.sys.dotenv.DotenvParser;
+import com.msp.sys.extsort.ExternalMergeSorter;
+import com.msp.sys.extsort.ExternalSortConfig;
+import com.msp.sys.extsort.ExternalSortResult;
 import com.msp.sys.filelock.AdvisoryFileLock;
 import com.msp.sys.filelock.AdvisoryFileLockGuard;
 import com.msp.sys.mmapring.FileRingBuffer;
 import com.msp.sys.pathjail.PathJailGuard;
+import com.msp.sys.reversereader.ReverseLineFileReader;
 import com.msp.sys.rollingfile.RollingFileAppender;
 import com.msp.sys.rollingfile.RollingFileConfig;
 import com.msp.sys.sstable.SstableMetadata;
 import com.msp.sys.sstable.SstableReader;
 import com.msp.sys.sstable.SstableWriter;
+import com.msp.sys.tailf.TailFConfig;
+import com.msp.sys.tailf.TailFLogFollower;
 import com.msp.sys.wal.WriteAheadLog;
 
 import java.io.IOException;
 import java.nio.file.Path;
 import java.time.Duration;
+import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.SortedMap;
@@ -30,7 +44,7 @@ import java.util.SortedMap;
 /**
  * Unified Facade Kit for the {@code starter-system-io} domain bundle (Group G10).
  *
- * <p>Aggregates 10 zero-dependency Java 21 System &amp; File I/O skills:
+ * <p>Aggregates 15 zero-dependency Java 21 System &amp; File I/O skills:
  * <ol>
  *   <li>{@link AtomicFileWriter} — Crash-safe atomic file writer with sibling temp file &amp; fsync</li>
  *   <li>{@link WriteAheadLog} — Append-only WAL with CRC32 checksums and tail truncation recovery</li>
@@ -42,6 +56,11 @@ import java.util.SortedMap;
  *   <li>{@link SstableWriter} / {@link SstableReader} — Lightweight sorted SSTable writer &amp; sparse-index reader</li>
  *   <li>{@link ContentAddressedBlobStore} — SHA-256 content-addressed local blob store ({@code aa/bb/<hash>})</li>
  *   <li>{@link RollingFileAppender} — Size-based rolling file appender with optional GZIP compression</li>
+ *   <li>{@link TailFLogFollower} — Rotation-aware real-time {@code tail -f} log follower</li>
+ *   <li>{@link ReverseLineFileReader} — Large-file reverse line streaming reader &amp; {@code tail(n)}</li>
+ *   <li>{@link ExternalMergeSorter} — K-Way external merge sorter for larger-than-memory text files</li>
+ *   <li>{@link DirectoryTreeDiffSync} — Directory tree diff &amp; incremental sync planner/executor</li>
+ *   <li>{@link DuplicateFileFinder} — 3-stage (size -&gt; partial hash -&gt; full SHA-256) duplicate file finder</li>
  * </ol>
  */
 public final class SystemIoKit {
@@ -199,5 +218,84 @@ public final class SystemIoKit {
 
     public static RollingFileAppender openRollingLog(RollingFileConfig config) throws IOException {
         return RollingFileAppender.open(config);
+    }
+
+    // -------------------------------------------------------------------------
+    // 11. Rotation-Aware Tail -f Log Follower
+    // -------------------------------------------------------------------------
+
+    public static TailFLogFollower openTailFollower(Path logFile) throws IOException {
+        return TailFLogFollower.openFromEnd(logFile);
+    }
+
+    public static TailFLogFollower openTailFollowerFromStart(Path logFile) throws IOException {
+        return TailFLogFollower.openFromStart(logFile);
+    }
+
+    public static TailFLogFollower openTailFollower(TailFConfig config) throws IOException {
+        return TailFLogFollower.open(config);
+    }
+
+    // -------------------------------------------------------------------------
+    // 12. Reverse Line File Reader
+    // -------------------------------------------------------------------------
+
+    public static ReverseLineFileReader openReverseLineReader(Path file) throws IOException {
+        return ReverseLineFileReader.open(file);
+    }
+
+    public static ReverseLineFileReader openReverseLineReader(Path file, int chunkSizeBytes) throws IOException {
+        return ReverseLineFileReader.open(file, chunkSizeBytes);
+    }
+
+    public static List<String> tailLastLines(Path file, int maxLines) throws IOException {
+        return ReverseLineFileReader.tail(file, maxLines);
+    }
+
+    // -------------------------------------------------------------------------
+    // 13. K-Way External Merge Sorter
+    // -------------------------------------------------------------------------
+
+    public static ExternalSortResult externalSort(Path inputFile, Path outputFile) throws IOException {
+        return ExternalMergeSorter.sort(inputFile, outputFile);
+    }
+
+    public static ExternalSortResult externalSort(Path inputFile, Path outputFile, ExternalSortConfig config)
+            throws IOException {
+        return ExternalMergeSorter.sort(inputFile, outputFile, config);
+    }
+
+    // -------------------------------------------------------------------------
+    // 14. Directory Tree Diff & Incremental Sync
+    // -------------------------------------------------------------------------
+
+    public static SyncPlan planDirectorySync(Path sourceDir, Path targetDir) throws IOException {
+        return DirectoryTreeDiffSync.plan(sourceDir, targetDir);
+    }
+
+    public static SyncPlan planDirectorySync(Path sourceDir, Path targetDir, SyncOptions options) throws IOException {
+        return DirectoryTreeDiffSync.plan(sourceDir, targetDir, options);
+    }
+
+    public static SyncApplyResult applyDirectorySync(SyncPlan plan) throws IOException {
+        return DirectoryTreeDiffSync.apply(plan);
+    }
+
+    // -------------------------------------------------------------------------
+    // 15. 3-Stage Duplicate File Finder
+    // -------------------------------------------------------------------------
+
+    public static DuplicateScanReport findDuplicateFiles(Path rootDirectory) throws IOException {
+        return DuplicateFileFinder.scan(rootDirectory);
+    }
+
+    public static DuplicateScanReport findDuplicateFiles(Path rootDirectory, DuplicateFinderOptions options)
+            throws IOException {
+        return DuplicateFileFinder.scan(rootDirectory, options);
+    }
+
+    public static DuplicateScanReport findDuplicateFiles(List<Path> rootDirectories, DuplicateFinderOptions options)
+            throws IOException {
+        return DuplicateFileFinder.scan(rootDirectories, options);
     }
 }

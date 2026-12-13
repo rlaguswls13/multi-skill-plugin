@@ -1,0 +1,1 @@
+description = 'Large-file reverse line streaming reader using SeekableByteChannel with configurable chunking, UTF-8, LF/CRLF, and tail(n)'

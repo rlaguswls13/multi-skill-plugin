@@ -2,7 +2,7 @@ plugins {
     id 'java-library'
 }
 
-description = 'System, OS Process, File I/O & Storage Starter Bundle (10 skills): Atomic File Writer, CRC32 WAL, Path Jail Guard, .env Parser, POSIX CLI Args Parser, Advisory File Lock, File Ring Buffer IPC, LSM SSTable Lite, SHA-256 CAS Blob Store, and Rolling File Appender'
+description = 'System, OS Process, File I/O & Storage Starter Bundle (15 skills): Atomic File Writer, CRC32 WAL, Path Jail Guard, .env Parser, POSIX CLI Args Parser, Advisory File Lock, File Ring Buffer IPC, LSM SSTable Lite, SHA-256 CAS Blob Store, Rolling File Appender, Tail -f Log Follower, Reverse Line Reader, External Merge Sorter, Directory Tree Diff Sync, and Duplicate File Finder'
 
 dependencies {
     // Batch 1
@@ -17,4 +17,10 @@ dependencies {
     api project(':modules:skill-sys-lsm-memtable-sstable-lite')
     api project(':modules:skill-sys-content-addressed-blob-store')
     api project(':modules:skill-sys-rolling-file-appender')
+    // Batch 3
+    api project(':modules:skill-sys-tail-f-log-follower')
+    api project(':modules:skill-sys-reverse-line-file-reader')
+    api project(':modules:skill-sys-external-merge-sorter')
+    api project(':modules:skill-sys-directory-tree-diff-sync')
+    api project(':modules:skill-sys-duplicate-file-finder')
 }
