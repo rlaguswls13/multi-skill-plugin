@@ -1,0 +1,1 @@
+description = 'Loan amortization schedule generator for EQUAL_INSTALLMENT (원리금균등), EQUAL_PRINCIPAL (원금균등), and BULLET (만기일시) loans with exact final-installment penny adjustment in pure Java 21'

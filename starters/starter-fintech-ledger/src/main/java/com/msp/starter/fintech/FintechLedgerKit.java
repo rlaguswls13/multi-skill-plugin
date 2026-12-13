@@ -1,16 +1,27 @@
 package com.msp.starter.fintech;
 
 import com.msp.fin.allocator.MoneyAllocator;
+import com.msp.fin.amortization.AmortizationSchedule;
+import com.msp.fin.amortization.LoanAmortizationCalculator;
+import com.msp.fin.amortization.RepaymentMethod;
+import com.msp.fin.cashflow.CashFlowAnalyzer;
+import com.msp.fin.cashflow.DatedCashFlow;
 import com.msp.fin.fxtriang.FxTriangulationConverter;
 import com.msp.fin.iban.BicSwiftValidator;
 import com.msp.fin.iban.BicValidationResult;
 import com.msp.fin.iban.IbanValidationResult;
 import com.msp.fin.iban.IbanValidator;
+import com.msp.fin.interest.CompoundInterestCalculator;
+import com.msp.fin.interest.CompoundingFrequency;
+import com.msp.fin.interest.InterestResult;
 import com.msp.fin.iso4217.CurrencySpec;
 import com.msp.fin.iso4217.Iso4217CurrencyRegistry;
 import com.msp.fin.krincometax.IncomeTaxReport;
 import com.msp.fin.krincometax.KoreanIncomeTaxCalculator;
 import com.msp.fin.krincometax.TaxBracket;
+import com.msp.fin.krseverance.KoreanSeverancePayCalculator;
+import com.msp.fin.krseverance.SeverancePayRequest;
+import com.msp.fin.krseverance.SeverancePayResult;
 import com.msp.fin.krsocialins.KoreanSocialInsuranceCalculator;
 import com.msp.fin.krsocialins.SocialInsuranceDeduction;
 import com.msp.fin.krsocialins.SocialInsuranceRates;
@@ -24,14 +35,21 @@ import com.msp.fin.ledger.DoubleEntryLedger;
 import com.msp.fin.ledger.JournalEntry;
 import com.msp.fin.ledger.Posting;
 import com.msp.fin.pointfifo.PointFifoLedger;
+import com.msp.fin.tieredpricing.PricingModel;
+import com.msp.fin.tieredpricing.PricingQuote;
+import com.msp.fin.tieredpricing.PricingTier;
+import com.msp.fin.tieredpricing.TieredPricingCalculator;
 
 import java.math.BigDecimal;
+import java.math.RoundingMode;
 import java.time.Instant;
+import java.time.LocalDate;
 import java.util.List;
+import java.util.Optional;
 
 /**
- * Unified zero-dependency facade aggregating all 10 Group G15 Fintech, Settlement,
- * Currency, Accounting &amp; Korean Tax single-skill modules.
+ * Unified zero-dependency facade aggregating all 15 Group G15 Fintech, Settlement,
+ * Currency, Accounting, Korean Tax &amp; Financial Modeling single-skill modules.
  */
 public final class FintechLedgerKit {
 
@@ -213,5 +231,136 @@ public final class FintechLedgerKit {
 
     public static SocialInsuranceDeduction krSocialInsurance(long monthlyTaxableWage, SocialInsuranceRates rates) {
         return KoreanSocialInsuranceCalculator.withRates(rates).calculate(monthlyTaxableWage);
+    }
+
+    // --- 11. Korean Statutory Severance Pay Calculator ---
+
+    public static SeverancePayResult krSeverancePay(SeverancePayRequest request) {
+        return KoreanSeverancePayCalculator.calculate(request);
+    }
+
+    public static SeverancePayResult krSeverancePay(
+            LocalDate hireDate,
+            LocalDate terminationDate,
+            long threeMonthTotalWage,
+            long annualBonus,
+            long unusedAnnualLeaveAllowance,
+            long ordinaryDailyWage
+    ) {
+        return KoreanSeverancePayCalculator.calculate(
+                hireDate,
+                terminationDate,
+                threeMonthTotalWage,
+                annualBonus,
+                unusedAnnualLeaveAllowance,
+                ordinaryDailyWage
+        );
+    }
+
+    // --- 12. Simple / Compound Interest & Effective Annual Rate (EAR) Calculator ---
+
+    public static InterestResult simpleInterest(
+            BigDecimal principal, BigDecimal annualRate, BigDecimal years, int scale) {
+        return CompoundInterestCalculator.simpleInterest(principal, annualRate, years, scale, RoundingMode.HALF_UP);
+    }
+
+    public static InterestResult compoundInterest(
+            BigDecimal principal,
+            BigDecimal annualRate,
+            BigDecimal years,
+            CompoundingFrequency frequency,
+            int scale
+    ) {
+        return CompoundInterestCalculator.compoundInterest(
+                principal, annualRate, years, frequency, scale, RoundingMode.HALF_UP);
+    }
+
+    public static BigDecimal effectiveAnnualRate(
+            BigDecimal nominalAnnualRate, CompoundingFrequency frequency, int scale) {
+        return CompoundInterestCalculator.effectiveAnnualRate(
+                nominalAnnualRate, frequency, scale, RoundingMode.HALF_UP);
+    }
+
+    public static InterestResult futureValueWithContributions(
+            BigDecimal initialPrincipal,
+            BigDecimal periodicContribution,
+            BigDecimal annualRate,
+            int totalYears,
+            CompoundingFrequency frequency,
+            boolean contributionAtBeginning,
+            int scale
+    ) {
+        return CompoundInterestCalculator.futureValueWithContributions(
+                initialPrincipal,
+                periodicContribution,
+                annualRate,
+                totalYears,
+                frequency,
+                contributionAtBeginning,
+                scale,
+                RoundingMode.HALF_UP
+        );
+    }
+
+    // --- 13. Loan Amortization Schedule Generator ---
+
+    public static AmortizationSchedule loanAmortizationSchedule(
+            BigDecimal principal,
+            BigDecimal annualInterestRate,
+            int termMonths,
+            RepaymentMethod method,
+            int scale
+    ) {
+        return LoanAmortizationCalculator.generate(principal, annualInterestRate, termMonths, method, scale);
+    }
+
+    public static AmortizationSchedule loanAmortizationSchedule(
+            BigDecimal principal,
+            BigDecimal annualInterestRate,
+            int termMonths,
+            RepaymentMethod method,
+            int scale,
+            LocalDate firstPaymentDate
+    ) {
+        return LoanAmortizationCalculator.generate(
+                principal, annualInterestRate, termMonths, method, scale, RoundingMode.HALF_UP, firstPaymentDate);
+    }
+
+    // --- 14. NPV / IRR / XIRR / MIRR / Payback Cash Flow Analyzer ---
+
+    public static BigDecimal npv(BigDecimal discountRate, List<BigDecimal> cashFlows, int scale) {
+        return CashFlowAnalyzer.npv(discountRate, cashFlows, scale, RoundingMode.HALF_UP);
+    }
+
+    public static BigDecimal irr(List<BigDecimal> cashFlows, int scale) {
+        return CashFlowAnalyzer.irr(cashFlows, scale, RoundingMode.HALF_UP);
+    }
+
+    public static BigDecimal xnpv(BigDecimal annualRate, List<DatedCashFlow> cashFlows, int scale) {
+        return CashFlowAnalyzer.xnpv(annualRate, cashFlows, scale, RoundingMode.HALF_UP);
+    }
+
+    public static BigDecimal xirr(List<DatedCashFlow> cashFlows, int scale) {
+        return CashFlowAnalyzer.xirr(cashFlows, scale, RoundingMode.HALF_UP);
+    }
+
+    public static BigDecimal mirr(
+            List<BigDecimal> cashFlows, BigDecimal financeRate, BigDecimal reinvestRate, int scale) {
+        return CashFlowAnalyzer.mirr(cashFlows, financeRate, reinvestRate, scale, RoundingMode.HALF_UP);
+    }
+
+    public static Optional<BigDecimal> paybackPeriod(List<BigDecimal> cashFlows, int scale) {
+        return CashFlowAnalyzer.paybackPeriod(cashFlows, scale, RoundingMode.HALF_UP);
+    }
+
+    // --- 15. Tiered SaaS Pricing Calculator ---
+
+    public static PricingQuote calculateTieredPricing(PricingModel model, long units, List<PricingTier> tiers) {
+        return TieredPricingCalculator.calculate(model, units, tiers);
+    }
+
+    public static PricingQuote calculateTieredPricing(
+            PricingModel model, long units, List<PricingTier> tiers, int scale, RoundingMode roundingMode) {
+        return TieredPricingCalculator.calculate(model, units, tiers, scale, roundingMode);
     }
 }

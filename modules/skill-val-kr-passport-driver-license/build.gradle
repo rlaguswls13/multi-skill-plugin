@@ -1,0 +1,1 @@
+description = 'South Korean passport number (M/S/R/G/D + 8 chars and next-gen M123A4567) and Korean driver license (region-YY-XXXXXX-XX) format validator and configurable PII masker in pure Java 21'

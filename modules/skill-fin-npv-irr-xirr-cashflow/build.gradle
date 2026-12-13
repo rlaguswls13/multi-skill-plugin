@@ -1,0 +1,1 @@
+description = 'NPV, XNPV, periodic IRR, dated XIRR (Newton-Raphson with bisection fallback), MIRR, and Payback Period cashflow analyzer in pure Java 21'

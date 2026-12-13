@@ -2,9 +2,9 @@
 
 > **Fintech, Settlement, Currency, Accounting & Tax Starter Bundle — Double-Entry Ledger, Penny-Exact Money Allocator, Korean VAT Calculator, ISO 13616 IBAN / ISO 9362 BIC Validator, and FIFO Point/Mileage Ledger**
 
-Zero-dependency Java 21 domain starter aggregating 10 single-purpose fintech, FX, accounting & Korean tax modules behind the unified `FintechLedgerKit` facade.
+Zero-dependency Java 21 domain starter aggregating 15 single-purpose fintech, FX, accounting, Korean tax & financial modeling modules behind the unified `FintechLedgerKit` facade.
 
-## Included Modules (Batch 1 + Batch 2)
+## Included Modules (Batch 1 + Batch 2 + Batch 3)
 - `skill-fin-double-entry-ledger-core` — Double-entry accounting ledger enforcing `sum(debits) == sum(credits)`, 5 account types (`ASSET`, `LIABILITY`, `EQUITY`, `REVENUE`, `EXPENSE`), balances, Trial Balance, and accounting equation verification
 - `skill-fin-money-allocator-pennies` — Penny-exact money allocator splitting minor-unit `long` or `BigDecimal` amounts evenly or by arbitrary ratio weights (Largest Remainder Method)
 - `skill-fin-vat-tax-kr-inclusive-calc` — Korean VAT (10%) supply-price & tax-amount forward/reverse calculator with `FLOOR`, `HALF_UP`, and `BANKERS` rounding modes
@@ -15,6 +15,11 @@ Zero-dependency Java 21 domain starter aggregating 10 single-purpose fintech, FX
 - `skill-fin-kr-withholding-tax-calc` — Korean withholding tax calculator for 3.3% business income, 8.8% other income (60% expense deduction + optional 50,000 KRW small-amount exemption), 15.4% interest/dividend, and 10-won truncation (`원단위 절사`)
 - `skill-fin-kr-income-tax-bracket-calc` — Korean progressive comprehensive income tax 8-bracket calculator (6% ~ 45%) with progressive deductions, 10% local income tax, marginal/effective rates, and custom bracket schedules
 - `skill-fin-kr-social-insurance-calc` — Korean 4대보험 payroll deduction calculator (National Pension with min/max monthly cap, Health, Long-Term Care, Employment Insurance) returning employee & employer shares with 10-won truncation
+- `skill-fin-kr-severance-pay-calc` — Korean statutory severance pay calculator (3-month average daily wage + 3/12 prorated annual bonus & unused leave allowance, ordinary daily wage floor protection, 365-day eligibility check)
+- `skill-fin-compound-interest-calc` — Simple interest, discrete & continuous compound interest (`DAILY`/`WEEKLY`/`MONTHLY`/`QUARTERLY`/`SEMIANNUAL`/`ANNUAL`/`CONTINUOUS`), Effective Annual Rate (EAR), and periodic-contribution future value calculator
+- `skill-fin-loan-amortization-schedule` — Period-by-period `BigDecimal` loan amortization schedule generator for `EQUAL_INSTALLMENT` (원리금균등), `EQUAL_PRINCIPAL` (원금균등), and `BULLET` (만기일시) with exact final-installment penny adjustment
+- `skill-fin-npv-irr-xirr-cashflow` — Cash flow analyzer for NPV, XNPV, periodic IRR, dated XIRR (Newton-Raphson + bisection fallback), MIRR, and Payback Period
+- `skill-fin-tiered-pricing-calculator` — SaaS tiered pricing calculator supporting `GRADUATED` (누진), `VOLUME` (전체 볼륨 단가), and `STAIR_STEP` (구간 정액) billing models with `BigDecimal` line-item breakdown
 
 ## Gradle Dependency
 ```groovy
@@ -109,6 +114,43 @@ var incomeTax = FintechLedgerKit.krComprehensiveIncomeTax(80_000_000L);
 // 10. Korean 4대보험 Social Insurance Payroll Calculator
 var socialIns = FintechLedgerKit.krSocialInsurance(4_000_000L);
 // employee=376,160, employer=386,160, netAfterInsurance=3,623,840
+
+// --- Batch 3 Skills ---
+
+// 11. Korean Statutory Severance Pay Calculator
+var severance = FintechLedgerKit.krSeverancePay(
+        LocalDate.of(2025, 1, 1), LocalDate.of(2026, 1, 1),
+        9_200_000L, 0L, 0L, 0L);
+// eligible=true, employmentDays=365, severancePay=3,000,000 KRW
+
+// 12. Compound Interest & Effective Annual Rate (EAR)
+var compound = FintechLedgerKit.compoundInterest(
+        new java.math.BigDecimal("10000.00"), new java.math.BigDecimal("0.06"),
+        new java.math.BigDecimal("5"), com.msp.fin.interest.CompoundingFrequency.MONTHLY, 2);
+// futureValue=13488.50, totalInterest=3488.50
+
+// 13. Loan Amortization Schedule (Equal Installment / Equal Principal / Bullet)
+var loan = FintechLedgerKit.loanAmortizationSchedule(
+        new java.math.BigDecimal("10000000"), new java.math.BigDecimal("0.06"),
+        12, com.msp.fin.amortization.RepaymentMethod.EQUAL_INSTALLMENT, 0, LocalDate.of(2026, 1, 25));
+// 12 periods, final endingBalance == 0
+
+// 14. NPV / IRR / XIRR Cash Flow Analysis
+var irr = FintechLedgerKit.irr(List.of(
+        new java.math.BigDecimal("-1000"), new java.math.BigDecimal("400"),
+        new java.math.BigDecimal("400"), new java.math.BigDecimal("400")), 6);
+// irr=0.097010 (9.7010%)
+
+// 15. Tiered SaaS Pricing Calculator (Graduated / Volume / Stair-Step)
+var quote = FintechLedgerKit.calculateTieredPricing(
+        com.msp.fin.tieredpricing.PricingModel.GRADUATED,
+        650,
+        List.of(
+                com.msp.fin.tieredpricing.PricingTier.of(1, 100L, "10.00"),
+                com.msp.fin.tieredpricing.PricingTier.of(101, 500L, "8.00"),
+                com.msp.fin.tieredpricing.PricingTier.unbounded(501, "5.00")
+        ));
+// totalAmount=4950.00 across 3 tier line items
 ```
 
 ## Standalone JAR Extraction Guide
@@ -124,5 +166,10 @@ Each skill can also be built and dropped into any Java 21 project as a standalon
 .\gradlew.bat :modules:skill-fin-kr-withholding-tax-calc:jar
 .\gradlew.bat :modules:skill-fin-kr-income-tax-bracket-calc:jar
 .\gradlew.bat :modules:skill-fin-kr-social-insurance-calc:jar
+.\gradlew.bat :modules:skill-fin-kr-severance-pay-calc:jar
+.\gradlew.bat :modules:skill-fin-compound-interest-calc:jar
+.\gradlew.bat :modules:skill-fin-loan-amortization-schedule:jar
+.\gradlew.bat :modules:skill-fin-npv-irr-xirr-cashflow:jar
+.\gradlew.bat :modules:skill-fin-tiered-pricing-calculator:jar
 ```
 Built JAR artifacts are placed under `modules/<skill-name>/build/libs/<skill-name>-2.0.0.jar`.

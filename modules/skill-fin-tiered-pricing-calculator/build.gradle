@@ -1,0 +1,1 @@
+description = 'SaaS tiered pricing calculator supporting GRADUATED (progressive), VOLUME (all-units), and STAIR_STEP (flat tier) billing models with BigDecimal line-item breakdown in pure Java 21'

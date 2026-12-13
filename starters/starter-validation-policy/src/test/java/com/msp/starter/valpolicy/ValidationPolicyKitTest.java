@@ -16,6 +16,21 @@ import com.msp.val.decisiontable.ColumnPredicate;
 import com.msp.val.decisiontable.DecisionResult;
 import com.msp.val.decisiontable.DecisionTableEngine;
 import com.msp.val.decisiontable.HitPolicy;
+import com.msp.val.fluent.FluentValidator;
+import com.msp.val.fluent.ValidationMode;
+import com.msp.val.fluent.ValidationResult;
+import com.msp.val.invariant.CrossFieldInvariantGuard;
+import com.msp.val.invariant.InvariantResult;
+import com.msp.val.kraddress.AddressType;
+import com.msp.val.kraddress.AddressValidationResult;
+import com.msp.val.kraddress.KoreanRegion;
+import com.msp.val.krid.DriverLicenseValidationResult;
+import com.msp.val.krid.KoreanIdMaskingStyle;
+import com.msp.val.krid.PassportType;
+import com.msp.val.krid.PassportValidationResult;
+import com.msp.val.krplate.PlateFormat;
+import com.msp.val.krplate.UsageType;
+import com.msp.val.krplate.VehiclePlateResult;
 import com.msp.val.maskpolicy.DataMaskingPolicyEngine;
 import com.msp.val.maskpolicy.MaskingRule;
 import com.msp.val.maskpolicy.MaskingStrategy;
@@ -31,6 +46,8 @@ import com.msp.val.specdsl.EvaluationNode;
 import com.msp.val.specdsl.Specification;
 import org.junit.jupiter.api.Test;
 
+import java.math.BigDecimal;
+import java.time.LocalDate;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -299,5 +316,131 @@ class ValidationPolicyKitTest {
         Specification<Map<String, Object>> offerSpec = ValidationPolicyKit.spec(
                 "ValidApr", m -> ((Number) m.get("apr")).doubleValue() <= 5.0);
         assertTrue(ValidationPolicyKit.explainSpec(offerSpec, ruleReport.finalFacts()).satisfied());
+    }
+
+    // --- Batch 3 Integration Tests ---
+
+    @Test
+    void fluentObjectValidatorFacadeCollectsMultiFieldAndNestedErrors() {
+        record Contact(String phone) {
+        }
+        record Member(String name, int age, Contact contact) {
+        }
+
+        FluentValidator<Contact> contactValidator = ValidationPolicyKit.<Contact>fluentValidatorBuilder()
+                .notBlank("phone", Contact::phone, "Phone required")
+                .build();
+
+        FluentValidator<Member> memberValidator = ValidationPolicyKit.<Member>fluentValidatorBuilder(ValidationMode.COLLECT_ALL)
+                .notBlank("name", Member::name, "Name required")
+                .range("age", Member::age, 18, 120, "Must be adult")
+                .nested("contact", Member::contact, contactValidator)
+                .build();
+
+        ValidationResult result = ValidationPolicyKit.validateObject(memberValidator, new Member("", 15, new Contact("")));
+        assertFalse(result.isValid());
+        assertEquals(3, result.errorCount());
+        assertEquals(1, result.violationsForField("contact.phone").size());
+    }
+
+    @Test
+    void crossFieldInvariantGuardFacadeChecksDateOrderingPasswordAndSums() {
+        record Booking(LocalDate checkIn, LocalDate checkOut, String password, String confirm, double cardPct, double pointPct) {
+        }
+
+        CrossFieldInvariantGuard<Booking> guard = ValidationPolicyKit.<Booking>invariantGuardBuilder()
+                .ordered("stayDates", "checkIn", Booking::checkIn, "checkOut", Booking::checkOut, false, "checkIn < checkOut")
+                .equalFields("pwMatch", "password", Booking::password, "confirm", Booking::confirm, "Passwords must match")
+                .sumEquals("paySplit", List.of("cardPct", "pointPct"),
+                        b -> List.of(b.cardPct(), b.pointPct()),
+                        BigDecimal.valueOf(100), new BigDecimal("0.01"), "Payment split must sum to 100")
+                .build();
+
+        InvariantResult ok = ValidationPolicyKit.evaluateInvariants(guard,
+                new Booking(LocalDate.of(2026, 5, 1), LocalDate.of(2026, 5, 3), "pw1!", "pw1!", 80, 20));
+        assertTrue(ok.isValid());
+
+        InvariantResult bad = ValidationPolicyKit.evaluateInvariants(guard,
+                new Booking(LocalDate.of(2026, 5, 5), LocalDate.of(2026, 5, 3), "pw1!", "pw2!", 70, 20));
+        assertEquals(3, bad.violationCount());
+    }
+
+    @Test
+    void koreanPostalAddressFacadeValidatesNormalizesAndMatchesRegion() {
+        assertEquals(Optional.of(KoreanRegion.SEOUL), ValidationPolicyKit.lookupKoreanRegion("06236"));
+        assertTrue(ValidationPolicyKit.validateKoreanPostalCode("63644").valid());
+
+        AddressValidationResult result = ValidationPolicyKit.validateKoreanAddress("06236", "서울시  강남구 테헤란로 152 - 1");
+        assertTrue(result.valid());
+        assertEquals(AddressType.ROAD_NAME, result.addressType());
+        assertEquals("서울특별시 강남구 테헤란로 152-1", result.normalizedAddress());
+
+        AddressValidationResult mismatch = ValidationPolicyKit.validateKoreanAddress("48058", "서울시 강남구 테헤란로 152");
+        assertFalse(mismatch.valid());
+    }
+
+    @Test
+    void koreanVehiclePlateFacadeValidatesNewRentalAndCommercialPlates() {
+        VehiclePlateResult rental = ValidationPolicyKit.validateKoreanVehiclePlate(" 145 허 7890 ");
+        assertTrue(rental.valid());
+        assertEquals("145허7890", rental.normalizedPlate());
+        assertEquals(PlateFormat.NEW_8_CHAR, rental.format());
+        assertEquals(UsageType.RENTAL, rental.usageType());
+        assertTrue(rental.evEligible());
+
+        assertTrue(ValidationPolicyKit.isValidKoreanVehiclePlate("서울34바5678"));
+        assertFalse(ValidationPolicyKit.isValidKoreanVehiclePlate("123카4567"));
+    }
+
+    @Test
+    void koreanPassportAndDriverLicenseFacadeValidatesAndMasksPii() {
+        PassportValidationResult passport = ValidationPolicyKit.validateKoreanPassport("M123A4567");
+        assertTrue(passport.valid());
+        assertEquals(PassportType.ORDINARY, passport.type());
+        assertTrue(passport.nextGenFormat());
+        assertEquals("M12******", ValidationPolicyKit.maskKoreanPassport("M123A4567", KoreanIdMaskingStyle.STANDARD));
+
+        DriverLicenseValidationResult license = ValidationPolicyKit.validateKoreanDriverLicense("서울-23-123456-01");
+        assertTrue(license.valid());
+        assertEquals("11-23-123456-01", license.normalized());
+        assertEquals("11-23-******-**", ValidationPolicyKit.maskKoreanDriverLicense("서울-23-123456-01", KoreanIdMaskingStyle.STANDARD));
+    }
+
+    @Test
+    void endToEndKoreanMobilityOnboardingValidationWorkflow() {
+        record DriverOnboarding(
+                String name,
+                String postalCode,
+                String address,
+                String plateNumber,
+                String driverLicense,
+                LocalDate contractStart,
+                LocalDate contractEnd) {
+        }
+
+        FluentValidator<DriverOnboarding> fieldValidator = ValidationPolicyKit.<DriverOnboarding>fluentValidatorBuilder()
+                .notBlank("name", DriverOnboarding::name, "Driver name required")
+                .rule("address", d -> ValidationPolicyKit.validateKoreanAddress(d.postalCode(), d.address()).valid(),
+                        Boolean::booleanValue, "INVALID_KR_ADDRESS", "Invalid Korean address or postal mismatch")
+                .rule("plateNumber", DriverOnboarding::plateNumber,
+                        ValidationPolicyKit::isValidKoreanVehiclePlate, "INVALID_PLATE", "Invalid KR vehicle plate")
+                .rule("driverLicense", d -> ValidationPolicyKit.validateKoreanDriverLicense(d.driverLicense()).valid(),
+                        Boolean::booleanValue, "INVALID_LICENSE", "Invalid KR driver license")
+                .build();
+
+        CrossFieldInvariantGuard<DriverOnboarding> invariantGuard = ValidationPolicyKit.<DriverOnboarding>invariantGuardBuilder()
+                .ordered("contractPeriod", "contractStart", DriverOnboarding::contractStart,
+                        "contractEnd", DriverOnboarding::contractEnd, false, "contractStart must precede contractEnd")
+                .build();
+
+        DriverOnboarding validDriver = new DriverOnboarding(
+                "김민수", "06236", "서울시 강남구 테헤란로 152", "123허4568", "서울-23-123456-01",
+                LocalDate.of(2026, 1, 1), LocalDate.of(2026, 12, 31)
+        );
+
+        assertTrue(ValidationPolicyKit.validateObject(fieldValidator, validDriver).isValid());
+        assertTrue(ValidationPolicyKit.evaluateInvariants(invariantGuard, validDriver).isValid());
+        assertEquals("11-**-****56-**",
+                ValidationPolicyKit.maskKoreanDriverLicense(validDriver.driverLicense(), KoreanIdMaskingStyle.KEEP_ENDS));
     }
 }
