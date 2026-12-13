@@ -67,13 +67,17 @@ class JsonSchemaGeneratorTest {
     @Test
     @SuppressWarnings("unchecked")
     void mergesNestedArrayOfObjectsAndEmptyArrays() {
-        Map<String, Object> order1 = Map.of(
-                "items", List.of(
-                        Map.of("sku", "A1", "qty", 2),
-                        Map.of("sku", "B2", "qty", 1, "coupon", "SAVE10")
-                ),
-                "notes", List.of()
-        );
+        Map<String, Object> item1 = new LinkedHashMap<>();
+        item1.put("sku", "A1");
+        item1.put("qty", 2);
+        Map<String, Object> item2 = new LinkedHashMap<>();
+        item2.put("sku", "B2");
+        item2.put("qty", 1);
+        item2.put("coupon", "SAVE10");
+        Map<String, Object> order1 = new LinkedHashMap<>();
+        order1.put("items", List.of(item1, item2));
+        order1.put("notes", List.of());
+
         Map<String, Object> schema = JsonSchemaGenerator.generate(order1);
         Map<String, Object> props = (Map<String, Object>) schema.get("properties");
 
