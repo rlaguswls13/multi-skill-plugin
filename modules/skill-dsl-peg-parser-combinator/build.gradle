@@ -1,0 +1,1 @@
+description = 'Pure Java 21 Recursive-Descent Packrat PEG Parser Combinator with O(N) (ruleId, pos) memoization, lookahead predicates, lazy recursion, and composable combinators'

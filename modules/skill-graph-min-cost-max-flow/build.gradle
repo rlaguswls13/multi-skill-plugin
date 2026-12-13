@@ -1,0 +1,1 @@
+description = 'Minimum Cost Maximum Flow (MCMF) Solver using Johnson potentials, SPFA initialization, and Dijkstra shortest augmenting paths in pure Java 21'

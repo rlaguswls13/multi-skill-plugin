@@ -2,7 +2,7 @@
 
 > **Compiler, AST, DSL, Template & Expression Engine Starter Bundle — Pratt Expression Parser, Mustache Template Engine, JsonLogic Rule Evaluator, Conventional Commits 1.0 Parser, and Mermaid Diagram Builder**
 
-Zero-dependency Java 21 domain starter aggregating 10 single-purpose DSL, template, expression, and query modules behind the unified `DslTemplateKit` facade.
+Zero-dependency Java 21 domain starter aggregating 15 single-purpose DSL, template, expression, query, email layout, dynamic SQL, and PEG parser modules behind the unified `DslTemplateKit` facade.
 
 ## Included Modules
 - `skill-dsl-pratt-expression-parser` — Extensible Pratt expression parser & evaluator (`+`, `-`, `*`, `/`, `^`, unary `-`/`!`, comparisons, `&&`/`||`, variables, built-in `max`/`min`/`abs` + custom functions)
@@ -15,6 +15,11 @@ Zero-dependency Java 21 domain starter aggregating 10 single-purpose DSL, templa
 - `skill-dsl-spel-property-navigator` — Safe object/Map/List graph path navigator (`a.b[0].c?.d`) with null-safe `?.`, indexing, Java record/getter access, and default fallback
 - `skill-dsl-jmespath-query-engine` — JMESPath-lite JSON query engine over nested `Map`/`List` (projections `[*]`, filters `[?...]`, pipe `|`, multi-select hash, `length`/`sort_by`)
 - `skill-dsl-jq-filter-lite-engine` — jq-lite streaming pipe filter engine (`.items[] | select(.active == true) | .name`, `keys`, `length`, `map(...)`)
+- `skill-dsl-handlebars-helper-engine` — Lightweight Handlebars engine (`{{var}}` HTML-escaped, `{{{raw}}}`, nested paths, `#if`/`else`/`#unless`/`#each` with `@index`/`@first`/`@last`, `{{! comment }}`, custom inline/block helpers)
+- `skill-dsl-jinja-control-template` — Jinja-style control template engine (`{{ expr | upper | trim | default('N/A') | join(', ') }}`, `{% if/elif/else %}`, `{% for %}`, `{% set %}`, comparisons, boolean logic, custom filters)
+- `skill-dsl-email-mjml-layout-lite` — Lightweight MJML-to-HTML responsive email compiler (`<mjml>`, `<mj-head>`, `<mj-body>`, `<mj-section>`, `<mj-column>`, `<mj-text>`, `<mj-button>`, `<mj-image>`, `<mj-divider>`) with XXE/XSS/URL hardening
+- `skill-dsl-sql-template-mybatis-lite` — MyBatis-lite dynamic SQL template binding engine (`<if>`, `<where>`, `<set>`, `<foreach>`) producing SQL-injection-safe `?` placeholders + ordered `List<Object>` bind parameters
+- `skill-dsl-peg-parser-combinator` — Recursive-descent Packrat PEG parser combinator (`literal`, `regex`, `charRange`, `sequence`, `orderedChoice`, `zeroOrMore`, `oneOrMore`, `optional`, `andPredicate`, `notPredicate`, `map`, `lazy`) with O(N) `(ruleId, pos)` memoization
 
 ## Gradle Dependency
 ```groovy
@@ -108,6 +113,31 @@ Object expensive = DslTemplateKit.searchJmesPath(
 List<Object> active = DslTemplateKit.evalJq(
         ".items[] | select(.active == true) | .name",
         Map.of("items", List.of(Map.of("name", "alpha", "active", true), Map.of("name", "beta", "active", false)))); // ["alpha"]
+
+// 11. Handlebars Helper Engine (Batch 3)
+var hbs = DslTemplateKit.newHandlebarsEngine()
+        .registerHelper("upper", (args, opts) -> String.valueOf(args.get(0)).toUpperCase());
+String greeting = hbs.render("Hello {{upper user.name}}! {{#each tags}}[{{@index}}:{{this}}]{{/each}}",
+        Map.of("user", Map.of("name", "alice"), "tags", List.of("java", "dsl")));
+
+// 12. Jinja Control Template Engine (Batch 3)
+String jinjaOut = DslTemplateKit.renderJinja(
+        "{% set label = name | trim | upper %}{{ label }}: {{ tags | join(', ') }}",
+        Map.of("name", "  v2  ", "tags", List.of("fast", "safe")));
+
+// 13. MJML Responsive Email Layout Compiler (Batch 3)
+String emailHtml = DslTemplateKit.compileMjmlToHtml(
+        "<mjml><mj-body><mj-section><mj-column><mj-text>Welcome!</mj-text></mj-column></mj-section></mj-body></mjml>");
+
+// 14. MyBatis-lite Dynamic SQL Template Binding (Batch 3)
+var bound = DslTemplateKit.bindSql(
+        "SELECT * FROM orders <where><if test=\"status != null\">AND status = #{status}</if></where>",
+        Map.of("status", "PAID")); // sql="SELECT * FROM orders WHERE status = ?", params=["PAID"]
+
+// 15. Packrat PEG Parser Combinator (Batch 3)
+var kvParser = com.msp.dsl.peg.Peg.sequence(
+        DslTemplateKit.pegRegex("[a-z]+"), DslTemplateKit.pegLiteral("="), DslTemplateKit.pegRegex("[0-9]+"));
+var kv = kvParser.parseFull("port=8080").valueOrThrow(); // ["port", "=", "8080"]
 ```
 
 ## Standalone JAR Extraction Guide
@@ -123,5 +153,10 @@ Each skill can also be built and embedded as an independent zero-dependency `.ja
 .\gradlew.bat :modules:skill-dsl-spel-property-navigator:jar
 .\gradlew.bat :modules:skill-dsl-jmespath-query-engine:jar
 .\gradlew.bat :modules:skill-dsl-jq-filter-lite-engine:jar
+.\gradlew.bat :modules:skill-dsl-handlebars-helper-engine:jar
+.\gradlew.bat :modules:skill-dsl-jinja-control-template:jar
+.\gradlew.bat :modules:skill-dsl-email-mjml-layout-lite:jar
+.\gradlew.bat :modules:skill-dsl-sql-template-mybatis-lite:jar
+.\gradlew.bat :modules:skill-dsl-peg-parser-combinator:jar
 ```
 Built JAR artifacts are located at `modules/<skill-name>/build/libs/<skill-name>-2.0.0.jar`.

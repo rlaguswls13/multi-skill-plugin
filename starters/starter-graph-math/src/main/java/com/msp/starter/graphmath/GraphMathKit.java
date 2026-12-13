@@ -13,15 +13,30 @@ import com.msp.graph.binpack.PackItem;
 import com.msp.graph.dijkstra.DijkstraShortestPath;
 import com.msp.graph.dijkstra.PathResult;
 import com.msp.graph.dijkstra.WeightedGraph;
+import com.msp.graph.dinic.DinicMaxFlowSolver;
+import com.msp.graph.dinic.FlowNetwork;
+import com.msp.graph.dinic.MaxFlowMinCutResult;
 import com.msp.graph.floydwarshall.FloydWarshallGraph;
 import com.msp.graph.floydwarshall.FloydWarshallResult;
 import com.msp.graph.floydwarshall.FloydWarshallSolver;
+import com.msp.graph.hopcroftkarp.BipartiteGraph;
+import com.msp.graph.hopcroftkarp.BipartiteMatchingResult;
+import com.msp.graph.hopcroftkarp.HopcroftKarpMatcher;
+import com.msp.graph.hopcroftkarp.MinimumVertexCover;
+import com.msp.graph.hungarian.HungarianAlgorithm;
+import com.msp.graph.hungarian.HungarianMode;
+import com.msp.graph.hungarian.HungarianResult;
+import com.msp.graph.mcmf.McmfNetwork;
+import com.msp.graph.mcmf.McmfResult;
+import com.msp.graph.mcmf.MinCostMaxFlowSolver;
 import com.msp.graph.mst.MinimumSpanningTreeSolver;
 import com.msp.graph.mst.MstGraph;
 import com.msp.graph.mst.MstResult;
 import com.msp.graph.spof.BridgeArticulationAnalyzer;
 import com.msp.graph.spof.SpofAnalysisResult;
 import com.msp.graph.spof.UndirectedGraph;
+import com.msp.graph.stablemarriage.GaleShapleyMatcher;
+import com.msp.graph.stablemarriage.StableMatchingResult;
 import com.msp.graph.tarjanscc.TarjanSccDetector;
 import com.msp.graph.toposort.DirectedGraph;
 import com.msp.graph.toposort.KahnTopologicalSorter;
@@ -41,7 +56,7 @@ import java.util.function.ToDoubleBiFunction;
  * Unified Facade Kit for {@code starter-graph-math} (Group G17 — Graph, Pathfinding,
  * Optimization, Numerical & Exact Math).
  *
- * <p>Aggregates 10 zero-dependency Java 21 modules behind a single entry point:
+ * <p>Aggregates 15 zero-dependency Java 21 modules behind a single entry point:
  * <ol>
  *     <li>{@link DijkstraShortestPath} — weighted directed/undirected shortest-path solver</li>
  *     <li>{@link KahnTopologicalSorter} — deterministic topological sort, level grouping &amp; cycle reporting</li>
@@ -53,6 +68,11 @@ import java.util.function.ToDoubleBiFunction;
  *     <li>{@link FloydWarshallSolver} — all-pairs shortest-path matrix, path reconstruction &amp; cycle detector</li>
  *     <li>{@link BridgeArticulationAnalyzer} — O(V+E) Tarjan SPOF articulation points &amp; bridges analyzer</li>
  *     <li>{@link MinimumSpanningTreeSolver} — Kruskal (Union-Find) &amp; Prim (PriorityQueue) MST solver</li>
+ *     <li>{@link DinicMaxFlowSolver} — Dinic Max-Flow &amp; S/T Min-Cut solver</li>
+ *     <li>{@link MinCostMaxFlowSolver} — Minimum-Cost Maximum-Flow (MCMF) logistics &amp; assignment solver</li>
+ *     <li>{@link HungarianAlgorithm} — O(N^3) Hungarian (Kuhn-Munkres) optimal bipartite assignment</li>
+ *     <li>{@link HopcroftKarpMatcher} — O(E*sqrt(V)) Hopcroft-Karp maximum bipartite matching &amp; Konig vertex cover</li>
+ *     <li>{@link GaleShapleyMatcher} — Gale-Shapley proposer-optimal stable matching &amp; stability verifier</li>
  * </ol>
  */
 public final class GraphMathKit {
@@ -213,5 +233,80 @@ public final class GraphMathKit {
 
     public static <T> MstResult<T> primMst(MstGraph<T> graph) {
         return MinimumSpanningTreeSolver.prim(graph);
+    }
+
+    // -------------------------------------------------------------------------
+    // 11. Dinic Max-Flow & Min-Cut (Batch 3)
+    // -------------------------------------------------------------------------
+
+    public static <T> FlowNetwork<T> newFlowNetwork() {
+        return new FlowNetwork<>();
+    }
+
+    public static <T> MaxFlowMinCutResult<T> maxFlowMinCut(FlowNetwork<T> network, T source, T sink) {
+        return DinicMaxFlowSolver.solve(network, source, sink);
+    }
+
+    // -------------------------------------------------------------------------
+    // 12. Minimum-Cost Maximum-Flow (MCMF) (Batch 3)
+    // -------------------------------------------------------------------------
+
+    public static <T> McmfNetwork<T> newMcmfNetwork() {
+        return new McmfNetwork<>();
+    }
+
+    public static <T> McmfResult<T> minCostMaxFlow(McmfNetwork<T> network, T source, T sink) {
+        return MinCostMaxFlowSolver.solve(network, source, sink);
+    }
+
+    public static <T> McmfResult<T> minCostMaxFlow(McmfNetwork<T> network, T source, T sink, long maxFlowLimit) {
+        return MinCostMaxFlowSolver.solve(network, source, sink, maxFlowLimit);
+    }
+
+    // -------------------------------------------------------------------------
+    // 13. Hungarian (Kuhn-Munkres) Optimal Bipartite Assignment (Batch 3)
+    // -------------------------------------------------------------------------
+
+    public static HungarianResult hungarianMinimize(double[][] costMatrix) {
+        return HungarianAlgorithm.minimize(costMatrix);
+    }
+
+    public static HungarianResult hungarianMaximize(double[][] profitMatrix) {
+        return HungarianAlgorithm.maximize(profitMatrix);
+    }
+
+    public static HungarianResult hungarianSolve(double[][] matrix, HungarianMode mode) {
+        return HungarianAlgorithm.solve(matrix, mode);
+    }
+
+    // -------------------------------------------------------------------------
+    // 14. Hopcroft-Karp Maximum Bipartite Matching & Konig Cover (Batch 3)
+    // -------------------------------------------------------------------------
+
+    public static <L, R> BipartiteGraph<L, R> newBipartiteGraph() {
+        return new BipartiteGraph<>();
+    }
+
+    public static <L, R> BipartiteMatchingResult<L, R> hopcroftKarpMatching(BipartiteGraph<L, R> graph) {
+        return HopcroftKarpMatcher.findMaximumMatching(graph);
+    }
+
+    public static <L, R> MinimumVertexCover<L, R> konigMinimumVertexCover(
+            BipartiteGraph<L, R> graph, Map<L, R> maximumMatching) {
+        return HopcroftKarpMatcher.minimumVertexCover(graph, maximumMatching);
+    }
+
+    // -------------------------------------------------------------------------
+    // 15. Gale-Shapley Stable Matching (Batch 3)
+    // -------------------------------------------------------------------------
+
+    public static <P, A> StableMatchingResult<P, A> stableMatching(
+            Map<P, List<A>> proposerPreferences, Map<A, List<P>> acceptorPreferences) {
+        return GaleShapleyMatcher.match(proposerPreferences, acceptorPreferences);
+    }
+
+    public static <P, A> boolean isStableMatching(
+            Map<P, List<A>> proposerPreferences, Map<A, List<P>> acceptorPreferences, Map<P, A> matching) {
+        return GaleShapleyMatcher.isStable(proposerPreferences, acceptorPreferences, matching);
     }
 }

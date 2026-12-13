@@ -5,6 +5,10 @@ import com.msp.dsl.cel.CelExpression;
 import com.msp.dsl.convcommit.ConventionalCommit;
 import com.msp.dsl.convcommit.ConventionalCommitParser;
 import com.msp.dsl.convcommit.SemVerBump;
+import com.msp.dsl.handlebars.HandlebarsEngine;
+import com.msp.dsl.handlebars.HandlebarsTemplate;
+import com.msp.dsl.jinja.JinjaEngine;
+import com.msp.dsl.jinja.JinjaTemplate;
 import com.msp.dsl.jmespath.JmesPathEngine;
 import com.msp.dsl.jmespath.JmesPathExpression;
 import com.msp.dsl.jqlite.JqFilter;
@@ -14,20 +18,28 @@ import com.msp.dsl.mermaid.FlowchartBuilder;
 import com.msp.dsl.mermaid.FlowchartDirection;
 import com.msp.dsl.mermaid.MermaidDiagramBuilder;
 import com.msp.dsl.mermaid.SequenceDiagramBuilder;
+import com.msp.dsl.mjml.MjmlCompileResult;
+import com.msp.dsl.mjml.MjmlCompiler;
 import com.msp.dsl.mustache.MustacheEngine;
 import com.msp.dsl.mustache.MustacheTemplate;
+import com.msp.dsl.peg.Peg;
+import com.msp.dsl.peg.PegParser;
 import com.msp.dsl.pratt.Expr;
 import com.msp.dsl.pratt.PrattExpressionParser;
 import com.msp.dsl.propnav.PropertyNavigator;
 import com.msp.dsl.propnav.PropertyPath;
 import com.msp.dsl.rpn.ShuntingYardEvaluator;
+import com.msp.dsl.sqltpl.BoundSql;
+import com.msp.dsl.sqltpl.SqlTemplate;
+import com.msp.dsl.sqltpl.SqlTemplateEngine;
 
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.function.Supplier;
 
 /**
- * Unified Facade Kit for {@code starter-dsl-template} aggregating all 10 pure Java 21
+ * Unified Facade Kit for {@code starter-dsl-template} aggregating all 15 pure Java 21
  * Compiler, AST, DSL, Template &amp; Expression Engine modules.
  */
 public final class DslTemplateKit {
@@ -193,5 +205,75 @@ public final class DslTemplateKit {
 
     public static Object evalJqSingle(String filter, Object input) {
         return JqLiteEngine.evalSingle(filter, input);
+    }
+
+    // ==================== 11. Handlebars Helper Engine ====================
+
+    public static HandlebarsEngine newHandlebarsEngine() {
+        return new HandlebarsEngine();
+    }
+
+    public static HandlebarsTemplate compileHandlebars(String template) {
+        return new HandlebarsEngine().compile(template);
+    }
+
+    public static String renderHandlebars(String template, Map<String, ?> context) {
+        return HandlebarsEngine.renderDefault(template, context);
+    }
+
+    // ==================== 12. Jinja Control Template Engine ====================
+
+    public static JinjaEngine newJinjaEngine() {
+        return new JinjaEngine();
+    }
+
+    public static JinjaTemplate compileJinja(String template) {
+        return new JinjaEngine().compile(template);
+    }
+
+    public static String renderJinja(String template, Map<String, ?> context) {
+        return JinjaEngine.renderDefault(template, context);
+    }
+
+    // ==================== 13. MJML Email Layout Compiler ====================
+
+    public static MjmlCompiler newMjmlCompiler() {
+        return new MjmlCompiler();
+    }
+
+    public static MjmlCompileResult compileMjml(String mjml) {
+        return new MjmlCompiler().compile(mjml);
+    }
+
+    public static String compileMjmlToHtml(String mjml) {
+        return MjmlCompiler.compileDefault(mjml);
+    }
+
+    // ==================== 14. MyBatis-lite Dynamic SQL Template ====================
+
+    public static SqlTemplate compileSqlTemplate(String template) {
+        return new SqlTemplateEngine().compile(template);
+    }
+
+    public static BoundSql bindSql(String template, Map<String, ?> params) {
+        return SqlTemplateEngine.bindDefault(template, params);
+    }
+
+    // ==================== 15. Packrat PEG Parser Combinator ====================
+
+    public static PegParser<String> pegLiteral(String text) {
+        return Peg.literal(text);
+    }
+
+    public static PegParser<String> pegRegex(String pattern) {
+        return Peg.regex(pattern);
+    }
+
+    public static PegParser<Character> pegCharRange(char min, char max) {
+        return Peg.charRange(min, max);
+    }
+
+    public static <T> PegParser<T> pegLazy(Supplier<PegParser<T>> supplier) {
+        return Peg.lazy(supplier);
     }
 }
