@@ -1,0 +1,1 @@
+description = 'Composite B-Tree and covering index advisor based on WHERE/JOIN/ORDER BY patterns and column selectivity statistics in pure Java 21'

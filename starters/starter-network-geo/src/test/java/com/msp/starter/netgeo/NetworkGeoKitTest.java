@@ -1,5 +1,16 @@
 package com.msp.starter.netgeo;
 
+import com.msp.net.dmarc.DmarcAlignmentMode;
+import com.msp.net.dmarc.DmarcPolicy;
+import com.msp.net.dmarc.DmarcRecord;
+import com.msp.net.doh.DnsMessage;
+import com.msp.net.doh.DnsQuestion;
+import com.msp.net.doh.DnsRecordType;
+import com.msp.net.doh.DnsResourceRecord;
+import com.msp.net.doh.DnsResponseCode;
+import com.msp.net.doh.DnsWireCodec;
+import com.msp.net.doh.DohMethod;
+import com.msp.net.doh.DohWireClient;
 import com.msp.net.geobbox.GeoBoundingBox;
 import com.msp.net.geobbox.GeoPoint;
 import com.msp.net.ipanonymizer.IpVersion;
@@ -12,11 +23,37 @@ import com.msp.net.portrange.PortRangeList;
 import com.msp.net.publicsuffix.DomainParts;
 import com.msp.net.sockaddr.HostType;
 import com.msp.net.sockaddr.ParsedSocketAddress;
+import com.msp.net.spf.SpfMacroContext;
+import com.msp.net.spf.SpfQualifier;
+import com.msp.net.spf.SpfRecord;
+import com.msp.net.tcpprobe.PortProbeResult;
+import com.msp.net.tcpprobe.PortStatus;
+import com.msp.net.tcpprobe.TcpPortScanReport;
+import com.msp.net.tlsprobe.CertificateInfo;
+import com.msp.net.tlsprobe.ExpiryStatus;
+import com.sun.net.httpserver.HttpServer;
 import org.junit.jupiter.api.Test;
 
+import javax.security.auth.x500.X500Principal;
+import java.io.OutputStream;
 import java.math.BigInteger;
+import java.net.InetAddress;
+import java.net.InetSocketAddress;
+import java.net.ServerSocket;
+import java.net.URI;
+import java.nio.charset.StandardCharsets;
+import java.security.Principal;
+import java.security.PublicKey;
+import java.security.cert.X509Certificate;
+import java.time.Duration;
+import java.time.Instant;
+import java.time.temporal.ChronoUnit;
+import java.util.Collection;
+import java.util.Date;
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;
+import java.util.concurrent.Executors;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -154,5 +191,139 @@ class NetworkGeoKitTest {
         ParsedSocketAddress endpoint = NetworkGeoKit.parseSocketAddress("[2001:db8:abcd::99]:8080");
         assertTrue(NetworkGeoKit.ipv6CidrContains("2001:db8:abcd::/48", endpoint.host()));
         assertTrue(NetworkGeoKit.portRangeContains("80,443,8000-8080", endpoint.port()));
+    }
+
+    // --- Batch 3 Integration Tests ---
+
+    @Test
+    void probesAndScansLoopbackTcpPortsViaFacade() throws Exception {
+        String loopback = InetAddress.getLoopbackAddress().getHostAddress();
+        try (ServerSocket server = new ServerSocket(0, 50, InetAddress.getLoopbackAddress())) {
+            int openPort = server.getLocalPort();
+            PortProbeResult single = NetworkGeoKit.probeTcpPort(loopback, openPort, Duration.ofSeconds(2));
+            assertEquals(PortStatus.OPEN, single.status());
+            assertTrue(single.isOpen());
+
+            TcpPortScanReport report = NetworkGeoKit.scanTcpPorts(loopback, List.of(openPort), Duration.ofSeconds(2));
+            assertEquals(List.of(openPort), report.openPorts());
+        }
+    }
+
+    @Test
+    void inspectsTlsCertificateExpiryStatusViaFacade() {
+        Instant now = Instant.parse("2026-06-01T00:00:00Z");
+        X509Certificate cert = new SimpleTestCert(
+                "CN=api.example.com", "CN=Example CA",
+                now.minus(10, ChronoUnit.DAYS), now.plus(12, ChronoUnit.DAYS)
+        );
+
+        CertificateInfo info = NetworkGeoKit.inspectX509Certificate(cert, now, 30);
+        assertEquals(ExpiryStatus.EXPIRING_SOON, info.status());
+        assertEquals(12L, info.daysUntilExpiry());
+        assertTrue(info.isExpiringSoon());
+        assertFalse(info.selfSigned());
+    }
+
+    @Test
+    void queriesLocalDohServerAndParsesSpfAndDmarcPipelineViaFacade() throws Exception {
+        String spfTxt = "v=spf1 ip4:198.51.100.0/24 include:_spf.example.com ~all";
+        String dmarcTxt = "v=DMARC1; p=reject; sp=quarantine; adkim=s; aspf=s; rua=mailto:dmarc@example.com!10m";
+
+        HttpServer server = HttpServer.create(new InetSocketAddress(InetAddress.getLoopbackAddress(), 0), 0);
+        server.setExecutor(Executors.newVirtualThreadPerTaskExecutor());
+        server.createContext("/dns-query", exchange -> {
+            byte[] reqWire = exchange.getRequestBody().readAllBytes();
+            DnsMessage req = NetworkGeoKit.decodeDnsWireMessage(reqWire);
+            DnsQuestion q = req.questions().get(0);
+            String txtPayload = q.name().startsWith("_dmarc.") ? dmarcTxt : spfTxt;
+            byte[] rdata = DnsWireCodec.encodeTxtRdata(txtPayload);
+            DnsResourceRecord answer = new DnsResourceRecord(q.name(), DnsRecordType.TXT.code(), 1, 300, rdata, "");
+            DnsMessage resp = new DnsMessage(
+                    req.transactionId(), true, 0, false, false, true, true, DnsResponseCode.NOERROR.code(),
+                    req.questions(), List.of(answer), List.of(), List.of()
+            );
+            byte[] respWire = DnsWireCodec.encodeMessage(resp);
+            exchange.getResponseHeaders().set("Content-Type", DohWireClient.DNS_MESSAGE_MEDIA_TYPE);
+            exchange.sendResponseHeaders(200, respWire.length);
+            try (OutputStream os = exchange.getResponseBody()) {
+                os.write(respWire);
+            }
+        });
+        server.start();
+
+        try {
+            URI endpoint = URI.create("http://127.0.0.1:" + server.getAddress().getPort() + "/dns-query");
+            DohWireClient client = NetworkGeoKit.dohClient(endpoint, Duration.ofSeconds(3));
+
+            // 1. Fetch & validate SPF TXT via DoH
+            DnsMessage spfMsg = client.query("example.com", DnsRecordType.TXT, DohMethod.POST);
+            assertTrue(spfMsg.isSuccess());
+            SpfRecord spf = NetworkGeoKit.parseSpfRecord(spfMsg.answerData().get(0));
+            assertTrue(spf.isValid());
+            assertEquals(1, spf.dnsLookupCount());
+            assertEquals(Optional.of(SpfQualifier.SOFTFAIL), spf.allQualifier());
+
+            // Expand SPF macro via facade
+            SpfMacroContext ctx = SpfMacroContext.of("user@mail.example.com", "198.51.100.7", "smtp.example.com");
+            assertEquals("7.100.51.198.in-addr.example.com", NetworkGeoKit.expandSpfMacro("%{ir}.%{v}.%{d2}", ctx));
+
+            // 2. Fetch & validate DMARC TXT via DoH
+            DnsMessage dmarcMsg = client.query("_dmarc.example.com", DnsRecordType.TXT, DohMethod.POST);
+            assertTrue(dmarcMsg.isSuccess());
+            DmarcRecord dmarc = NetworkGeoKit.parseDmarcRecord(dmarcMsg.answerData().get(0));
+            assertTrue(dmarc.isValid());
+            assertEquals(DmarcPolicy.REJECT, dmarc.policy());
+            assertEquals(DmarcPolicy.QUARANTINE, dmarc.subdomainPolicy());
+            assertEquals(DmarcAlignmentMode.STRICT, dmarc.dkimAlignment());
+            assertEquals(DmarcAlignmentMode.STRICT, dmarc.spfAlignment());
+            assertTrue(dmarc.isEnforcing());
+            assertTrue(dmarc.hasAggregateReporting());
+        } finally {
+            server.stop(0);
+        }
+    }
+
+    private static final class SimpleTestCert extends X509Certificate {
+        private final X500Principal subject;
+        private final X500Principal issuer;
+        private final Date notBefore;
+        private final Date notAfter;
+
+        SimpleTestCert(String subjectDn, String issuerDn, Instant notBefore, Instant notAfter) {
+            this.subject = new X500Principal(subjectDn);
+            this.issuer = new X500Principal(issuerDn);
+            this.notBefore = Date.from(notBefore);
+            this.notAfter = Date.from(notAfter);
+        }
+
+        @Override public X500Principal getSubjectX500Principal() { return subject; }
+        @Override public X500Principal getIssuerX500Principal() { return issuer; }
+        @Override public BigInteger getSerialNumber() { return BigInteger.ONE; }
+        @Override public Date getNotBefore() { return notBefore; }
+        @Override public Date getNotAfter() { return notAfter; }
+        @Override public Collection<List<?>> getSubjectAlternativeNames() { return List.of(); }
+        @Override public String getSigAlgName() { return "SHA256withRSA"; }
+        @Override public byte[] getEncoded() { return "starter-test-cert".getBytes(StandardCharsets.UTF_8); }
+        @Override public void checkValidity() {}
+        @Override public void checkValidity(Date date) {}
+        @Override public int getVersion() { return 3; }
+        @Override public Principal getIssuerDN() { return issuer; }
+        @Override public Principal getSubjectDN() { return subject; }
+        @Override public byte[] getTBSCertificate() { return new byte[0]; }
+        @Override public byte[] getSignature() { return new byte[0]; }
+        @Override public String getSigAlgOID() { return ""; }
+        @Override public byte[] getSigAlgParams() { return new byte[0]; }
+        @Override public boolean[] getIssuerUniqueID() { return null; }
+        @Override public boolean[] getSubjectUniqueID() { return null; }
+        @Override public boolean[] getKeyUsage() { return null; }
+        @Override public int getBasicConstraints() { return -1; }
+        @Override public void verify(PublicKey key) {}
+        @Override public void verify(PublicKey key, String sigProvider) {}
+        @Override public String toString() { return subject.getName(); }
+        @Override public PublicKey getPublicKey() { return null; }
+        @Override public boolean hasUnsupportedCriticalExtension() { return false; }
+        @Override public Set<String> getCriticalExtensionOIDs() { return Set.of(); }
+        @Override public Set<String> getNonCriticalExtensionOIDs() { return Set.of(); }
+        @Override public byte[] getExtensionValue(String oid) { return null; }
     }
 }

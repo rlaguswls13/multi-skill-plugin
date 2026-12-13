@@ -2,7 +2,7 @@ plugins {
     id 'java-library'
 }
 
-description = 'Network, DNS, IP, Socket & Geocoding Starter Bundle (10 modules): IPv4/IPv6 CIDR, Set Algebra, GDPR IP Anonymizer, Public Suffix, IDN Punycode, MAC/OUI, Port Ranges, Socket Address, and WGS-84 Geo Bounding Box'
+description = 'Network, DNS, IP, Socket, TLS & Geocoding Starter Bundle (15 modules): IPv4/IPv6 CIDR, Set Algebra, GDPR IP Anonymizer, Public Suffix, IDN Punycode, MAC/OUI, Port Ranges, Socket Address, Async TCP Prober, TLS Cert Expiry Prober, DoH Wire Client, SPF/DMARC Parsers, and WGS-84 Geo Bounding Box'
 
 dependencies {
     api project(':modules:skill-net-ipv4-range-splitter')
@@ -16,4 +16,10 @@ dependencies {
     api project(':modules:skill-net-mac-address-oui-parser')
     api project(':modules:skill-net-port-range-list-parser')
     api project(':modules:skill-net-socket-address-parser')
+    // Batch 3
+    api project(':modules:skill-net-tcp-port-scanner-async')
+    api project(':modules:skill-net-tls-cert-expiry-prober')
+    api project(':modules:skill-net-dns-over-https-wire-client')
+    api project(':modules:skill-net-dns-spf-record-parser')
+    api project(':modules:skill-net-dns-dmarc-policy-parser')
 }

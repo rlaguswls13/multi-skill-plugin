@@ -1,0 +1,1 @@
+description = 'Flyway-style SQL migration filename parser, semantic/numeric version sorter, and duplicate/gap/naming validator in pure Java 21'
