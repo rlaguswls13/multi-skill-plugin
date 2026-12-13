@@ -1,0 +1,1 @@
+description = 'Hierarchical Token Bucket (HTB) multi-tenant traffic shaper with parent-child borrowing and guaranteed/ceiling rates in pure Java 21'

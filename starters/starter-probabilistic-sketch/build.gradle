@@ -2,7 +2,7 @@ plugins {
     id 'java-library'
 }
 
-description = 'Probabilistic Data Structures, Streaming Sketches & Statistics Starter Bundle (10 modules): Misra-Gries, Welford, Z-Score/MAD, Wilson Score, Vose Alias, Xor Filter, Ribbon Filter, Blocked Bloom, Time-Decaying Bloom, and Signed Count-Sketch'
+description = 'Probabilistic Data Structures, Streaming Sketches & Statistics Starter Bundle (15 modules): Misra-Gries, Welford, Z-Score/MAD, Wilson Score, Vose Alias, Xor Filter, Ribbon Filter, Blocked Bloom, Time-Decaying Bloom, Signed Count-Sketch, Space-Saving, Lossy Counting, KLL Quantile, DDSketch, and HDR Histogram'
 
 dependencies {
     api project(':modules:skill-prob-heavy-hitters-misra-gries')
@@ -15,4 +15,9 @@ dependencies {
     api project(':modules:skill-prob-bloom-filter-blocked-cache')
     api project(':modules:skill-prob-bloom-filter-time-decay')
     api project(':modules:skill-prob-count-sketch-signed')
+    api project(':modules:skill-prob-heavy-hitters-space-saving')
+    api project(':modules:skill-prob-heavy-hitters-frequent-lossy')
+    api project(':modules:skill-prob-kll-quantile-sketch')
+    api project(':modules:skill-prob-ddsketch-relative-quantile')
+    api project(':modules:skill-prob-hdr-histogram-latency-lite')
 }

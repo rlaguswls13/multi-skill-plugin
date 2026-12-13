@@ -2,7 +2,7 @@
 
 > **Resilience & Traffic Flow Starter Bundle — TCP AIMD Adaptive Concurrency Limiter, AWS Decorrelated Jitter Backoff, Fencing Token Lock Manager, Google Jump Consistent Hasher, and Rendezvous (HRW) Distributed Node Selector**
 
-Zero-dependency Java 21 domain starter aggregating 10 single-purpose concurrency, distributed lock, resilience, consistent hashing, AQM, capacity estimation, and fair scheduling modules behind the unified `ResilienceFlowKit` facade.
+Zero-dependency Java 21 domain starter aggregating 15 single-purpose concurrency, distributed lock, resilience, consistent hashing, AQM, capacity estimation, fair scheduling, hierarchical shaping, burst credit, backpressure channel, lock-free ring sequencer, and virtual-thread actor modules behind the unified `ResilienceFlowKit` facade.
 
 ## Included Modules
 
@@ -19,6 +19,13 @@ Zero-dependency Java 21 domain starter aggregating 10 single-purpose concurrency
 - `skill-conc-little-law-capacity-estimator` — Little's Law (`L = lambda * W`) stateless & rolling-window concurrency, thread-pool sizing, and queue capacity estimator with safety headroom
 - `skill-conc-weighted-fair-queue-scheduler` — Multi-tenant Weighted Fair Queueing (WFQ) virtual finish-time scheduler ensuring proportional fairness without idle-credit hoarding
 - `skill-conc-deficit-round-robin-scheduler` — Deficit Round-Robin (DRR) scheduler handling variable-cost tasks across flows using per-flow quantum and deficit counters
+
+### Batch 3 (Hierarchical Shaping, Burst Credits, Backpressure Channels, Lock-Free Ring & Virtual Thread Actors)
+- `skill-conc-hierarchical-token-bucket` — Parent-child Hierarchical Token Bucket (HTB) multi-tenant traffic shaper with guaranteed (CIR) + ceiling (PIR) rates, ancestor borrowing, and injectable nano-clock
+- `skill-conc-quota-burst-credit-bucket` — AWS T-series style burst credit bucket accruing idle allowance up to max credit balance, spending credits during spikes, and falling back to baseline rate when depleted
+- `skill-conc-backpressure-bounded-channel` — Go-channel style bounded backpressure message channel with blocking/timed/try send & receive, `close()` draining semantics, and `BLOCK` / `DROP_NEWEST` / `DROP_OLDEST` policies
+- `skill-conc-disruptor-ring-sequencer-v2` — Lock-free multi-producer / multi-consumer power-of-two ring buffer sequencer with CAS claiming, generation-tracked availability buffer, and staged consumer sequence barriers
+- `skill-conc-actor-mailbox-virtual-thread` — Java 21 Virtual Thread actor mailbox & `VirtualActorSystem` with strictly sequential per-actor message processing, `tell`/`ask` patterns, bounded capacity, supervision (`RESUME`/`STOP`), and clean graceful shutdown
 
 ## Gradle Dependency
 ```groovy
@@ -130,6 +137,38 @@ drr.registerFlow("tenant-b", 512);
 drr.enqueue("tenant-a", "payload-a", 600);
 drr.enqueue("tenant-b", "payload-b", 400);
 String nextDrrTask = drr.poll().orElseThrow();
+
+// --- Batch 3 Skills ---
+
+// 11. Hierarchical Token Bucket (HTB) Multi-Tenant Traffic Shaper
+var htb = ResilienceFlowKit.hierarchicalTokenBucket(
+        com.msp.conc.htb.HtbNodeConfig.root("global", 100.0, 100.0));
+htb.addChild("global", new com.msp.conc.htb.HtbNodeConfig("tenant-a", 40.0, 80.0, 40.0, 80.0));
+boolean allowed = htb.tryAcquire("tenant-a", 1.0);
+
+// 12. AWS T-Series Style Quota Burst Credit Bucket
+var creditBucket = ResilienceFlowKit.burstCreditBucket(10.0, 50.0, 100.0, 20.0);
+var creditResult = creditBucket.acquireWithDetail(1.0);
+
+// 13. Go-Channel Style Bounded Backpressure Channel
+var channel = ResilienceFlowKit.<String>boundedChannel(64);
+channel.send("event-1");
+channel.close();
+String drained = channel.receive().orElseThrow();
+
+// 14. Lock-Free Multi-Producer / Multi-Consumer Ring Sequencer v2
+var ring = ResilienceFlowKit.<String>ringSequencer(1024);
+var consumerSeq = ring.newConsumerSequence();
+var barrier = ring.newBarrier();
+long seq = ring.publishEvent("order-created");
+long available = barrier.waitFor(seq, Duration.ofSeconds(1));
+String evt = ring.get(available);
+consumerSeq.setRelease(available);
+
+// 15. Java 21 Virtual Thread Actor Mailbox
+try (var actor = ResilienceFlowKit.<String>actorMailbox("order-actor", 128, msg -> "ACK:" + msg)) {
+    String reply = actor.<String>ask("order-42", Duration.ofSeconds(2)).join();
+}
 ```
 
 ## Standalone JAR Extraction Guide
@@ -145,5 +184,10 @@ Each skill can also be built and dropped into any Java 21 project as a standalon
 .\gradlew.bat :modules:skill-conc-little-law-capacity-estimator:jar
 .\gradlew.bat :modules:skill-conc-weighted-fair-queue-scheduler:jar
 .\gradlew.bat :modules:skill-conc-deficit-round-robin-scheduler:jar
+.\gradlew.bat :modules:skill-conc-hierarchical-token-bucket:jar
+.\gradlew.bat :modules:skill-conc-quota-burst-credit-bucket:jar
+.\gradlew.bat :modules:skill-conc-backpressure-bounded-channel:jar
+.\gradlew.bat :modules:skill-conc-disruptor-ring-sequencer-v2:jar
+.\gradlew.bat :modules:skill-conc-actor-mailbox-virtual-thread:jar
 ```
 Built JAR artifacts are placed under `modules/<skill-name>/build/libs/<skill-name>-2.0.0.jar`.

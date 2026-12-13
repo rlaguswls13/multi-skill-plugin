@@ -1,0 +1,1 @@
+description = 'Go-channel style bounded backpressure message channel with blocking/timed/try send & receive, close draining semantics, and overflow policies in pure Java 21'

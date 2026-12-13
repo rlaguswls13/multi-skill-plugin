@@ -2,7 +2,7 @@ plugins {
     id 'java-library'
 }
 
-description = 'Resilience & Traffic Flow Starter Bundle: AIMD & Gradient2 Concurrency Limiters, Decorrelated Jitter Backoff, Fencing Token Lock Manager, Jump & Rendezvous HRW Hashers, CoDel Queue Dropper, Little\'s Law Capacity Estimator, WFQ & DRR Schedulers'
+description = 'Resilience & Traffic Flow Starter Bundle (15 skills): AIMD & Gradient2 Limiters, Decorrelated Jitter, Fencing Lock, Jump & HRW Hashers, CoDel, Little\'s Law, WFQ & DRR Schedulers, HTB Shaper, Burst Credit Bucket, Bounded Channel, Lock-Free Ring Sequencer v2, and Virtual Thread Actor Mailbox'
 
 dependencies {
     api project(':modules:skill-conc-aimd-concurrency-limiter')
@@ -15,4 +15,9 @@ dependencies {
     api project(':modules:skill-conc-little-law-capacity-estimator')
     api project(':modules:skill-conc-weighted-fair-queue-scheduler')
     api project(':modules:skill-conc-deficit-round-robin-scheduler')
+    api project(':modules:skill-conc-hierarchical-token-bucket')
+    api project(':modules:skill-conc-quota-burst-credit-bucket')
+    api project(':modules:skill-conc-backpressure-bounded-channel')
+    api project(':modules:skill-conc-disruptor-ring-sequencer-v2')
+    api project(':modules:skill-conc-actor-mailbox-virtual-thread')
 }

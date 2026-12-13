@@ -2,10 +2,19 @@ package com.msp.starter.resilienceflow;
 
 import com.msp.conc.aimd.AimdConcurrencyLimiter;
 import com.msp.conc.aimd.AimdConfig;
+import com.msp.conc.channel.BoundedChannel;
+import com.msp.conc.channel.OverflowPolicy;
 import com.msp.conc.codel.CodelConfig;
 import com.msp.conc.codel.CodelQueueDropper;
+import com.msp.conc.creditbucket.BurstCreditConfig;
+import com.msp.conc.creditbucket.CreditAcquireResult;
+import com.msp.conc.creditbucket.QuotaBurstCreditBucket;
 import com.msp.conc.decorrelatedjitter.DecorrelatedJitterBackoff;
 import com.msp.conc.decorrelatedjitter.JitterStrategy;
+import com.msp.conc.disruptorv2.ConsumerSequenceBarrier;
+import com.msp.conc.disruptorv2.MultiProducerRingSequencer;
+import com.msp.conc.disruptorv2.Sequence;
+import com.msp.conc.disruptorv2.WaitStrategy;
 import com.msp.conc.drr.DeficitRoundRobinScheduler;
 import com.msp.conc.drr.DrrTask;
 import com.msp.conc.fencinglock.FencingLease;
@@ -15,9 +24,14 @@ import com.msp.conc.gradient2.Gradient2ConcurrencyLimiter;
 import com.msp.conc.gradient2.Gradient2Config;
 import com.msp.conc.hrwhash.RendezvousHasher;
 import com.msp.conc.hrwhash.WeightedNode;
+import com.msp.conc.htb.HierarchicalTokenBucket;
+import com.msp.conc.htb.HtbAcquireResult;
+import com.msp.conc.htb.HtbNodeConfig;
 import com.msp.conc.jumphash.KeyHashFunction;
 import com.msp.conc.littlelaw.CapacityEstimate;
 import com.msp.conc.littlelaw.LittleLawCapacityEstimator;
+import com.msp.conc.vactor.ActorMailbox;
+import com.msp.conc.vactor.VirtualActorSystem;
 import com.msp.conc.wfq.WeightedFairQueueScheduler;
 import com.msp.conc.wfq.WfqEntry;
 import org.junit.jupiter.api.Test;
@@ -27,6 +41,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicLong;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -298,5 +313,95 @@ class ResilienceFlowKitTest {
         }
         assertEquals(0, limiter.inFlight());
         assertFalse(codel.isDropping());
+    }
+
+    @Test
+    void hierarchicalTokenBucketBorrowsParentCapacityViaFacade() {
+        AtomicLong clock = new AtomicLong(0L);
+        HierarchicalTokenBucket htb = ResilienceFlowKit.hierarchicalTokenBucket(
+                HtbNodeConfig.root("root", 100.0, 100.0), clock::get);
+        htb.addChild("root", new HtbNodeConfig("tenant-a", 30.0, 70.0, 30.0, 70.0));
+
+        assertEquals(HtbAcquireResult.ACCEPTED_GUARANTEED, htb.acquireWithDetail("tenant-a", 30.0));
+        assertEquals(HtbAcquireResult.ACCEPTED_BORROWED, htb.acquireWithDetail("tenant-a", 40.0));
+        assertEquals(HtbAcquireResult.REJECTED_CEILING, htb.acquireWithDetail("tenant-a", 1.0));
+    }
+
+    @Test
+    void burstCreditBucketAccruesAndSpendsCreditsViaFacade() {
+        AtomicLong clock = new AtomicLong(0L);
+        QuotaBurstCreditBucket bucket = ResilienceFlowKit.burstCreditBucket(
+                BurstCreditConfig.of(10.0, 40.0, 50.0, 0.0), clock::get);
+
+        clock.addAndGet(Duration.ofSeconds(2).toNanos());
+        assertEquals(20.0, bucket.currentCreditBalance(), 1e-6);
+
+        assertEquals(CreditAcquireResult.ACCEPTED_BASELINE, bucket.acquireWithDetail(10.0));
+        assertEquals(CreditAcquireResult.ACCEPTED_BURST_CREDIT, bucket.acquireWithDetail(15.0));
+        assertEquals(5.0, bucket.currentCreditBalance(), 1e-6);
+    }
+
+    @Test
+    void boundedChannelSupportsBackpressureAndCloseDrainingViaFacade() throws InterruptedException {
+        BoundedChannel<String> channel = ResilienceFlowKit.boundedChannel(2, OverflowPolicy.DROP_OLDEST);
+        assertTrue(channel.send("a"));
+        assertTrue(channel.send("b"));
+        assertTrue(channel.send("c")); // drops "a"
+        channel.close();
+
+        assertEquals(Optional.of("b"), channel.receive());
+        assertEquals(Optional.of("c"), channel.receive());
+        assertEquals(Optional.empty(), channel.receive());
+    }
+
+    @Test
+    void ringSequencerPublishesAndConsumesLockFreeViaFacade() throws InterruptedException {
+        MultiProducerRingSequencer<String> ring = ResilienceFlowKit.ringSequencer(8, WaitStrategy.YIELDING);
+        Sequence consumer = ring.newConsumerSequence();
+        ConsumerSequenceBarrier barrier = ring.newBarrier();
+
+        long seq = ring.publishEvent("evt-0");
+        assertEquals(0L, seq);
+        long available = barrier.waitFor(0L, Duration.ofSeconds(1));
+        assertEquals(0L, available);
+        assertEquals("evt-0", ring.get(0L));
+        consumer.setRelease(0L);
+        assertEquals(8L, ring.remainingCapacity());
+    }
+
+    @Test
+    void virtualThreadActorMailboxAndBatch3EndToEndPipelineWorkViaFacade() throws Exception {
+        AtomicLong clock = new AtomicLong(0L);
+        HierarchicalTokenBucket htb = ResilienceFlowKit.hierarchicalTokenBucket(
+                HtbNodeConfig.root("global", 50.0, 50.0), clock::get);
+        htb.addChild("global", new HtbNodeConfig("tenant-vip", 20.0, 50.0, 20.0, 50.0));
+
+        QuotaBurstCreditBucket credits = ResilienceFlowKit.burstCreditBucket(
+                BurstCreditConfig.of(5.0, 20.0, 50.0, 10.0), clock::get);
+        BoundedChannel<String> ingress = ResilienceFlowKit.boundedChannel(8);
+        MultiProducerRingSequencer<String> ring = ResilienceFlowKit.ringSequencer(16);
+        Sequence ringConsumer = ring.newConsumerSequence();
+        ConsumerSequenceBarrier barrier = ring.newBarrier();
+
+        try (VirtualActorSystem system = ResilienceFlowKit.virtualActorSystem()) {
+            ActorMailbox<String> worker = system.spawn("order-actor", 16, payload -> "processed:" + payload);
+
+            // Ingress -> HTB + Credit check -> BoundedChannel -> RingSequencer -> Virtual Thread Actor
+            assertTrue(htb.tryAcquire("tenant-vip", 1.0));
+            assertTrue(credits.tryAcquire(1.0));
+            assertTrue(ingress.send("order-777"));
+            ingress.close();
+
+            String msg = ingress.receive().orElseThrow();
+            ring.publishEvent(msg);
+            long available = barrier.waitFor(0L, Duration.ofSeconds(1));
+            assertEquals(0L, available);
+
+            String result = worker.<String>ask(ring.get(0L), Duration.ofSeconds(2)).get(2, TimeUnit.SECONDS);
+            ringConsumer.setRelease(0L);
+
+            assertEquals("processed:order-777", result);
+            assertTrue(system.shutdownAll(Duration.ofSeconds(2)));
+        }
     }
 }

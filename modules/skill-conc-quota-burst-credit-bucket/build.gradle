@@ -1,0 +1,1 @@
+description = 'AWS T-series style burst credit bucket rate limiter that accrues idle credits up to a max balance and falls back to baseline rate when depleted in pure Java 21'

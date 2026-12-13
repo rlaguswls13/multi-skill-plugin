@@ -2,11 +2,17 @@ package com.msp.starter.resilienceflow;
 
 import com.msp.conc.aimd.AimdConcurrencyLimiter;
 import com.msp.conc.aimd.AimdConfig;
+import com.msp.conc.channel.BoundedChannel;
+import com.msp.conc.channel.OverflowPolicy;
 import com.msp.conc.codel.CodelConfig;
 import com.msp.conc.codel.CodelQueueDropper;
+import com.msp.conc.creditbucket.BurstCreditConfig;
+import com.msp.conc.creditbucket.QuotaBurstCreditBucket;
 import com.msp.conc.decorrelatedjitter.BackoffConfig;
 import com.msp.conc.decorrelatedjitter.DecorrelatedJitterBackoff;
 import com.msp.conc.decorrelatedjitter.JitterStrategy;
+import com.msp.conc.disruptorv2.MultiProducerRingSequencer;
+import com.msp.conc.disruptorv2.WaitStrategy;
 import com.msp.conc.drr.DeficitRoundRobinScheduler;
 import com.msp.conc.fencinglock.FencingLockManager;
 import com.msp.conc.fencinglock.FencingTokenGuard;
@@ -14,10 +20,16 @@ import com.msp.conc.gradient2.Gradient2ConcurrencyLimiter;
 import com.msp.conc.gradient2.Gradient2Config;
 import com.msp.conc.hrwhash.RendezvousHasher;
 import com.msp.conc.hrwhash.WeightedNode;
+import com.msp.conc.htb.HierarchicalTokenBucket;
+import com.msp.conc.htb.HtbNodeConfig;
 import com.msp.conc.jumphash.JumpConsistentHasher;
 import com.msp.conc.jumphash.KeyHashFunction;
 import com.msp.conc.littlelaw.CapacityEstimate;
 import com.msp.conc.littlelaw.LittleLawCapacityEstimator;
+import com.msp.conc.vactor.ActorBehavior;
+import com.msp.conc.vactor.ActorConfig;
+import com.msp.conc.vactor.ActorMailbox;
+import com.msp.conc.vactor.VirtualActorSystem;
 import com.msp.conc.wfq.WeightedFairQueueScheduler;
 
 import java.time.Clock;
@@ -205,5 +217,65 @@ public final class ResilienceFlowKit {
 
     public static <T> DeficitRoundRobinScheduler<T> deficitRoundRobinScheduler() {
         return new DeficitRoundRobinScheduler<>();
+    }
+
+    // --- 11. Hierarchical Token Bucket (HTB) Multi-Tenant Traffic Shaper ---
+
+    public static HierarchicalTokenBucket hierarchicalTokenBucket(HtbNodeConfig rootConfig) {
+        return new HierarchicalTokenBucket(rootConfig);
+    }
+
+    public static HierarchicalTokenBucket hierarchicalTokenBucket(HtbNodeConfig rootConfig, LongSupplier nanoClock) {
+        return new HierarchicalTokenBucket(rootConfig, nanoClock);
+    }
+
+    // --- 12. AWS T-Series Style Quota Burst Credit Bucket ---
+
+    public static QuotaBurstCreditBucket burstCreditBucket(
+            double baselineRatePerSecond,
+            double burstRatePerSecond,
+            double maxCreditBalance,
+            double initialCreditBalance
+    ) {
+        return new QuotaBurstCreditBucket(BurstCreditConfig.of(
+                baselineRatePerSecond, burstRatePerSecond, maxCreditBalance, initialCreditBalance));
+    }
+
+    public static QuotaBurstCreditBucket burstCreditBucket(BurstCreditConfig config, LongSupplier nanoClock) {
+        return new QuotaBurstCreditBucket(config, nanoClock);
+    }
+
+    // --- 13. Go-Channel Style Bounded Backpressure Channel ---
+
+    public static <T> BoundedChannel<T> boundedChannel(int capacity) {
+        return new BoundedChannel<>(capacity);
+    }
+
+    public static <T> BoundedChannel<T> boundedChannel(int capacity, OverflowPolicy overflowPolicy) {
+        return new BoundedChannel<>(capacity, overflowPolicy);
+    }
+
+    // --- 14. Lock-Free Multi-Producer / Multi-Consumer Ring Sequencer v2 ---
+
+    public static <T> MultiProducerRingSequencer<T> ringSequencer(int powerOfTwoBufferSize) {
+        return new MultiProducerRingSequencer<>(powerOfTwoBufferSize);
+    }
+
+    public static <T> MultiProducerRingSequencer<T> ringSequencer(int powerOfTwoBufferSize, WaitStrategy waitStrategy) {
+        return new MultiProducerRingSequencer<>(powerOfTwoBufferSize, waitStrategy);
+    }
+
+    // --- 15. Java 21 Virtual Thread Actor Mailbox & System ---
+
+    public static <M> ActorMailbox<M> actorMailbox(String name, int mailboxCapacity, ActorBehavior<M> behavior) {
+        return new ActorMailbox<>(ActorConfig.of(name, mailboxCapacity), behavior);
+    }
+
+    public static <M> ActorMailbox<M> actorMailbox(ActorConfig config, ActorBehavior<M> behavior) {
+        return new ActorMailbox<>(config, behavior);
+    }
+
+    public static VirtualActorSystem virtualActorSystem() {
+        return new VirtualActorSystem();
     }
 }
