@@ -1,0 +1,1 @@
+description = 'Type-safe fluent domain object validator collecting all field violations with field path, error code, message, conditional when(...), nested validator composition, and fail-fast or collect-all modes in pure Java 21'

@@ -1,0 +1,1 @@
+description = 'Korean 5-digit postal code (01000-63644) validator with province/metro region lookup, road-name and jibun address structural validation, and whitespace/abbreviation normalization in pure Java 21'

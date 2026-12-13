@@ -14,6 +14,21 @@ import com.msp.val.crlfguard.HeaderCrlfInjectionGuard;
 import com.msp.val.decisiontable.DecisionResult;
 import com.msp.val.decisiontable.DecisionTableEngine;
 import com.msp.val.decisiontable.HitPolicy;
+import com.msp.val.fluent.FluentValidator;
+import com.msp.val.fluent.ValidationMode;
+import com.msp.val.fluent.ValidationResult;
+import com.msp.val.invariant.CrossFieldInvariantGuard;
+import com.msp.val.invariant.InvariantResult;
+import com.msp.val.kraddress.AddressValidationResult;
+import com.msp.val.kraddress.KoreanPostalAddressValidator;
+import com.msp.val.kraddress.KoreanRegion;
+import com.msp.val.kraddress.PostalCodeResult;
+import com.msp.val.krid.DriverLicenseValidationResult;
+import com.msp.val.krid.KoreanIdMaskingStyle;
+import com.msp.val.krid.KoreanPassportDriverLicenseValidator;
+import com.msp.val.krid.PassportValidationResult;
+import com.msp.val.krplate.KoreanVehiclePlateValidator;
+import com.msp.val.krplate.VehiclePlateResult;
 import com.msp.val.maskpolicy.DataMaskingPolicyEngine;
 import com.msp.val.maskpolicy.MaskingRule;
 import com.msp.val.rbac.EffectivePermissions;
@@ -209,5 +224,83 @@ public final class ValidationPolicyKit {
 
     public static <T> EvaluationNode explainSpec(Specification<T> specification, T candidate) {
         return specification.explain(candidate);
+    }
+
+    // --- 11. Fluent Domain Object Validator ---
+
+    public static <T> FluentValidator.Builder<T> fluentValidatorBuilder() {
+        return FluentValidator.builder();
+    }
+
+    public static <T> FluentValidator.Builder<T> fluentValidatorBuilder(ValidationMode mode) {
+        return FluentValidator.builder(mode);
+    }
+
+    public static <T> ValidationResult validateObject(FluentValidator<T> validator, T target) {
+        return validator.validate(target);
+    }
+
+    // --- 12. Cross-Field Invariant Guard ---
+
+    public static <T> CrossFieldInvariantGuard.Builder<T> invariantGuardBuilder() {
+        return CrossFieldInvariantGuard.builder();
+    }
+
+    public static <T> InvariantResult evaluateInvariants(CrossFieldInvariantGuard<T> guard, T target) {
+        return guard.evaluate(target);
+    }
+
+    // --- 13. Korean 5-Digit Postal Code & Address Validator ---
+
+    public static PostalCodeResult validateKoreanPostalCode(String postalCode) {
+        return KoreanPostalAddressValidator.validatePostalCode(postalCode);
+    }
+
+    public static Optional<KoreanRegion> lookupKoreanRegion(String postalCode) {
+        return KoreanPostalAddressValidator.lookupRegionByPostalCode(postalCode);
+    }
+
+    public static String normalizeKoreanAddress(String rawAddress) {
+        return KoreanPostalAddressValidator.normalizeAddress(rawAddress);
+    }
+
+    public static AddressValidationResult validateKoreanAddress(String rawAddress) {
+        return KoreanPostalAddressValidator.validateAddress(rawAddress);
+    }
+
+    public static AddressValidationResult validateKoreanAddress(String postalCode, String rawAddress) {
+        return KoreanPostalAddressValidator.validateAddressWithPostalCode(postalCode, rawAddress);
+    }
+
+    // --- 14. Korean Vehicle License Plate Validator ---
+
+    public static VehiclePlateResult validateKoreanVehiclePlate(String rawPlate) {
+        return KoreanVehiclePlateValidator.validate(rawPlate);
+    }
+
+    public static boolean isValidKoreanVehiclePlate(String rawPlate) {
+        return KoreanVehiclePlateValidator.isValid(rawPlate);
+    }
+
+    public static String normalizeKoreanVehiclePlate(String rawPlate) {
+        return KoreanVehiclePlateValidator.normalize(rawPlate);
+    }
+
+    // --- 15. Korean Passport & Driver's License Validator & Masker ---
+
+    public static PassportValidationResult validateKoreanPassport(String rawPassport) {
+        return KoreanPassportDriverLicenseValidator.validatePassport(rawPassport);
+    }
+
+    public static String maskKoreanPassport(String rawPassport, KoreanIdMaskingStyle style) {
+        return KoreanPassportDriverLicenseValidator.maskPassport(rawPassport, style);
+    }
+
+    public static DriverLicenseValidationResult validateKoreanDriverLicense(String rawLicense) {
+        return KoreanPassportDriverLicenseValidator.validateDriverLicense(rawLicense);
+    }
+
+    public static String maskKoreanDriverLicense(String rawLicense, KoreanIdMaskingStyle style) {
+        return KoreanPassportDriverLicenseValidator.maskDriverLicense(rawLicense, style);
     }
 }

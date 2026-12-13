@@ -1,0 +1,1 @@
+description = 'Declarative cross-field invariant guard validating date/number ordering, field equality/confirmation, mutual exclusion (xor), conditional requirement (requiredIf), and numeric sum/percentage constraints in pure Java 21'

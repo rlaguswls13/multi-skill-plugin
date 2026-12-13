@@ -1,10 +1,16 @@
 package com.msp.starter.fintech;
 
+import com.msp.fin.amortization.AmortizationSchedule;
+import com.msp.fin.amortization.RepaymentMethod;
+import com.msp.fin.cashflow.DatedCashFlow;
 import com.msp.fin.fxtriang.FxConversionResult;
 import com.msp.fin.fxtriang.FxSide;
 import com.msp.fin.fxtriang.FxTriangulationConverter;
+import com.msp.fin.interest.CompoundingFrequency;
+import com.msp.fin.interest.InterestResult;
 import com.msp.fin.iso4217.Iso4217CurrencyRegistry;
 import com.msp.fin.krincometax.IncomeTaxReport;
+import com.msp.fin.krseverance.SeverancePayResult;
 import com.msp.fin.krsocialins.SocialInsuranceDeduction;
 import com.msp.fin.krsocialins.SocialInsuranceRates;
 import com.msp.fin.krvat.KrVatRoundingMode;
@@ -16,12 +22,17 @@ import com.msp.fin.ledger.DoubleEntryLedger;
 import com.msp.fin.ledger.TrialBalance;
 import com.msp.fin.pointfifo.DeductionResult;
 import com.msp.fin.pointfifo.PointFifoLedger;
+import com.msp.fin.tieredpricing.PricingModel;
+import com.msp.fin.tieredpricing.PricingQuote;
+import com.msp.fin.tieredpricing.PricingTier;
 import org.junit.jupiter.api.Test;
 
 import java.math.BigDecimal;
+import java.math.RoundingMode;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.util.List;
+import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -231,5 +242,89 @@ class FintechLedgerKitTest {
                 )));
         assertTrue(ledger.trialBalance("KRW").balanced());
         assertTrue(ledger.verifyAccountingEquation("KRW"));
+    }
+
+    @Test
+    void koreanSeverancePayViaFacade() {
+        SeverancePayResult res = FintechLedgerKit.krSeverancePay(
+                LocalDate.of(2024, 1, 1),
+                LocalDate.of(2026, 1, 1),
+                9_200_000L,
+                0L,
+                0L,
+                0L
+        );
+        assertTrue(res.eligible());
+        assertEquals(731L, res.employmentDays());
+        assertEquals(6_008_219L, res.severancePay());
+    }
+
+    @Test
+    void compoundInterestAndEarViaFacade() {
+        InterestResult res = FintechLedgerKit.compoundInterest(
+                new BigDecimal("10000.00"),
+                new BigDecimal("0.06"),
+                new BigDecimal("5"),
+                CompoundingFrequency.MONTHLY,
+                2
+        );
+        assertEquals(new BigDecimal("13488.50"), res.futureValue());
+        assertEquals(new BigDecimal("0.126825"),
+                FintechLedgerKit.effectiveAnnualRate(new BigDecimal("0.12"), CompoundingFrequency.MONTHLY, 6));
+    }
+
+    @Test
+    void loanAmortizationScheduleViaFacade() {
+        AmortizationSchedule schedule = FintechLedgerKit.loanAmortizationSchedule(
+                new BigDecimal("10000000"),
+                new BigDecimal("0.06"),
+                12,
+                RepaymentMethod.EQUAL_INSTALLMENT,
+                0,
+                LocalDate.of(2026, 1, 25)
+        );
+        assertEquals(12, schedule.installments().size());
+        assertEquals(0, BigDecimal.ZERO.compareTo(schedule.installments().get(11).endingBalance()));
+        assertEquals(0, new BigDecimal("10000000").compareTo(schedule.totalPrincipal()));
+    }
+
+    @Test
+    void cashFlowNpvIrrXirrViaFacade() {
+        List<BigDecimal> cfs = List.of(
+                new BigDecimal("-1000"),
+                new BigDecimal("400"),
+                new BigDecimal("400"),
+                new BigDecimal("400")
+        );
+        BigDecimal irr = FintechLedgerKit.irr(cfs, 6);
+        assertEquals(new BigDecimal("0.097010"), irr);
+        assertEquals(new BigDecimal("0.00"), FintechLedgerKit.npv(irr, cfs, 2));
+
+        BigDecimal xirr = FintechLedgerKit.xirr(List.of(
+                DatedCashFlow.of(LocalDate.of(2025, 1, 1), "-10000"),
+                DatedCashFlow.of(LocalDate.of(2026, 1, 1), "11000")
+        ), 4);
+        assertEquals(new BigDecimal("0.1000"), xirr);
+
+        Optional<BigDecimal> payback = FintechLedgerKit.paybackPeriod(cfs, 2);
+        assertTrue(payback.isPresent());
+        assertEquals(new BigDecimal("2.50"), payback.get());
+    }
+
+    @Test
+    void tieredSaaSPricingAndVatInvoiceFlowViaFacade() {
+        List<PricingTier> tiers = List.of(
+                PricingTier.of(1, 100L, "1000"),
+                PricingTier.unbounded(101, "800")
+        );
+        PricingQuote quote = FintechLedgerKit.calculateTieredPricing(
+                PricingModel.GRADUATED, 150, tiers, 0, RoundingMode.HALF_UP);
+        // 100*1000 + 50*800 = 140,000 KRW (supply price)
+        assertEquals(new BigDecimal("140000"), quote.totalAmount());
+
+        VatBreakdown invoice = FintechLedgerKit.krVatFromExclusive(quote.totalAmount().longValueExact());
+        assertEquals(140_000L, invoice.supplyPrice());
+        assertEquals(14_000L, invoice.vatAmount());
+        assertEquals(154_000L, invoice.totalAmount());
     }
 }

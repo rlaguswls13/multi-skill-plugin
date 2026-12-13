@@ -1,10 +1,10 @@
 # 🛡️ starter-validation-policy
 
-> **Validation, Rule Engine, ABAC/RBAC Policy & Data Masking Starter Bundle — Hierarchical RBAC, ABAC PDP, NPM/Maven SemVer Range Matcher, Declarative Data Masking Policy Engine, and HTTP CRLF Injection Guard**
+> **Validation, Rule Engine, ABAC/RBAC/ReBAC Policy, Data Masking & Korean Domain Validation Starter Bundle**
 
-Zero-dependency Java 21 domain starter aggregating 10 single-purpose authorization, rule engine, validation, and compliance modules behind the unified `ValidationPolicyKit` facade.
+Zero-dependency Java 21 domain starter aggregating 15 single-purpose authorization, rule engine, domain validation, Korean compliance, and masking modules behind the unified `ValidationPolicyKit` facade.
 
-## Included Modules (Batch 1 + Batch 2)
+## Included Modules (Batch 1 + Batch 2 + Batch 3)
 - `skill-val-rbac-hierarchy-evaluator` (`com.msp.val.rbac`) — Hierarchical RBAC evaluator with transitive role inheritance, cycle protection, wildcard permissions (`orders:*`, `orders:*:read`, `*`), explicit deny precedence, and effective permission resolution
 - `skill-val-abac-policy-engine` (`com.msp.val.abac`) — Attribute-Based Access Control (ABAC) Policy Decision Point (PDP) evaluating subject/resource/action/environment predicates with `DENY_OVERRIDES`, `PERMIT_OVERRIDES`, and `FIRST_APPLICABLE` combining algorithms
 - `skill-val-semver-range-npm-matcher` (`com.msp.val.semverrange`) — NPM/Maven-style SemVer range matcher supporting `^1.2.3`, `~1.2.3`, `>=1.0.0 <2.0.0`, `1.2.x`, `*`, hyphen ranges, `||` OR unions, and `maxSatisfying(versions, range)`
@@ -15,6 +15,11 @@ Zero-dependency Java 21 domain starter aggregating 10 single-purpose authorizati
 - `skill-val-decision-table-engine` (`com.msp.val.decisiontable`) — DMN-style Decision Table engine supporting `FIRST`, `UNIQUE`, `PRIORITY`, and `COLLECT` hit policies over multi-column predicates (`eq`, `in`, `between`, `gt`, `lt`, `any`)
 - `skill-val-forward-chaining-rule-lite` (`com.msp.val.ruleengine`) — Declarative When-Then forward-chaining business rule engine with descending salience ordering, `STOP_ON_FIRST_MATCH` or `MULTI_PASS_CONVERGENCE` execution, and max-iteration loop guard
 - `skill-val-specification-pattern-dsl` (`com.msp.val.specdsl`) — Composable domain `Specification<T>` DSL (`and`, `or`, `not`, `allOf`, `anyOf`) with structured explanation trees (`explain(candidate)`, `unsatisfiedReasons()`, `formatTree()`)
+- `skill-val-fluent-object-validator` (`com.msp.val.fluent`) — Type-safe fluent `FluentValidator<T>` collecting multi-field violations with field path, error code, message, conditional `.when(...)`, nested object/collection composition, and `COLLECT_ALL`/`FAIL_FAST` modes
+- `skill-val-cross-field-invariant-guard` (`com.msp.val.invariant`) — Declarative cross-field invariant guard validating date/number ordering, field equality/inequality, mutual exclusion (`xor`), conditional requirement (`requiredIf`), and numeric sum/percentage constraints
+- `skill-val-kr-postal-address-validator` (`com.msp.val.kraddress`) — South Korean 5-digit postal code (`01000`–`63644`) validator with 17-region lookup, road-name (도로명) & jibun (지번) structural validation, and whitespace/abbreviation normalization
+- `skill-val-kr-vehicle-plate-validator` (`com.msp.val.krplate`) — South Korean 7-char old & 8-char new license plate validator supporting regional prefix plates, commercial/rental Hangul usage codes (`아/바/사/자/배`, `허/하/호`), diplomatic plates, and EV blue-plate eligibility
+- `skill-val-kr-passport-driver-license` (`com.msp.val.krid`) — South Korean passport (`M/S/R/G/D` + 8 digits & next-gen `M123A4567`) and driver's license (`지역코드/시도명-YY-XXXXXX-XX`) validator with configurable PII masking (`STANDARD`, `STRICT`, `KEEP_ENDS`)
 
 ## Gradle Dependency
 ```groovy
@@ -137,6 +142,38 @@ Specification<Integer> adult = ValidationPolicyKit.spec("Adult", age -> age >= 1
 Specification<Integer> under65 = ValidationPolicyKit.spec("Under65", age -> age < 65);
 EvaluationNode explanation = ValidationPolicyKit.explainSpec(adult.and("WorkingAge", under65), 16);
 // explanation.unsatisfiedReasons() -> ["age 16 < 18"]
+
+// --- Batch 3 Skills ---
+
+// 11. Fluent Domain Object Validator (COLLECT_ALL / FAIL_FAST + nested composition)
+FluentValidator<OrderForm> formValidator = ValidationPolicyKit.<OrderForm>fluentValidatorBuilder(ValidationMode.COLLECT_ALL)
+        .notBlank("customerName", OrderForm::customerName, "Customer name required")
+        .when(OrderForm::corporate, b -> b.notBlank("taxId", OrderForm::taxId, "Tax ID required"))
+        .nested("shipping", OrderForm::shipping, addressValidator)
+        .build();
+ValidationResult formResult = ValidationPolicyKit.validateObject(formValidator, orderForm);
+
+// 12. Cross-Field Invariant Guard (ordering, equality, xor, requiredIf, sumEquals)
+CrossFieldInvariantGuard<Booking> bookingGuard = ValidationPolicyKit.<Booking>invariantGuardBuilder()
+        .ordered("stayDates", "checkIn", Booking::checkIn, "checkOut", Booking::checkOut, false, "checkIn < checkOut")
+        .equalFields("pwMatch", "password", Booking::password, "confirm", Booking::confirm, "Passwords must match")
+        .sumEquals("paySplit", List.of("cardPct", "pointPct"), b -> List.of(b.cardPct(), b.pointPct()),
+                BigDecimal.valueOf(100), new BigDecimal("0.01"), "Split must total 100%")
+        .build();
+InvariantResult invariantResult = ValidationPolicyKit.evaluateInvariants(bookingGuard, booking);
+
+// 13. Korean 5-Digit Postal Code & Road-Name/Jibun Address Validator
+AddressValidationResult krAddr = ValidationPolicyKit.validateKoreanAddress("06236", "서울시  강남구 테헤란로 152 - 1");
+// krAddr.valid() == true, krAddr.normalizedAddress() == "서울특별시 강남구 테헤란로 152-1"
+
+// 14. Korean Vehicle License Plate Validator
+VehiclePlateResult plate = ValidationPolicyKit.validateKoreanVehiclePlate("145 허 7890");
+// plate.valid() == true, plate.format() == NEW_8_CHAR, plate.usageType() == RENTAL, plate.evEligible() == true
+
+// 15. Korean Passport & Driver's License Validator & PII Masker
+PassportValidationResult passport = ValidationPolicyKit.validateKoreanPassport("M123A4567");
+String maskedPassport = ValidationPolicyKit.maskKoreanPassport("M123A4567", KoreanIdMaskingStyle.STANDARD); // "M12******"
+String maskedLicense = ValidationPolicyKit.maskKoreanDriverLicense("서울-23-123456-01", KoreanIdMaskingStyle.KEEP_ENDS); // "11-**-****56-**"
 ```
 
 ## Standalone JAR Extraction Guide
@@ -152,5 +189,10 @@ Each skill can also be built and dropped into any Java 21 project as a standalon
 .\gradlew.bat :modules:skill-val-decision-table-engine:jar
 .\gradlew.bat :modules:skill-val-forward-chaining-rule-lite:jar
 .\gradlew.bat :modules:skill-val-specification-pattern-dsl:jar
+.\gradlew.bat :modules:skill-val-fluent-object-validator:jar
+.\gradlew.bat :modules:skill-val-cross-field-invariant-guard:jar
+.\gradlew.bat :modules:skill-val-kr-postal-address-validator:jar
+.\gradlew.bat :modules:skill-val-kr-vehicle-plate-validator:jar
+.\gradlew.bat :modules:skill-val-kr-passport-driver-license:jar
 ```
 Built JAR artifacts are placed under `modules/<skill-name>/build/libs/<skill-name>-2.0.0.jar`.
