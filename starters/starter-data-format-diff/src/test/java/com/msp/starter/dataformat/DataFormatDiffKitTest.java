@@ -1,12 +1,22 @@
 package com.msp.starter.dataformat;
 
 import com.msp.fmt.csvwriter.CsvOptions;
+import com.msp.fmt.jsonbombguard.BombGuardPolicy;
+import com.msp.fmt.jsonbombguard.GuardReport;
+import com.msp.fmt.jsonbombguard.JsonBombViolationException;
+import com.msp.fmt.jsonbombguard.ViolationType;
+import com.msp.fmt.jsondeepmerge.ArrayMergeStrategy;
+import com.msp.fmt.jsondeepmerge.DeepMergeOptions;
+import com.msp.fmt.jsondeepmerge.NullHandling;
+import com.msp.fmt.jsondupkey.DuplicateKeyReport;
 import com.msp.fmt.jsonpointer.JsonPointer;
 import com.msp.fmt.jsonsax.JsonEvent;
 import com.msp.fmt.jsonsax.JsonEventType;
 import com.msp.fmt.jsonsax.JsonSaxHandler;
 import com.msp.fmt.jsonschemagen.JsonSchemaGenerator;
 import com.msp.fmt.jsontransform.TransformSpec;
+import com.msp.fmt.yamljson.YamlDocumentWithComments;
+import com.msp.fmt.yamlmultidoc.YamlDocument;
 import org.junit.jupiter.api.Test;
 
 import java.io.IOException;
@@ -302,5 +312,121 @@ class DataFormatDiffKitTest {
         });
         assertEquals(JsonEventType.START_OBJECT, types.get(0));
         assertEquals(JsonEventType.END_OBJECT, types.get(types.size() - 1));
+    }
+
+    // --- Batch 3 Integration Tests ---
+
+    @Test
+    void deepMergesJsonWithArrayAndNullStrategiesViaFacade() {
+        String base = "{\"service\":\"billing\",\"tags\":[\"v1\",\"v2\"],\"legacy\":true}";
+        String override = "{\"tags\":[\"v2\",\"v3\"],\"legacy\":null}";
+
+        String merged = DataFormatDiffKit.deepMergeJsonString(
+                base, override,
+                DeepMergeOptions.of(ArrayMergeStrategy.UNION_DISTINCT, NullHandling.DELETE_KEY));
+        assertEquals("{\"service\":\"billing\",\"tags\":[\"v1\",\"v2\",\"v3\"]}", merged);
+    }
+
+    @Test
+    void detectsDuplicateJsonKeysIncludingUnicodeEscapesViaFacade() {
+        String payload = "{\"\\u0072ole\":\"USER\",\"role\":\"ADMIN\"}";
+        assertTrue(DataFormatDiffKit.hasDuplicateJsonKeys(payload));
+
+        DuplicateKeyReport report = DataFormatDiffKit.scanDuplicateJsonKeys(payload);
+        assertEquals(1, report.findings().size());
+        assertEquals("/role", report.findings().get(0).jsonPointer());
+    }
+
+    @Test
+    void guardsAgainstJsonDepthAndSizeBombsViaFacade() {
+        BombGuardPolicy strict = BombGuardPolicy.builder().maxDepth(4).maxArrayLength(3).build();
+        GuardReport deepBomb = DataFormatDiffKit.inspectJsonBomb("[[[[[]]]]]", strict);
+        assertFalse(deepBomb.safe());
+        assertEquals(ViolationType.MAX_DEPTH_EXCEEDED, deepBomb.violations().get(0).type());
+
+        JsonBombViolationException ex = assertThrows(
+                JsonBombViolationException.class,
+                () -> DataFormatDiffKit.guardAndParseJson("[1,2,3,4]", strict));
+        assertEquals(ViolationType.MAX_ARRAY_LENGTH_EXCEEDED, ex.primaryViolation());
+    }
+
+    @Test
+    @SuppressWarnings("unchecked")
+    void splitsMultiDocYamlAndResolvesAnchorsAndMergeKeysViaFacade() {
+        String stream = """
+                ---
+                defaults: &def
+                  timeout: 30
+                  retries: 2
+                service:
+                  <<: *def
+                  retries: 5
+                ---
+                kind: Ingress
+                hosts:
+                  - api.example.com
+                """;
+        List<YamlDocument> docs = DataFormatDiffKit.splitAndResolveYaml(stream);
+        assertEquals(2, docs.size());
+        Map<String, Object> doc0 = (Map<String, Object>) docs.get(0).resolved();
+        Map<String, Object> service = (Map<String, Object>) doc0.get("service");
+        assertEquals(30L, service.get("timeout"));
+        assertEquals(5L, service.get("retries"));
+
+        String mergedBack = DataFormatDiffKit.mergeYamlDocuments(DataFormatDiffKit.splitYamlDocuments(stream));
+        assertEquals(2, DataFormatDiffKit.splitYamlDocuments(mergedBack).size());
+    }
+
+    @Test
+    void convertsYamlAndJsonBidirectionallyWithCommentPreservationViaFacade() {
+        String yaml = """
+                # Service config
+
+                service: gateway # public edge
+                port: 8443
+                tls: true
+                """;
+        YamlDocumentWithComments parsed = DataFormatDiffKit.parseYamlWithComments(yaml);
+        assertEquals(2, parsed.comments().size());
+
+        String compactJson = DataFormatDiffKit.yamlToJson(yaml, false);
+        assertEquals("{\"service\":\"gateway\",\"port\":8443,\"tls\":true}", compactJson);
+
+        String backToYaml = DataFormatDiffKit.toYamlWithComments(parsed.value(), parsed.comments());
+        assertTrue(backToYaml.contains("# Service config"));
+        assertTrue(backToYaml.contains("service: gateway # public edge"));
+        assertEquals(compactJson, DataFormatDiffKit.yamlToJson(backToYaml, false));
+    }
+
+    @Test
+    @SuppressWarnings("unchecked")
+    void executesEndToEndBatch3SecurityGateYamlConversionAndDeepMergePipeline() {
+        // 1. Split multi-doc YAML with anchors and convert doc 0 to JSON
+        String multiYaml = """
+                ---
+                base: &base
+                  retries: 3
+                  tags: [core]
+                app:
+                  <<: *base
+                  name: ledger
+                """;
+        List<Object> docs = DataFormatDiffKit.parseAllYamlDocuments(multiYaml);
+        Map<String, Object> resolved = (Map<String, Object>) docs.get(0);
+        String resolvedJson = DataFormatDiffKit.yamlToJson(DataFormatDiffKit.toYamlWithComments(resolved, List.of()), false);
+
+        // 2. Security gate: no duplicate keys + within bomb limits
+        DataFormatDiffKit.assertNoDuplicateJsonKeys(resolvedJson);
+        assertTrue(DataFormatDiffKit.inspectJsonBomb(resolvedJson, BombGuardPolicy.strict()).safe());
+
+        // 3. Deep merge prod override with UNION_DISTINCT array strategy
+        String mergedJson = DataFormatDiffKit.deepMergeJsonString(
+                resolvedJson,
+                "{\"app\":{\"tags\":[\"core\",\"prod\"]}}",
+                DeepMergeOptions.of(ArrayMergeStrategy.UNION_DISTINCT, NullHandling.IGNORE_NULL));
+        Map<String, Object> parsed = (Map<String, Object>) DataFormatDiffKit.guardAndParseJson(
+                mergedJson, BombGuardPolicy.strict());
+        Map<String, Object> app = (Map<String, Object>) parsed.get("app");
+        assertEquals(List.of("core", "prod"), app.get("tags"));
     }
 }

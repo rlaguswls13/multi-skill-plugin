@@ -1,0 +1,1 @@
+description = 'Security-focused streaming lexical/structural JSON duplicate key detector reporting RFC 6901 JSON Pointer paths, line/column offsets, and conflicting values in pure Java 21'

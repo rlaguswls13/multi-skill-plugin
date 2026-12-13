@@ -6,6 +6,13 @@ import com.msp.fmt.csvwriter.CsvWriter;
 import com.msp.fmt.hocon.HoconParser;
 import com.msp.fmt.jcs.JcsCanonicalizer;
 import com.msp.fmt.json5.Json5Parser;
+import com.msp.fmt.jsonbombguard.BombGuardPolicy;
+import com.msp.fmt.jsonbombguard.GuardReport;
+import com.msp.fmt.jsonbombguard.JsonBombGuard;
+import com.msp.fmt.jsondeepmerge.DeepMergeOptions;
+import com.msp.fmt.jsondeepmerge.JsonDeepMerger;
+import com.msp.fmt.jsondupkey.DuplicateKeyReport;
+import com.msp.fmt.jsondupkey.JsonDuplicateKeyDetector;
 import com.msp.fmt.jsonmerge.JsonMergePatch;
 import com.msp.fmt.jsonpointer.JsonPointer;
 import com.msp.fmt.jsonsax.JsonEvent;
@@ -17,6 +24,11 @@ import com.msp.fmt.jsontransform.JsonTransformer;
 import com.msp.fmt.jsontransform.TransformSpec;
 import com.msp.fmt.toml.TomlParser;
 import com.msp.fmt.toml.TomlWriter;
+import com.msp.fmt.yamljson.YamlComment;
+import com.msp.fmt.yamljson.YamlDocumentWithComments;
+import com.msp.fmt.yamljson.YamlJsonConverter;
+import com.msp.fmt.yamlmultidoc.YamlDocument;
+import com.msp.fmt.yamlmultidoc.YamlMultiDocSplitter;
 
 import java.io.IOException;
 import java.io.Reader;
@@ -177,5 +189,99 @@ public final class DataFormatDiffKit {
 
     public static Map<String, Object> shiftJson(Map<String, Object> input, Map<String, Object> shiftSpec) {
         return JsonTransformer.shift(input, shiftSpec);
+    }
+
+    // --- 11. Strategy-Based JSON Deep Merger (Batch 3) ---
+
+    public static Map<String, Object> deepMergeJson(
+            Map<String, Object> base,
+            Map<String, Object> override,
+            DeepMergeOptions options) {
+        return JsonDeepMerger.merge(base, override, options);
+    }
+
+    public static Map<String, Object> deepMergeJsonAll(
+            List<Map<String, Object>> layers,
+            DeepMergeOptions options) {
+        return JsonDeepMerger.mergeAll(layers, options);
+    }
+
+    public static String deepMergeJsonString(
+            String baseJson,
+            String overrideJson,
+            DeepMergeOptions options) {
+        return JsonDeepMerger.mergeJson(baseJson, overrideJson, options);
+    }
+
+    // --- 12. JSON Duplicate Key Detector (Batch 3) ---
+
+    public static DuplicateKeyReport scanDuplicateJsonKeys(String json) {
+        return JsonDuplicateKeyDetector.scan(json);
+    }
+
+    public static boolean hasDuplicateJsonKeys(String json) {
+        return JsonDuplicateKeyDetector.hasDuplicateKeys(json);
+    }
+
+    public static void assertNoDuplicateJsonKeys(String json) {
+        JsonDuplicateKeyDetector.assertNoDuplicates(json);
+    }
+
+    // --- 13. JSON Depth & Size Bomb Guard (Batch 3) ---
+
+    public static GuardReport inspectJsonBomb(String json, BombGuardPolicy policy) {
+        return JsonBombGuard.inspect(json, policy);
+    }
+
+    public static GuardReport inspectJsonBomb(byte[] utf8Bytes, BombGuardPolicy policy) {
+        return JsonBombGuard.inspect(utf8Bytes, policy);
+    }
+
+    public static Object guardAndParseJson(String json, BombGuardPolicy policy) {
+        return JsonBombGuard.guardAndParse(json, policy);
+    }
+
+    public static Object guardAndParseJson(byte[] utf8Bytes, BombGuardPolicy policy) {
+        return JsonBombGuard.guardAndParse(utf8Bytes, policy);
+    }
+
+    // --- 14. YAML Multi-Document Splitter & Anchor Resolver (Batch 3) ---
+
+    public static List<String> splitYamlDocuments(String yamlStream) {
+        return YamlMultiDocSplitter.splitRaw(yamlStream);
+    }
+
+    public static String mergeYamlDocuments(List<String> documents) {
+        return YamlMultiDocSplitter.mergeRaw(documents);
+    }
+
+    public static List<Object> parseAllYamlDocuments(String yamlStream) {
+        return YamlMultiDocSplitter.parseAll(yamlStream);
+    }
+
+    public static List<YamlDocument> splitAndResolveYaml(String yamlStream) {
+        return YamlMultiDocSplitter.splitAndResolve(yamlStream);
+    }
+
+    // --- 15. Bidirectional YAML <-> JSON Converter (Batch 3) ---
+
+    public static String yamlToJson(String yaml) {
+        return YamlJsonConverter.yamlToJson(yaml);
+    }
+
+    public static String yamlToJson(String yaml, boolean pretty) {
+        return YamlJsonConverter.yamlToJson(yaml, pretty);
+    }
+
+    public static String jsonToYaml(String json) {
+        return YamlJsonConverter.jsonToYaml(json);
+    }
+
+    public static YamlDocumentWithComments parseYamlWithComments(String yaml) {
+        return YamlJsonConverter.parseYamlWithComments(yaml);
+    }
+
+    public static String toYamlWithComments(Object value, List<YamlComment> comments) {
+        return YamlJsonConverter.toYamlWithComments(value, comments);
     }
 }
