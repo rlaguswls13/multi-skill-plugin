@@ -12,20 +12,30 @@ import com.msp.http.cachecontrol.CacheControlEvaluator;
 import com.msp.http.cachecontrol.CacheFreshnessResult;
 import com.msp.http.contentdisp.ContentDisposition;
 import com.msp.http.contentrange.ContentRange;
+import com.msp.http.graphqlguard.GraphQlGuardDecision;
+import com.msp.http.graphqlguard.GraphQlGuardPolicy;
+import com.msp.http.graphqlguard.GraphQlQueryAnalyzer;
+import com.msp.http.graphqlguard.GraphQlQueryMetrics;
 import com.msp.http.idempotency.IdempotencyKeyManager;
 import com.msp.http.prefer.PreferHeader;
 import com.msp.http.prefer.PreferenceAppliedHeader;
+import com.msp.http.ratelimitheader.RateLimitHeaders;
+import com.msp.http.ratelimitheader.RateLimitPolicy;
+import com.msp.http.retryafter.RetryAfterHeader;
+import com.msp.http.sunset.ApiLifecycleHeaders;
 import com.msp.http.traceparent.TraceContext;
 import com.msp.http.traceparent.TraceParent;
 import com.msp.http.traceparent.TraceState;
 import com.msp.http.varykey.CacheKeyResult;
 import com.msp.http.varykey.VaryCacheKeyBuilder;
 import com.msp.http.varykey.VaryHeader;
+import com.msp.http.webhookreplay.WebhookReplayWindowGuard;
 import com.msp.http.webhooksig.WebhookSignatureVerifier;
 import com.msp.http.webhooksig.WebhookVerificationResult;
 
 import java.time.Clock;
 import java.time.Duration;
+import java.time.Instant;
 import java.util.Collection;
 import java.util.List;
 import java.util.Map;
@@ -259,5 +269,84 @@ public final class HttpProtocolKit {
 
     public static PreferenceAppliedHeader parsePreferenceApplied(String headerValue) {
         return PreferenceAppliedHeader.parse(headerValue);
+    }
+
+    // ==================== 11. RFC 9110 Retry-After ====================
+
+    public static RetryAfterHeader parseRetryAfter(String headerValue) {
+        return RetryAfterHeader.parse(headerValue);
+    }
+
+    public static RetryAfterHeader retryAfterSeconds(long delaySeconds) {
+        return RetryAfterHeader.ofDelaySeconds(delaySeconds);
+    }
+
+    public static RetryAfterHeader retryAfterHttpDate(Instant retryAt) {
+        return RetryAfterHeader.ofHttpDate(retryAt);
+    }
+
+    public static Duration computeRetryAfterWait(String headerValue, Clock clock, Duration maxWait) {
+        return RetryAfterHeader.parse(headerValue).computeWaitDuration(clock, maxWait);
+    }
+
+    // ==================== 12. RFC 8594 Sunset & Deprecation ====================
+
+    public static ApiLifecycleHeaders.Builder apiLifecycleBuilder() {
+        return ApiLifecycleHeaders.builder();
+    }
+
+    public static ApiLifecycleHeaders parseApiLifecycle(Map<String, String> headers) {
+        return ApiLifecycleHeaders.parse(headers);
+    }
+
+    public static String formatSunsetLink(String migrationDocsUrl) {
+        return ApiLifecycleHeaders.formatSunsetLink(migrationDocsUrl);
+    }
+
+    // ==================== 13. IETF RateLimit & Legacy X-RateLimit-* ====================
+
+    public static RateLimitHeaders.Builder rateLimitHeadersBuilder() {
+        return RateLimitHeaders.builder();
+    }
+
+    public static RateLimitHeaders parseRateLimitHeaders(Map<String, String> headers) {
+        return RateLimitHeaders.parse(headers);
+    }
+
+    public static List<RateLimitPolicy> parseRateLimitPolicy(String policyHeader) {
+        return RateLimitPolicy.parseAll(policyHeader);
+    }
+
+    // ==================== 14. Webhook Replay Window Guard ====================
+
+    public static WebhookReplayWindowGuard newWebhookReplayGuard(Duration tolerance, Clock clock) {
+        return new WebhookReplayWindowGuard(tolerance, clock);
+    }
+
+    public static WebhookReplayWindowGuard newWebhookReplayGuard(
+            Duration tolerance,
+            Duration cacheTtl,
+            int maxEntries,
+            Clock clock
+    ) {
+        return new WebhookReplayWindowGuard(tolerance, cacheTtl, maxEntries, clock);
+    }
+
+    // ==================== 15. GraphQL Query Lite Guard ====================
+
+    public static GraphQlQueryMetrics analyzeGraphQlQuery(String query) {
+        return GraphQlQueryAnalyzer.analyze(query);
+    }
+
+    public static GraphQlGuardDecision evaluateGraphQlQuery(String query) {
+        return GraphQlQueryAnalyzer.evaluate(query);
+    }
+
+    public static GraphQlGuardDecision evaluateGraphQlQuery(String query, GraphQlGuardPolicy policy) {
+        return GraphQlQueryAnalyzer.evaluate(query, policy);
+    }
+
+    public static GraphQlGuardPolicy.Builder graphQlGuardPolicyBuilder() {
+        return GraphQlGuardPolicy.builder();
     }
 }

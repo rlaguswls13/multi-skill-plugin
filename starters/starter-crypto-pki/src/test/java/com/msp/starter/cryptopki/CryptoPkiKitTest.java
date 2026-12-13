@@ -3,6 +3,7 @@ package com.msp.starter.cryptopki;
 import com.msp.crypto.aesgcmsiv.AesGcmSivCiphertext;
 import com.msp.crypto.apikey.ApiKeyValidationResult;
 import com.msp.crypto.apikey.ChecksumAlgorithm;
+import com.msp.crypto.csr.Pkcs10Csr;
 import com.msp.crypto.envelope.EncryptedEnvelope;
 import com.msp.crypto.envelope.InMemoryAesGcmKeyWrappingProvider;
 import com.msp.crypto.hotp.HotpAlgorithm;
@@ -12,16 +13,36 @@ import com.msp.crypto.merkle.MerkleProof;
 import com.msp.crypto.merkle.MerkleTree;
 import com.msp.crypto.pbkdf2.Pbkdf2Config;
 import com.msp.crypto.shamir.Share;
+import com.msp.crypto.sshkey.SshAuthorizedKey;
+import com.msp.crypto.sshkey.SshKeyType;
 import com.msp.crypto.webauthn.AuthenticatorData;
 import com.msp.crypto.webauthn.AuthenticatorFlags;
+import com.msp.crypto.x509chain.ChainVerificationResult;
+import com.msp.crypto.x509san.ExtractedSans;
 import org.junit.jupiter.api.Test;
 
+import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
+import java.math.BigInteger;
+import java.net.InetAddress;
 import java.nio.ByteBuffer;
 import java.nio.charset.StandardCharsets;
+import java.security.KeyPair;
+import java.security.KeyPairGenerator;
 import java.security.MessageDigest;
+import java.security.PrivateKey;
+import java.security.PublicKey;
+import java.security.Signature;
+import java.security.cert.CertificateFactory;
+import java.security.cert.X509Certificate;
+import java.security.interfaces.RSAPrivateKey;
+import java.security.interfaces.RSAPublicKey;
+import java.time.Clock;
+import java.time.Instant;
+import java.time.ZoneOffset;
 import java.util.HexFormat;
 import java.util.List;
+import java.util.Set;
 import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -209,5 +230,181 @@ class CryptoPkiKitTest {
         assertEquals(
                 UUID.fromString("f8a011f3-8c0a-4d15-8006-17111f9edc7d"),
                 parsed.attestedCredentialData().orElseThrow().aaguidUuid());
+    }
+
+    @Test
+    void pemPkcs1AndPkcs8ConversionThroughFacade() throws Exception {
+        KeyPairGenerator kpg = KeyPairGenerator.getInstance("RSA");
+        kpg.initialize(2048);
+        KeyPair kp = kpg.generateKeyPair();
+
+        String pkcs1Priv = CryptoPkiKit.toPkcs1Pem((RSAPrivateKey) kp.getPrivate());
+        assertTrue(pkcs1Priv.startsWith("-----BEGIN RSA PRIVATE KEY-----\n"));
+        String pkcs8Priv = CryptoPkiKit.pkcs1PrivatePemToPkcs8Pem(pkcs1Priv);
+        assertTrue(pkcs8Priv.startsWith("-----BEGIN PRIVATE KEY-----\n"));
+        assertEquals(pkcs1Priv, CryptoPkiKit.pkcs8PrivatePemToPkcs1Pem(pkcs8Priv));
+
+        PrivateKey restoredPriv = CryptoPkiKit.parsePemPrivateKey(pkcs1Priv);
+        assertArrayEquals(kp.getPrivate().getEncoded(), restoredPriv.getEncoded());
+
+        String pkcs1Pub = CryptoPkiKit.toPkcs1Pem((RSAPublicKey) kp.getPublic());
+        String spkiPub = CryptoPkiKit.pkcs1PublicPemToPkcs8Pem(pkcs1Pub);
+        PublicKey restoredPub = CryptoPkiKit.parsePemPublicKey(spkiPub);
+        assertArrayEquals(kp.getPublic().getEncoded(), restoredPub.getEncoded());
+    }
+
+    @Test
+    void pkcs10CsrBuildAndVerifyThroughFacade() throws Exception {
+        KeyPairGenerator kpg = KeyPairGenerator.getInstance("EC");
+        kpg.initialize(256);
+        KeyPair kp = kpg.generateKeyPair();
+
+        Pkcs10Csr csr = CryptoPkiKit.csrBuilder()
+                .commonName("mtls.example.com")
+                .organization("MSP Security")
+                .country("KR")
+                .addSanDns("mtls.example.com")
+                .addSanDns("*.mtls.example.com")
+                .addSanIp("10.10.0.1")
+                .build(kp);
+
+        assertTrue(CryptoPkiKit.verifyCsrDer(csr.der()));
+        assertTrue(CryptoPkiKit.verifyCsrPem(csr.pem()));
+        assertEquals("SHA256withECDSA", csr.signatureAlgorithm());
+    }
+
+    @Test
+    void x509ChainVerifyThroughFacade() throws Exception {
+        KeyPairGenerator kpg = KeyPairGenerator.getInstance("EC");
+        kpg.initialize(256);
+        KeyPair rootKp = kpg.generateKeyPair();
+        KeyPair leafKp = kpg.generateKeyPair();
+
+        X509Certificate root = issueTestCert("MSP Root CA", rootKp, "MSP Root CA", rootKp.getPrivate(),
+                BigInteger.ONE, true, List.of(), List.of());
+        X509Certificate leaf = issueTestCert("svc.example.com", leafKp, "MSP Root CA", rootKp.getPrivate(),
+                BigInteger.TWO, false, List.of("*.svc.example.com", "svc.example.com"), List.of("10.0.1.5"));
+
+        Clock fixedClock = Clock.fixed(Instant.parse("2026-06-15T00:00:00Z"), ZoneOffset.UTC);
+        ChainVerificationResult res = CryptoPkiKit.verifyX509Chain(
+                List.of(root, leaf), Set.of(root), "api.svc.example.com", fixedClock);
+
+        assertTrue(res.valid(), "Unexpected errors: " + res.errors());
+        assertEquals(List.of(leaf, root), res.orderedChain());
+    }
+
+    @Test
+    void x509SanExtractorAndRfc6125MatcherThroughFacade() throws Exception {
+        KeyPairGenerator kpg = KeyPairGenerator.getInstance("EC");
+        kpg.initialize(256);
+        KeyPair kp = kpg.generateKeyPair();
+
+        X509Certificate cert = issueTestCert("edge.example.com", kp, "edge.example.com", kp.getPrivate(),
+                BigInteger.TEN, false, List.of("*.edge.example.com"), List.of("192.168.50.1"));
+
+        ExtractedSans sans = CryptoPkiKit.extractX509Sans(cert);
+        assertEquals(List.of("*.edge.example.com"), sans.dnsNames());
+        assertEquals(List.of("192.168.50.1"), sans.ipAddresses());
+        assertTrue(CryptoPkiKit.matchesX509Hostname(cert, "node1.edge.example.com"));
+        assertFalse(CryptoPkiKit.matchesX509Hostname(cert, "a.b.edge.example.com"));
+        assertTrue(CryptoPkiKit.matchesRfc6125Pattern("*.example.com", "api.example.com"));
+    }
+
+    @Test
+    void sshAuthorizedKeysParseAndConvertThroughFacade() throws Exception {
+        KeyPairGenerator edGen = KeyPairGenerator.getInstance("Ed25519");
+        KeyPair edKp = edGen.generateKeyPair();
+
+        String line = "from=\"10.0.0.0/8\",no-pty " + CryptoPkiKit.formatSshPublicKey(edKp.getPublic(), "ops@bastion");
+        SshAuthorizedKey parsed = CryptoPkiKit.parseSshAuthorizedKey(line).orElseThrow();
+
+        assertEquals(SshKeyType.SSH_ED25519, parsed.keyType());
+        assertEquals("10.0.0.0/8", parsed.options().get("from"));
+        assertEquals("ops@bastion", parsed.comment());
+        assertTrue(parsed.sha256Fingerprint().startsWith("SHA256:"));
+
+        PublicKey restored = CryptoPkiKit.sshKeyToPublicKey(parsed);
+        assertArrayEquals(edKp.getPublic().getEncoded(), restored.getEncoded());
+    }
+
+    // --- Minimal pure-Java DER X.509 v3 helper for starter integration tests ---
+
+    private static X509Certificate issueTestCert(
+            String subjectCn, KeyPair subjectKp, String issuerCn, PrivateKey issuerKey,
+            BigInteger serial, boolean isCa, List<String> dns, List<String> ips) throws Exception {
+        byte[] sigAlg = seq(tlv(0x06, new byte[]{0x2a, (byte) 0x86, 0x48, (byte) 0xce, 0x3d, 0x04, 0x03, 0x02}));
+        byte[] validity = seq(
+                tlv(0x18, "20250101000000Z".getBytes(StandardCharsets.US_ASCII)),
+                tlv(0x18, "20350101000000Z".getBytes(StandardCharsets.US_ASCII)));
+
+        ByteArrayOutputStream tbs = new ByteArrayOutputStream();
+        tbs.writeBytes(tlv(0xA0, tlv(0x02, BigInteger.TWO.toByteArray())));
+        tbs.writeBytes(tlv(0x02, serial.toByteArray()));
+        tbs.writeBytes(sigAlg);
+        tbs.writeBytes(cnName(issuerCn));
+        tbs.writeBytes(validity);
+        tbs.writeBytes(cnName(subjectCn));
+        tbs.writeBytes(subjectKp.getPublic().getEncoded());
+
+        ByteArrayOutputStream exts = new ByteArrayOutputStream();
+        if (isCa) {
+            exts.writeBytes(seq(
+                    tlv(0x06, new byte[]{0x55, 0x1d, 0x13}),
+                    new byte[]{0x01, 0x01, (byte) 0xFF},
+                    tlv(0x04, seq(new byte[]{0x01, 0x01, (byte) 0xFF}))));
+        }
+        if (!dns.isEmpty() || !ips.isEmpty()) {
+            ByteArrayOutputStream gn = new ByteArrayOutputStream();
+            for (String d : dns) gn.writeBytes(tlv(0x82, d.getBytes(StandardCharsets.US_ASCII)));
+            for (String ip : ips) gn.writeBytes(tlv(0x87, InetAddress.getByName(ip).getAddress()));
+            exts.writeBytes(seq(
+                    tlv(0x06, new byte[]{0x55, 0x1d, 0x11}),
+                    tlv(0x04, tlv(0x30, gn.toByteArray()))));
+        }
+        if (exts.size() > 0) {
+            tbs.writeBytes(tlv(0xA3, tlv(0x30, exts.toByteArray())));
+        }
+
+        byte[] tbsDer = tlv(0x30, tbs.toByteArray());
+        Signature sig = Signature.getInstance("SHA256withECDSA");
+        sig.initSign(issuerKey);
+        sig.update(tbsDer);
+        byte[] sigBytes = sig.sign();
+        byte[] bitString = new byte[sigBytes.length + 1];
+        System.arraycopy(sigBytes, 0, bitString, 1, sigBytes.length);
+
+        byte[] certDer = seq(tbsDer, sigAlg, tlv(0x03, bitString));
+        return (X509Certificate) CertificateFactory.getInstance("X.509")
+                .generateCertificate(new ByteArrayInputStream(certDer));
+    }
+
+    private static byte[] cnName(String cn) {
+        return seq(tlv(0x31, seq(
+                tlv(0x06, new byte[]{0x55, 0x04, 0x03}),
+                tlv(0x0C, cn.getBytes(StandardCharsets.UTF_8)))));
+    }
+
+    private static byte[] seq(byte[]... parts) {
+        ByteArrayOutputStream out = new ByteArrayOutputStream();
+        for (byte[] p : parts) out.writeBytes(p);
+        return tlv(0x30, out.toByteArray());
+    }
+
+    private static byte[] tlv(int tag, byte[] content) {
+        ByteArrayOutputStream out = new ByteArrayOutputStream(content.length + 5);
+        out.write(tag);
+        int len = content.length;
+        if (len < 128) {
+            out.write(len);
+        } else if (len <= 0xFF) {
+            out.write(0x81);
+            out.write(len);
+        } else {
+            out.write(0x82);
+            out.write((len >> 8) & 0xFF);
+            out.write(len & 0xFF);
+        }
+        out.writeBytes(content);
+        return out.toByteArray();
     }
 }

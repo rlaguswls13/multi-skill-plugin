@@ -8,6 +8,8 @@ import com.msp.crypto.apikey.ParsedApiKey;
 import com.msp.crypto.apikey.PrefixedApiKeyGenerator;
 import com.msp.crypto.chacha20.ChaCha20Envelope;
 import com.msp.crypto.chacha20.ChaCha20Poly1305Codec;
+import com.msp.crypto.csr.Pkcs10Csr;
+import com.msp.crypto.csr.Pkcs10CsrBuilder;
 import com.msp.crypto.envelope.EncryptedEnvelope;
 import com.msp.crypto.envelope.EnvelopeEncryptionEngine;
 import com.msp.crypto.envelope.InMemoryAesGcmKeyWrappingProvider;
@@ -22,14 +24,29 @@ import com.msp.crypto.merkle.MerkleTree;
 import com.msp.crypto.pbkdf2.Pbkdf2CalibrationResult;
 import com.msp.crypto.pbkdf2.Pbkdf2Config;
 import com.msp.crypto.pbkdf2.Pbkdf2TunedHasher;
+import com.msp.crypto.pemconv.PemBlock;
+import com.msp.crypto.pemconv.PemPkcsConverter;
 import com.msp.crypto.shamir.ShamirSecretSharing;
 import com.msp.crypto.shamir.Share;
+import com.msp.crypto.sshkey.SshAuthorizedKey;
+import com.msp.crypto.sshkey.SshAuthorizedKeyParser;
 import com.msp.crypto.webauthn.AuthenticatorData;
 import com.msp.crypto.webauthn.AuthenticatorDataParser;
+import com.msp.crypto.x509chain.ChainVerificationResult;
+import com.msp.crypto.x509chain.X509ChainVerifier;
+import com.msp.crypto.x509san.ExtractedSans;
+import com.msp.crypto.x509san.X509SanExtractor;
 
 import java.security.GeneralSecurityException;
+import java.security.PrivateKey;
+import java.security.PublicKey;
+import java.security.cert.X509Certificate;
+import java.security.interfaces.RSAPrivateKey;
+import java.security.interfaces.RSAPublicKey;
+import java.time.Clock;
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;
 
 /**
  * Unified Facade Kit for {@code starter-crypto-pki}.
@@ -269,5 +286,115 @@ public final class CryptoPkiKit {
 
     public static AuthenticatorData parseWebAuthnAuthenticatorDataBase64Url(String base64UrlAuthData) {
         return AuthenticatorDataParser.parseBase64Url(base64UrlAuthData);
+    }
+
+    // -------------------------------------------------------------------------
+    // 11. PEM/DER PKCS#1 <-> PKCS#8 Converter
+    // -------------------------------------------------------------------------
+
+    public static String pkcs1PrivatePemToPkcs8Pem(String pkcs1Pem) {
+        return PemPkcsConverter.pkcs1PrivatePemToPkcs8Pem(pkcs1Pem);
+    }
+
+    public static String pkcs8PrivatePemToPkcs1Pem(String pkcs8Pem) {
+        return PemPkcsConverter.pkcs8PrivatePemToPkcs1Pem(pkcs8Pem);
+    }
+
+    public static String pkcs1PublicPemToPkcs8Pem(String pkcs1PublicPem) {
+        return PemPkcsConverter.pkcs1PublicPemToPkcs8Pem(pkcs1PublicPem);
+    }
+
+    public static String pkcs8PublicPemToPkcs1Pem(String spkiPem) {
+        return PemPkcsConverter.pkcs8PublicPemToPkcs1Pem(spkiPem);
+    }
+
+    public static String toPkcs1Pem(RSAPrivateKey privateKey) {
+        return PemPkcsConverter.toPkcs1Pem(privateKey);
+    }
+
+    public static String toPkcs1Pem(RSAPublicKey publicKey) {
+        return PemPkcsConverter.toPkcs1Pem(publicKey);
+    }
+
+    public static PrivateKey parsePemPrivateKey(String pem) throws GeneralSecurityException {
+        return PemPkcsConverter.parsePrivateKey(pem);
+    }
+
+    public static PublicKey parsePemPublicKey(String pem) throws GeneralSecurityException {
+        return PemPkcsConverter.parsePublicKey(pem);
+    }
+
+    public static PemBlock decodePem(String pem) {
+        return PemPkcsConverter.decodePem(pem);
+    }
+
+    // -------------------------------------------------------------------------
+    // 12. PKCS#10 X.509 Certificate Signing Request (CSR) Builder
+    // -------------------------------------------------------------------------
+
+    public static Pkcs10CsrBuilder csrBuilder() {
+        return Pkcs10CsrBuilder.builder();
+    }
+
+    public static boolean verifyCsrDer(byte[] csrDer) {
+        return Pkcs10CsrBuilder.verify(csrDer);
+    }
+
+    public static boolean verifyCsrPem(String csrPem) {
+        return Pkcs10CsrBuilder.verifyPem(csrPem);
+    }
+
+    // -------------------------------------------------------------------------
+    // 13. X.509 Certificate Chain Orderer & Verifier
+    // -------------------------------------------------------------------------
+
+    public static List<X509Certificate> orderX509Chain(List<X509Certificate> certificates) {
+        return new X509ChainVerifier().orderChain(certificates);
+    }
+
+    public static ChainVerificationResult verifyX509Chain(
+            List<X509Certificate> chain, Set<X509Certificate> trustAnchors, String expectedHostname) {
+        return new X509ChainVerifier().verify(chain, trustAnchors, expectedHostname);
+    }
+
+    public static ChainVerificationResult verifyX509Chain(
+            List<X509Certificate> chain, Set<X509Certificate> trustAnchors, String expectedHostname, Clock clock) {
+        return new X509ChainVerifier(clock).verify(chain, trustAnchors, expectedHostname);
+    }
+
+    // -------------------------------------------------------------------------
+    // 14. X.509 Subject Alternative Name (SAN) Extractor & RFC 6125 Matcher
+    // -------------------------------------------------------------------------
+
+    public static ExtractedSans extractX509Sans(X509Certificate certificate) {
+        return X509SanExtractor.extract(certificate);
+    }
+
+    public static boolean matchesX509Hostname(X509Certificate certificate, String hostname) {
+        return X509SanExtractor.matchesHostname(certificate, hostname);
+    }
+
+    public static boolean matchesRfc6125Pattern(String pattern, String hostname) {
+        return X509SanExtractor.matchesRfc6125Pattern(pattern, hostname);
+    }
+
+    // -------------------------------------------------------------------------
+    // 15. OpenSSH authorized_keys Parser & Fingerprint Calculator
+    // -------------------------------------------------------------------------
+
+    public static Optional<SshAuthorizedKey> parseSshAuthorizedKey(String line) {
+        return SshAuthorizedKeyParser.parseLine(line);
+    }
+
+    public static List<SshAuthorizedKey> parseSshAuthorizedKeysFile(String content) {
+        return SshAuthorizedKeyParser.parseFile(content);
+    }
+
+    public static PublicKey sshKeyToPublicKey(SshAuthorizedKey key) throws GeneralSecurityException {
+        return SshAuthorizedKeyParser.toPublicKey(key);
+    }
+
+    public static String formatSshPublicKey(PublicKey publicKey, String comment) {
+        return SshAuthorizedKeyParser.formatPublicKey(publicKey, comment);
     }
 }

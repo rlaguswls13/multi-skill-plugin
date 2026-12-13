@@ -2,7 +2,7 @@
 
 > **HTTP & Web Protocol Starter Bundle — RFC 9111 Cache-Control, RFC 9110 Accept-Language, IETF Idempotency-Key, Multi-Provider Webhook Signatures (GitHub/Stripe/Slack), and W3C Trace Context**
 
-Zero-dependency Java 21 domain starter aggregating **10 production-grade HTTP protocol modules** (Batch 1 + Batch 2) behind the unified `HttpProtocolKit` facade.
+Zero-dependency Java 21 domain starter aggregating **15 production-grade HTTP protocol modules** (Batch 1 + Batch 2 + Batch 3) behind the unified `HttpProtocolKit` facade.
 
 ## Included Modules
 
@@ -23,6 +23,15 @@ Zero-dependency Java 21 domain starter aggregating **10 production-grade HTTP pr
 | `skill-http-content-disposition-rfc6266` | `com.msp.http.contentdisp` | RFC 6266 / RFC 5987 `Content-Disposition` (`inline`/`attachment`, ASCII fallback + UTF-8 `filename*`) |
 | `skill-http-content-range-rfc9110-codec` | `com.msp.http.contentrange` | RFC 9110 `Content-Range` (`bytes 0-499/1234`, `bytes */1234`, `bytes 0-499/*`) codec & validator |
 | `skill-http-prefer-header-rfc7240-parser` | `com.msp.http.prefer` | RFC 7240 `Prefer` & `Preference-Applied` parser (`respond-async`, `return`, `wait`, `handling`, params) |
+
+### Batch 3
+| Module | Package | Capability |
+|---|---|---|
+| `skill-http-retry-after-header-parser` | `com.msp.http.retryafter` | RFC 9110 `Retry-After` (`delay-seconds` & IMF-fixdate) parser, builder, `Clock` wait `Duration` & max-wait clamping |
+| `skill-http-warning-deprecation-sunset` | `com.msp.http.sunset` | RFC 8594 `Sunset` & RFC 9745 `Deprecation` builder/parser, `Link: <url>; rel="sunset"`, days-until-sunset evaluator |
+| `skill-http-rate-limit-ietf-headers` | `com.msp.http.ratelimitheader` | IETF `RateLimit-*` (`Limit`, `Remaining`, `Reset`, `Policy`) & legacy `X-RateLimit-*` builder/parser |
+| `skill-http-webhook-replay-window-guard` | `com.msp.http.webhookreplay` | Webhook `±5m` timestamp tolerance window + bounded TTL delivery-ID replay cache (`isFreshAndRecord`) |
+| `skill-http-graphql-query-lite-parser` | `com.msp.http.graphqlguard` | Lightweight GraphQL lexer/analyzer for nesting depth, field/alias counts, complexity cost & cyclic fragment DoS guard |
 
 ## Gradle Dependency
 ```groovy
@@ -99,6 +108,30 @@ var range = HttpProtocolKit.evaluateByteRange(0, 499, 1234);
 var applied = HttpProtocolKit.buildPreferenceApplied(
         "respond-async, return=minimal, wait=10", List.of("return", "wait"));
 // -> "return=minimal, wait=10"
+
+// 11. RFC 9110 Retry-After Wait Calculation (Batch 3)
+Duration wait = HttpProtocolKit.computeRetryAfterWait(
+        "Mon, 01 Jun 2026 12:03:00 GMT", Clock.systemUTC(), Duration.ofSeconds(120));
+
+// 12. RFC 8594 Sunset & Deprecation Lifecycle Headers (Batch 3)
+Map<String, String> lifecycle = HttpProtocolKit.apiLifecycleBuilder()
+        .deprecatedNow()
+        .sunsetAt(Instant.parse("2026-12-31T23:59:59Z"))
+        .sunsetLink("https://api.example.com/docs/v2-migration")
+        .build().toHttpHeaders();
+
+// 13. IETF RateLimit & Legacy X-RateLimit-* Headers (Batch 3)
+Map<String, String> rateLimit = HttpProtocolKit.rateLimitHeadersBuilder()
+        .limit(100).remaining(25).resetSeconds(42).addPolicy(100, 60)
+        .build().toIetfHeaders();
+
+// 14. Webhook Replay Window & Nonce Guard (Batch 3)
+var replayGuard = HttpProtocolKit.newWebhookReplayGuard(Duration.ofMinutes(5), Clock.systemUTC());
+boolean fresh = replayGuard.isFreshAndRecord("evt_9001", Instant.now());
+
+// 15. Lightweight GraphQL DoS Guard (Batch 3)
+var gqlDecision = HttpProtocolKit.evaluateGraphQlQuery("{ user { id posts { title } } }");
+// -> allowed=true, maxDepth=3, fieldCount=4, aliasCount=0
 ```
 
 ## Standalone Single-Skill JAR Extraction

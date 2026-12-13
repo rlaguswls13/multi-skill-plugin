@@ -1,0 +1,1 @@
+description = 'IETF RateLimit draft headers and legacy X-RateLimit-* builder and parser in pure Java 21'

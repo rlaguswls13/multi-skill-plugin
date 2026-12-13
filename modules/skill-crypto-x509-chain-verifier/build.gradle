@@ -1,0 +1,1 @@
+description = 'Pure Java 21 X.509 certificate chain orderer and verifier with injectable Clock, BasicConstraints, signature verification, and hostname/SAN matching'
