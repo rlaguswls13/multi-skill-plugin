@@ -2,7 +2,7 @@ plugins {
     id 'java-library'
 }
 
-description = 'Binary, Encoding, Compression & Serialization Starter Bundle (10 Modules): LZ4, Delta+ZigZag+Varint, COBS, xxHash32/64, UUIDv7/v8, Snappy, Canonical Huffman, PackBits RLE, Gorilla Float XOR, and Fixed Bit-Width BitPacking'
+description = 'Binary, Encoding, Compression & Serialization Starter Bundle (15 Modules): LZ4, Delta+ZigZag+Varint, COBS, xxHash32/64, UUIDv7/v8, Snappy, Canonical Huffman, PackBits RLE, Gorilla Float XOR, Fixed Bit-Width BitPacking, Elias Gamma/Delta/Golomb-Rice, Fast Base36/Base64URL, Ascii85/Z85/RFC1924 Base85, Bech32/Bech32m, and UUEncode/XXEncode'
 
 dependencies {
     api project(':modules:skill-bin-lz4-block-frame-codec')
@@ -15,4 +15,9 @@ dependencies {
     api project(':modules:skill-bin-rle-packbits-codec')
     api project(':modules:skill-bin-gorilla-float-xor-codec')
     api project(':modules:skill-bin-bitpacking-simd-lite')
+    api project(':modules:skill-bin-elias-gamma-delta-codec')
+    api project(':modules:skill-bin-base36-base64url-fast')
+    api project(':modules:skill-bin-base85-ascii85-rfc1924')
+    api project(':modules:skill-bin-bech32-bech32m-codec')
+    api project(':modules:skill-bin-uuencode-xxencode-codec')
 }

@@ -1,0 +1,1 @@
+description = 'ANSI terminal escape sequence stripper (CSI/OSC), SGR styled-span parser, and fluent ANSI color/style/256-color/RGB builder in pure Java 21'

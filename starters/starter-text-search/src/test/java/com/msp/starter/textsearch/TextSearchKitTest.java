@@ -1,12 +1,16 @@
 package com.msp.starter.textsearch;
 
+import com.msp.text.ansi.AnsiColor;
+import com.msp.text.ansi.AnsiSpan;
 import com.msp.text.bktree.BkTree;
 import com.msp.text.bktree.BkTreeMatch;
 import com.msp.text.confusable.ConfusableAnalysis;
+import com.msp.text.emoji.EmojiShortcodeCodec;
 import com.msp.text.glob.GlobPattern;
 import com.msp.text.hanja.KoreanHanjaMapper;
 import com.msp.text.profanity.ProfanityMatch;
 import com.msp.text.profanity.ProfanityTrieFilter;
+import com.msp.text.wordwrap.KnuthPlassWordWrapper;
 import org.junit.jupiter.api.Test;
 
 import java.util.ArrayList;
@@ -162,5 +166,81 @@ class TextSearchKitTest {
         ProfanityTrieFilter filter = TextSearchKit.newProfanityFilter(List.of("불법도박"));
         assertFalse(filter.containsProfanity(converted));
         assertFalse(TextSearchKit.analyzeConfusables(converted).isSuspicious());
+    }
+
+    @Test
+    void graphemeSplitterFacadeHandlesZwjEmojisFlagsAndCombiningMarks() {
+        String family = "\uD83D\uDC68\u200D\uD83D\uDC69\u200D\uD83D\uDC67\u200D\uD83D\uDC66";
+        String kr = "\uD83C\uDDF0\uD83C\uDDF7";
+        String text = "A" + family + kr + "e\u0301";
+
+        assertEquals(4, TextSearchKit.countGraphemes(text));
+        assertEquals(List.of("A", family, kr, "e\u0301"), TextSearchKit.splitGraphemes(text));
+        assertEquals(family + kr, TextSearchKit.substringGraphemes(text, 1, 3));
+        assertEquals("A" + family + "…", TextSearchKit.truncateGraphemes(text, 3, "…"));
+        assertEquals("e\u0301" + kr + family + "A", TextSearchKit.reverseGraphemes(text));
+    }
+
+    @Test
+    void emojiCodecFacadeDetectsStripsAndConvertsShortcodes() {
+        String raw = "Deploy \uD83D\uDE80 \u2705";
+        assertTrue(TextSearchKit.containsEmoji(raw));
+        assertEquals("Deploy  ", TextSearchKit.stripEmojis(raw));
+        assertEquals("Deploy :rocket: :check:", TextSearchKit.emojisToShortcodes(raw));
+        assertEquals(raw, TextSearchKit.shortcodesToEmojis("Deploy :rocket: :check:"));
+
+        EmojiShortcodeCodec custom = TextSearchKit.emojiCodecBuilder()
+                .register("msp", "\uD83E\uDDE9")
+                .build();
+        assertEquals("\uD83E\uDDE9", custom.fromShortcodes(":msp:"));
+    }
+
+    @Test
+    void cjkDisplayWidthFacadeMeasuresPadsAndTruncatesTerminalColumns() {
+        String colored = TextSearchKit.ansiStyle().bold().fg(AnsiColor.CYAN).apply("한글OK");
+        assertEquals(6, TextSearchKit.displayWidth(colored));
+        assertEquals("한글    ", TextSearchKit.padRightDisplay("한글", 8));
+        assertEquals("    한글", TextSearchKit.padLeftDisplay("한글", 8));
+        assertEquals("한..", TextSearchKit.truncateDisplayWidth("한글테스트", 5, ".."));
+    }
+
+    @Test
+    void knuthPlassWordWrapFacadeBalancesParagraphs() {
+        String text = "aaa bbb cc dddddd eeeeeee";
+        assertEquals(List.of("aaa bbb", "cc dddddd", "eeeeeee"), TextSearchKit.wordWrapLines(text, 10));
+        assertEquals("aaa bbb\ncc dddddd\neeeeeee", TextSearchKit.wordWrap(text, 10));
+        assertEquals("aaa bbb cc\ndddddd\neeeeeee", TextSearchKit.wordWrapGreedy(text, 10));
+    }
+
+    @Test
+    void ansiUtilsFacadeStylesStripsAndParsesSpans() {
+        String styled = "Status: " + TextSearchKit.ansiStyle().bold().fg(AnsiColor.GREEN).apply("OK");
+        assertTrue(TextSearchKit.containsAnsi(styled));
+        assertEquals("Status: OK", TextSearchKit.stripAnsi(styled));
+
+        List<AnsiSpan> spans = TextSearchKit.parseAnsiSpans(styled);
+        assertEquals(2, spans.size());
+        assertEquals("OK", spans.get(1).text());
+        assertTrue(spans.get(1).style().bold());
+        assertEquals("32", spans.get(1).style().foregroundCode());
+    }
+
+    @Test
+    void batch3EndToEndTerminalFormattingPipelineWorksTogether() {
+        // 1. Decode emoji shortcodes & wrap using CJK display width inside Knuth-Plass wrapper
+        String rawMessage = TextSearchKit.shortcodesToEmojis(":rocket: 한글 터미널 출력 정렬 테스트 :check:");
+        KnuthPlassWordWrapper cjkWrapper = TextSearchKit.wordWrapperBuilder()
+                .maxWidth(16)
+                .widthFunction(TextSearchKit::displayWidth)
+                .build();
+        List<String> wrapped = cjkWrapper.wrapLines(rawMessage);
+        assertTrue(wrapped.size() >= 2);
+        assertTrue(wrapped.stream().allMatch(line -> TextSearchKit.displayWidth(line) <= 16));
+
+        // 2. Style wrapped first line with ANSI colors and verify visible display width is unchanged
+        String firstLine = wrapped.get(0);
+        String styledLine = TextSearchKit.ansiStyle().fgRgb(0, 200, 120).apply(firstLine);
+        assertEquals(TextSearchKit.displayWidth(firstLine), TextSearchKit.displayWidth(styledLine));
+        assertEquals(firstLine, TextSearchKit.stripAnsi(styledLine));
     }
 }

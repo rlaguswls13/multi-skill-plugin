@@ -1,0 +1,1 @@
+description = 'Knuth-Plass dynamic programming minimum-raggedness word wrapper with greedy fallback, long-word breaking, custom width functions, and paragraph preservation in pure Java 21'

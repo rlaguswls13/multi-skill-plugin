@@ -1,0 +1,1 @@
+description = 'Pure Java 21 BIP-173 Bech32 & BIP-350 Bech32m Error-Detecting Address Codec with 8-to-5/5-to-8 Bit Conversion and SegWit Helper with zero runtime dependencies'

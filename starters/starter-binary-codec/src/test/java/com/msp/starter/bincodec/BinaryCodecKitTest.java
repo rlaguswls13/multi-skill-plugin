@@ -1,10 +1,14 @@
 package com.msp.starter.bincodec;
 
+import com.msp.bin.bech32.Bech32Codec;
+import com.msp.bin.uuxx.UuXxCodec;
 import org.junit.jupiter.api.Test;
 
+import java.math.BigInteger;
 import java.nio.ByteBuffer;
 import java.nio.charset.StandardCharsets;
 import java.util.Arrays;
+import java.util.HexFormat;
 import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -214,5 +218,89 @@ class BinaryCodecKitTest {
 
         assertArrayEquals(latenciesMs, BinaryCodecKit.gorillaDecompressDoubles(rxGorilla));
         assertArrayEquals(bucketIds, BinaryCodecKit.bitUnpackInts(rxBuckets));
+    }
+
+    // -------------------------------------------------------------------------
+    // Batch 3 Integration Tests (Modules 11..15)
+    // -------------------------------------------------------------------------
+
+    @Test
+    void eliasGammaDeltaAndGolombRiceViaFacade() {
+        int[] docGaps = {1, 2, 3, 5, 8, 13, 21, 34, 55, 89, 1024};
+        assertArrayEquals(docGaps, BinaryCodecKit.eliasGammaDecode(BinaryCodecKit.eliasGammaEncode(docGaps)));
+        assertArrayEquals(docGaps, BinaryCodecKit.eliasDeltaDecode(BinaryCodecKit.eliasDeltaEncode(docGaps)));
+
+        int[] residuals = {0, 1, 2, 3, 4, 7, 8, 15, 16, 31};
+        assertArrayEquals(residuals, BinaryCodecKit.golombRiceDecode(BinaryCodecKit.golombRiceEncode(residuals, 3)));
+        assertArrayEquals(residuals, BinaryCodecKit.golombDecode(BinaryCodecKit.golombEncode(residuals, 6)));
+    }
+
+    @Test
+    void fastBase64UrlAndBase36ViaFacade() {
+        byte[] tokenBytes = new byte[]{0x00, 0x00, (byte) 0xFB, (byte) 0xFF, 0x12, 0x34};
+        String b64u = BinaryCodecKit.base64UrlEncode(tokenBytes);
+        assertFalse(b64u.contains("="));
+        assertArrayEquals(tokenBytes, BinaryCodecKit.base64UrlDecode(b64u));
+
+        long id = 0x1122_3344_5566_7788L;
+        assertEquals(id, BinaryCodecKit.base64UrlDecodeLong(BinaryCodecKit.base64UrlEncodeLong(id)));
+        assertEquals(id, BinaryCodecKit.base36DecodeLong(BinaryCodecKit.base36Encode(id)));
+
+        BigInteger big = new BigInteger("987654321098765432109876543210");
+        assertEquals(big, BinaryCodecKit.base36DecodeBigInteger(BinaryCodecKit.base36Encode(big)));
+
+        String b36 = BinaryCodecKit.base36Encode(tokenBytes);
+        assertTrue(b36.startsWith("00"));
+        assertArrayEquals(tokenBytes, BinaryCodecKit.base36DecodeBytes(b36));
+    }
+
+    @Test
+    void base85Ascii85Z85AndRfc1924ViaFacade() {
+        byte[] raw8 = new byte[]{0, 0, 0, 0, (byte) 0x86, 0x4F, (byte) 0xD2, 0x6F};
+        String a85 = BinaryCodecKit.ascii85EncodeFramed(raw8);
+        assertTrue(a85.startsWith("<~z"));
+        assertArrayEquals(raw8, BinaryCodecKit.ascii85Decode(a85));
+
+        String z85 = BinaryCodecKit.z85Encode(raw8);
+        assertEquals(10, z85.length());
+        assertArrayEquals(raw8, BinaryCodecKit.z85Decode(z85));
+
+        byte[] hello = "Hello, world!".getBytes(StandardCharsets.US_ASCII);
+        String rfc = BinaryCodecKit.rfc1924Encode(hello);
+        assertEquals("NM&qnZ!92pZ*pv8Ap", rfc);
+        assertArrayEquals(hello, BinaryCodecKit.rfc1924Decode(rfc));
+    }
+
+    @Test
+    void bech32Bech32mAndSegWitViaFacade() {
+        byte[] payload = "wallet-key-01".getBytes(StandardCharsets.UTF_8);
+        String addr = BinaryCodecKit.bech32EncodeBytes("msp", payload, Bech32Codec.Encoding.BECH32M);
+        assertEquals(Bech32Codec.Encoding.BECH32M, BinaryCodecKit.bech32Decode(addr).encoding());
+        assertArrayEquals(payload, BinaryCodecKit.bech32DecodeBytes(addr));
+
+        byte[] taprootProg = HexFormat.of().parseHex(
+                "79be667ef9dcbbac55a06295ce870b07029bfcdb2dce28d959f2815b16f81798");
+        String taprootAddr = BinaryCodecKit.segWitEncode("bc", 1, taprootProg);
+        assertEquals("bc1p0xlxvlhemja6c4dqv22uapctqupfhlxm9h8z3k2e72q4k9hcz7vqzk5jj0", taprootAddr);
+        Bech32Codec.SegWitAddress decoded = BinaryCodecKit.segWitDecode(taprootAddr);
+        assertEquals(1, decoded.witnessVersion());
+        assertEquals(Bech32Codec.Encoding.BECH32M, decoded.encoding());
+        assertArrayEquals(taprootProg, decoded.witnessProgram());
+    }
+
+    @Test
+    void uuEncodeAndXxEncodeViaFacade() {
+        byte[] firmware = "MSP-FIRMWARE-CHUNK-2026".repeat(5).getBytes(StandardCharsets.UTF_8);
+        String uu = BinaryCodecKit.uuEncode(firmware, "fw.bin", "644");
+        UuXxCodec.DecodedFile uuDec = BinaryCodecKit.uuDecode(uu);
+        assertEquals("fw.bin", uuDec.filename());
+        assertEquals("644", uuDec.mode());
+        assertArrayEquals(firmware, uuDec.data());
+
+        String xx = BinaryCodecKit.xxEncode(firmware, "fw.bin", "755");
+        UuXxCodec.DecodedFile xxDec = BinaryCodecKit.xxDecode(xx);
+        assertEquals("fw.bin", xxDec.filename());
+        assertEquals("755", xxDec.mode());
+        assertArrayEquals(firmware, xxDec.data());
     }
 }
