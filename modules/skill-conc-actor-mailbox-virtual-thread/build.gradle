@@ -1,0 +1,1 @@
+description = 'Lightweight Java 21 Virtual Thread actor mailbox with sequential per-actor processing, tell/ask patterns, bounded capacity, supervision, and graceful shutdown in pure Java 21'

@@ -1,0 +1,1 @@
+description = 'Lock-free multi-producer / multi-consumer power-of-two ring buffer sequencer with CAS claiming, availability tracking, and consumer sequence barriers in pure Java 21'

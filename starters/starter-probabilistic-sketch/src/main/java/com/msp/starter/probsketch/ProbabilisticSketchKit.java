@@ -2,11 +2,16 @@ package com.msp.starter.probsketch;
 
 import com.msp.prob.blockedbloom.BlockedBloomFilter;
 import com.msp.prob.countsketch.CountSketch;
+import com.msp.prob.ddsketch.DDSketch;
 import com.msp.prob.decaybloom.TimeDecayingBloomFilter;
+import com.msp.prob.hdrhistogram.HdrHistogramLite;
+import com.msp.prob.kll.KllQuantileSketch;
+import com.msp.prob.lossycounting.LossyCounting;
 import com.msp.prob.misragries.MisraGriesSummary;
 import com.msp.prob.outlier.OutlierDetector;
 import com.msp.prob.outlier.OutlierReport;
 import com.msp.prob.ribbonfilter.RibbonFilter;
+import com.msp.prob.spacesaving.SpaceSavingSummary;
 import com.msp.prob.vosealias.VoseAliasSampler;
 import com.msp.prob.welford.WelfordStats;
 import com.msp.prob.wilson.RankedItem;
@@ -25,7 +30,7 @@ import java.util.random.RandomGenerator;
 /**
  * Unified facade for the {@code starter-probabilistic-sketch} domain bundle (Group G06).
  *
- * <p>Aggregates 10 zero-dependency Java 21 probabilistic, streaming sketch, and statistical skills:
+ * <p>Aggregates 15 zero-dependency Java 21 probabilistic, streaming sketch, and statistical skills:
  * <ul>
  *   <li>Misra-Gries Top-K Heavy Hitters ({@link MisraGriesSummary})</li>
  *   <li>Welford Online Variance &amp; Chan Parallel Merge ({@link WelfordStats})</li>
@@ -37,6 +42,11 @@ import java.util.random.RandomGenerator;
  *   <li>Cache-Line-Aligned Blocked Bloom Filter ({@link BlockedBloomFilter})</li>
  *   <li>Time-Decaying Rotating-Window Bloom Filter ({@link TimeDecayingBloomFilter})</li>
  *   <li>Unbiased Signed Count-Sketch ({@link CountSketch})</li>
+ *   <li>Space-Saving Accuracy-Prioritized Top-K ({@link SpaceSavingSummary})</li>
+ *   <li>Manku-Motwani Lossy Counting Frequent Items ({@link LossyCounting})</li>
+ *   <li>Karnin-Lang-Liberty KLL Quantile Sketch ({@link KllQuantileSketch})</li>
+ *   <li>Datadog DDSketch Relative-Error Quantiles ({@link DDSketch})</li>
+ *   <li>HDR Microsecond Latency Histogram ({@link HdrHistogramLite})</li>
  * </ul>
  */
 public final class ProbabilisticSketchKit {
@@ -215,5 +225,79 @@ public final class ProbabilisticSketchKit {
 
     public static CountSketch mergeCountSketches(CountSketch first, CountSketch second) {
         return first.merge(second);
+    }
+
+    // -------------------------------------------------------------------------
+    // 11. Space-Saving (Stream-Summary) Accuracy-Prioritized Top-K
+    // -------------------------------------------------------------------------
+
+    public static <T> SpaceSavingSummary<T> spaceSaving(int capacity) {
+        return SpaceSavingSummary.create(capacity);
+    }
+
+    public static <T> SpaceSavingSummary<T> mergeSpaceSaving(
+            SpaceSavingSummary<T> first, SpaceSavingSummary<T> second) {
+        return SpaceSavingSummary.combine(first, second);
+    }
+
+    // -------------------------------------------------------------------------
+    // 12. Manku-Motwani Lossy Counting Frequent Items
+    // -------------------------------------------------------------------------
+
+    public static <T> LossyCounting<T> lossyCounting(double epsilon, double supportThreshold) {
+        return LossyCounting.create(epsilon, supportThreshold);
+    }
+
+    // -------------------------------------------------------------------------
+    // 13. Karnin-Lang-Liberty (KLL) Quantile Sketch
+    // -------------------------------------------------------------------------
+
+    public static KllQuantileSketch kllQuantileSketch() {
+        return KllQuantileSketch.create();
+    }
+
+    public static KllQuantileSketch kllQuantileSketch(int k) {
+        return KllQuantileSketch.create(k);
+    }
+
+    public static KllQuantileSketch kllQuantileSketch(int k, long seed) {
+        return KllQuantileSketch.create(k, seed);
+    }
+
+    public static KllQuantileSketch mergeKllSketches(
+            KllQuantileSketch first, KllQuantileSketch second, long seed) {
+        return KllQuantileSketch.combine(first, second, seed);
+    }
+
+    // -------------------------------------------------------------------------
+    // 14. Datadog DDSketch Relative-Error Quantile Sketch
+    // -------------------------------------------------------------------------
+
+    public static DDSketch ddSketch(double relativeAccuracy) {
+        return DDSketch.create(relativeAccuracy);
+    }
+
+    public static DDSketch ddSketch(double relativeAccuracy, int maxBins) {
+        return DDSketch.create(relativeAccuracy, maxBins);
+    }
+
+    public static DDSketch mergeDdSketches(DDSketch first, DDSketch second) {
+        return DDSketch.combine(first, second);
+    }
+
+    // -------------------------------------------------------------------------
+    // 15. HDR Microsecond Latency Histogram
+    // -------------------------------------------------------------------------
+
+    public static HdrHistogramLite hdrHistogram(long highestTrackableValue, int significantDigits) {
+        return HdrHistogramLite.create(highestTrackableValue, significantDigits);
+    }
+
+    public static HdrHistogramLite hdrHistogramMicroseconds(long maxSeconds, int significantDigits) {
+        return HdrHistogramLite.microseconds(maxSeconds, significantDigits);
+    }
+
+    public static HdrHistogramLite mergeHdrHistograms(HdrHistogramLite first, HdrHistogramLite second) {
+        return HdrHistogramLite.combine(first, second);
     }
 }

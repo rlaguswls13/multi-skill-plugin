@@ -1,0 +1,1 @@
+description = 'Datadog DDSketch relative-error-guaranteed latency quantile sketch with collapsible dense store and merge support in pure Java 21'

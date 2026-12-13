@@ -1,0 +1,1 @@
+description = 'High Dynamic Range (HDR) microsecond latency histogram with configurable significant digits (1-5), sub-bucket logarithmic bucketing, p50-p999, mean/stddev, merge and reset in pure Java 21'

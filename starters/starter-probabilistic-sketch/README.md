@@ -1,8 +1,8 @@
 # 📊 starter-probabilistic-sketch
 
-> **Probabilistic Data Structures, Streaming Sketches & Statistics Starter Bundle — Misra-Gries Heavy Hitters, Welford Online Variance, Z-Score/MAD Outlier Detection, Wilson Score Ranker, and Vose's Alias Method O(1) Weighted RNG**
+> **Probabilistic Data Structures, Streaming Sketches & Statistics Starter Bundle — 15 Zero-Dependency Java 21 Modules (Heavy Hitters, Quantile Sketches, HDR Latency Histogram, Static/Dynamic Filters & Online Statistics)**
 
-Zero-dependency Java 21 domain starter aggregating 10 single-purpose streaming sketch, probabilistic filter & statistical modules behind the unified `ProbabilisticSketchKit` facade.
+Zero-dependency Java 21 domain starter aggregating 15 single-purpose streaming sketch, quantile estimator, probabilistic filter & statistical modules behind the unified `ProbabilisticSketchKit` facade.
 
 ## Included Modules
 
@@ -19,6 +19,13 @@ Zero-dependency Java 21 domain starter aggregating 10 single-purpose streaming s
 - `skill-prob-bloom-filter-blocked-cache` — Cache-line-aligned (512-bit / 64-byte / 8-long block) Blocked Bloom Filter with single-cache-line lookups and bitwise `merge`
 - `skill-prob-bloom-filter-time-decay` — Time-decaying rotating-window Bloom Filter expiring old elements automatically across `N` time buckets with injectable `Clock`
 - `skill-prob-count-sketch-signed` — Unbiased Count-Sketch using signed (`+1`/`-1`) hashes and median-of-rows point query estimator, supporting negative updates, linear `merge`, and `innerProduct`
+
+### Batch 3 — Heavy Hitters (Space-Saving / Lossy Counting) & Quantile / Latency Sketches
+- `skill-prob-heavy-hitters-space-saving` — Space-Saving (Stream-Summary) accuracy-prioritized Top-K tracker with bounded capacity `k`, per-item `maxError` bound, guaranteed heavy hitter recall, and `merge`
+- `skill-prob-heavy-hitters-frequent-lossy` — Manku-Motwani Lossy Counting streaming frequent items detector with error `epsilon`, support threshold `s`, and periodic bucket pruning
+- `skill-prob-kll-quantile-sketch` — Karnin-Lang-Liberty (KLL) compactor-hierarchy quantile sketch with theoretical rank-error bounds, `quantile`/`rank`/`cdf`, `merge`, and deterministic seeded RNG
+- `skill-prob-ddsketch-relative-quantile` — Datadog DDSketch relative-error-guaranteed quantile sketch with logarithmic index mapping, lowest-collapsing dense store, exact `count/sum/min/max`, and `merge`
+- `skill-prob-hdr-histogram-latency-lite` — High Dynamic Range (HDR) microsecond latency histogram with configurable significant digits (1–5), sub-bucket logarithmic bucketing, `p50/p90/p95/p99/p999`, `mean/stdDev`, `merge`, and `reset`
 
 ## Gradle Dependency
 ```groovy
@@ -104,6 +111,35 @@ CountSketch deltaSketch = ProbabilisticSketchKit.countSketch(1024, 7, 42L);
 deltaSketch.add("sku-100", 120);
 deltaSketch.add("sku-100", -45); // supports decrements/deletions
 long netQty = deltaSketch.estimate("sku-100"); // ~75
+
+// 11. Space-Saving (Stream-Summary) Accuracy-Prioritized Top-K
+SpaceSavingSummary<String> ss = ProbabilisticSketchKit.spaceSaving(100);
+ss.add("/api/checkout", 350);
+ss.add("/api/search", 210);
+List<SpaceSavingEntry<String>> ssTop = ss.topK(5);
+
+// 12. Manku-Motwani Lossy Counting Frequent Items
+LossyCounting<String> lossy = ProbabilisticSketchKit.lossyCounting(0.01, 0.05);
+lossy.add("hot-key", 120);
+List<LossyEntry<String>> frequent = lossy.frequentItems();
+
+// 13. KLL Quantile Streaming Sketch (Seeded & Mergeable)
+KllQuantileSketch kll = ProbabilisticSketchKit.kllQuantileSketch(200, 42L);
+kll.updateAll(12.0, 18.5, 25.0, 140.0);
+double kllP95 = kll.quantile(0.95);
+double kllRank = kll.rank(25.0);
+
+// 14. Datadog DDSketch Relative-Error Latency Quantiles (alpha = 1%)
+DDSketch dd = ProbabilisticSketchKit.ddSketch(0.01);
+dd.accept(12.4);
+dd.accept(980.0);
+double ddP99 = dd.quantile(0.99);
+
+// 15. HDR Microsecond Latency Histogram (up to 60s, 3 significant digits)
+HdrHistogramLite hdr = ProbabilisticSketchKit.hdrHistogramMicroseconds(60, 3);
+hdr.recordValue(1_250L); // 1.25 ms in microseconds
+hdr.recordValue(45_000L); // 45 ms
+long p99Us = hdr.p99();
 ```
 
 ## Standalone JAR Extraction Guide
@@ -119,5 +155,10 @@ Each skill can also be built and dropped into any Java 21 project as a standalon
 .\gradlew.bat :modules:skill-prob-bloom-filter-blocked-cache:jar
 .\gradlew.bat :modules:skill-prob-bloom-filter-time-decay:jar
 .\gradlew.bat :modules:skill-prob-count-sketch-signed:jar
+.\gradlew.bat :modules:skill-prob-heavy-hitters-space-saving:jar
+.\gradlew.bat :modules:skill-prob-heavy-hitters-frequent-lossy:jar
+.\gradlew.bat :modules:skill-prob-kll-quantile-sketch:jar
+.\gradlew.bat :modules:skill-prob-ddsketch-relative-quantile:jar
+.\gradlew.bat :modules:skill-prob-hdr-histogram-latency-lite:jar
 ```
 Built JAR artifacts are placed under `modules/<skill-name>/build/libs/<skill-name>-2.0.0.jar`.

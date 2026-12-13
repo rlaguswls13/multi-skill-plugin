@@ -2,11 +2,18 @@ package com.msp.starter.probsketch;
 
 import com.msp.prob.blockedbloom.BlockedBloomFilter;
 import com.msp.prob.countsketch.CountSketch;
+import com.msp.prob.ddsketch.DDSketch;
 import com.msp.prob.decaybloom.TimeDecayingBloomFilter;
+import com.msp.prob.hdrhistogram.HdrHistogramLite;
+import com.msp.prob.kll.KllQuantileSketch;
+import com.msp.prob.lossycounting.LossyCounting;
+import com.msp.prob.lossycounting.LossyEntry;
 import com.msp.prob.misragries.HeavyHitter;
 import com.msp.prob.misragries.MisraGriesSummary;
 import com.msp.prob.outlier.OutlierReport;
 import com.msp.prob.ribbonfilter.RibbonFilter;
+import com.msp.prob.spacesaving.SpaceSavingEntry;
+import com.msp.prob.spacesaving.SpaceSavingSummary;
 import com.msp.prob.vosealias.VoseAliasSampler;
 import com.msp.prob.welford.WelfordStats;
 import com.msp.prob.wilson.RankedItem;
@@ -238,5 +245,99 @@ class ProbabilisticSketchKitTest {
         assertEquals(200L, merged.estimate("sku-42"));
         assertEquals(-25L, merged.estimate("sku-99"));
         assertEquals(175L, merged.netDeltaSum());
+    }
+
+    @Test
+    void spaceSavingFacadeTracksTopKWithErrorBoundsAndMerge() {
+        SpaceSavingSummary<String> nodeA = ProbabilisticSketchKit.spaceSaving(5);
+        nodeA.add("/api/checkout", 120);
+        nodeA.add("/api/search", 50);
+        nodeA.add("/api/misc-1", 5);
+
+        SpaceSavingSummary<String> nodeB = ProbabilisticSketchKit.spaceSaving(5);
+        nodeB.add("/api/checkout", 80);
+        nodeB.add("/api/search", 90);
+        nodeB.add("/api/misc-2", 4);
+
+        SpaceSavingSummary<String> merged = ProbabilisticSketchKit.mergeSpaceSaving(nodeA, nodeB);
+        List<SpaceSavingEntry<String>> top2 = merged.topK(2);
+
+        assertEquals(349L, merged.totalCount());
+        assertEquals("/api/checkout", top2.get(0).item());
+        assertEquals(200L, top2.get(0).estimatedCount());
+        assertEquals("/api/search", top2.get(1).item());
+        assertEquals(140L, top2.get(1).estimatedCount());
+    }
+
+    @Test
+    void lossyCountingFacadeFindsFrequentItemsWithBucketPruning() {
+        LossyCounting<String> detector = ProbabilisticSketchKit.lossyCounting(0.01, 0.10);
+        for (int i = 0; i < 1_000; i++) {
+            if (i % 4 == 0) {
+                detector.add("hot-endpoint");
+            } else if (i % 5 == 0) {
+                detector.add("warm-endpoint");
+            } else {
+                detector.add("tail-" + i);
+            }
+        }
+
+        List<LossyEntry<String>> frequent = detector.frequentItems();
+        List<String> keys = frequent.stream().map(LossyEntry::item).toList();
+        assertTrue(keys.contains("hot-endpoint"));
+        assertTrue(keys.contains("warm-endpoint"));
+        assertTrue(detector.pruneCount() >= 10L);
+    }
+
+    @Test
+    void kllQuantileSketchFacadeEstimatesQuantilesAndMergesShards() {
+        KllQuantileSketch a = ProbabilisticSketchKit.kllQuantileSketch(200, 101L);
+        KllQuantileSketch b = ProbabilisticSketchKit.kllQuantileSketch(200, 202L);
+        for (int i = 1; i <= 5_000; i++) {
+            a.update(i);
+            b.update(5_000 + i);
+        }
+
+        KllQuantileSketch merged = ProbabilisticSketchKit.mergeKllSketches(a, b, 303L);
+        assertEquals(10_000L, merged.count());
+        assertEquals(5_000.0, merged.quantile(0.5), 250.0);
+        assertEquals(9_500.0, merged.quantile(0.95), 250.0);
+        assertEquals(0.5, merged.rank(5_000.0), 0.03);
+    }
+
+    @Test
+    void ddSketchFacadeGuaranteesRelativeLatencyAccuracyAndMerge() {
+        DDSketch s1 = ProbabilisticSketchKit.ddSketch(0.01);
+        DDSketch s2 = ProbabilisticSketchKit.ddSketch(0.01);
+        for (int i = 1; i <= 1_000; i++) {
+            s1.accept(i);
+            s2.accept(1_000 + i);
+        }
+
+        DDSketch merged = ProbabilisticSketchKit.mergeDdSketches(s1, s2);
+        assertEquals(2_000L, merged.count());
+        assertEquals(1.0, merged.min(), 1e-12);
+        assertEquals(2_000.0, merged.max(), 1e-12);
+        assertTrue(Math.abs(merged.quantile(0.99) - 1_980.0) / 1_980.0 <= 0.015);
+    }
+
+    @Test
+    void hdrHistogramFacadeTracksMicrosecondPercentilesAndMerges() {
+        HdrHistogramLite shardA = ProbabilisticSketchKit.hdrHistogramMicroseconds(60, 3);
+        HdrHistogramLite shardB = ProbabilisticSketchKit.hdrHistogramMicroseconds(60, 3);
+
+        for (long us = 100; us <= 1_000; us += 10) {
+            shardA.recordValue(us);
+        }
+        for (long us = 1_010; us <= 2_000; us += 10) {
+            shardB.recordValue(us);
+        }
+
+        HdrHistogramLite merged = ProbabilisticSketchKit.mergeHdrHistograms(shardA, shardB);
+        assertEquals(shardA.totalCount() + shardB.totalCount(), merged.totalCount());
+        assertEquals(100L, merged.minValue());
+        assertEquals(2_000L, merged.maxValue());
+        assertTrue(merged.p50() >= 1_000L && merged.p50() <= 1_100L);
+        assertTrue(merged.p99() >= 1_970L && merged.p99() <= 2_000L);
     }
 }
