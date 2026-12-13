@@ -1,0 +1,1 @@
+description = 'Pure Java 21 Base85 Codec supporting Adobe Ascii85 (z-compression & <~...~> framing), ZeroMQ Z85, and RFC 1924 Base85 with zero runtime dependencies'

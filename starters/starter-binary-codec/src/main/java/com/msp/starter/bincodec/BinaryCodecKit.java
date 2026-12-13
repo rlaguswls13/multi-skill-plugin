@@ -1,23 +1,31 @@
 package com.msp.starter.bincodec;
 
+import com.msp.bin.base85.Base85Codec;
+import com.msp.bin.basefast.Base36Base64UrlCodec;
+import com.msp.bin.bech32.Bech32Codec;
 import com.msp.bin.bitpack.BitPackingCodec;
 import com.msp.bin.cobs.CobsCodec;
 import com.msp.bin.deltazigzag.DeltaZigZagCodec;
+import com.msp.bin.elias.EliasGolombCodec;
 import com.msp.bin.gorilla.GorillaFloatXorCodec;
 import com.msp.bin.huffman.CanonicalHuffmanCodec;
 import com.msp.bin.lz4.Lz4BlockCodec;
 import com.msp.bin.packbits.PackBitsCodec;
 import com.msp.bin.snappy.SnappyBlockCodec;
 import com.msp.bin.uuidv7.UuidV7V8Codec;
+import com.msp.bin.uuxx.UuXxCodec;
 import com.msp.bin.xxhash.XxHash;
 
+import java.math.BigInteger;
 import java.time.Instant;
 import java.util.UUID;
 
 /**
- * Unified zero-dependency Java 21 Facade for {@code starter-binary-codec} (Group G08),
- * aggregating LZ4 block compression, Delta+ZigZag+Varint time-series packing,
- * COBS byte stuffing, xxHash32/xxHash64, and RFC 9562 UUIDv7/UUIDv8 codecs.
+ * Unified zero-dependency Java 21 Facade for {@code starter-binary-codec} (Group G08 — 15 Modules),
+ * aggregating LZ4, Delta+ZigZag+Varint, COBS, xxHash32/64, RFC 9562 UUIDv7/v8, Snappy,
+ * Canonical Huffman, PackBits RLE, Gorilla Float XOR, Fixed Bit-Width BitPacking,
+ * Elias Gamma/Delta/Golomb-Rice, Fast Base36/Base64URL, Ascii85/Z85/RFC1924 Base85,
+ * BIP-173/350 Bech32/Bech32m, and Legacy UUEncode/XXEncode codecs.
  */
 public final class BinaryCodecKit {
 
@@ -214,5 +222,169 @@ public final class BinaryCodecKit {
 
     public static int[] bitUnpackInts(byte[] packed) {
         return BitPackingCodec.unpack(packed);
+    }
+
+    // -------------------------------------------------------------------------
+    // 11. Elias Gamma / Elias Delta / Golomb-Rice Variable-Length Codec (Batch 3)
+    // -------------------------------------------------------------------------
+
+    public static byte[] eliasGammaEncode(int[] values) {
+        return EliasGolombCodec.encodeGamma(values);
+    }
+
+    public static int[] eliasGammaDecode(byte[] encoded) {
+        return EliasGolombCodec.decodeGamma(encoded);
+    }
+
+    public static byte[] eliasDeltaEncode(int[] values) {
+        return EliasGolombCodec.encodeDelta(values);
+    }
+
+    public static int[] eliasDeltaDecode(byte[] encoded) {
+        return EliasGolombCodec.decodeDelta(encoded);
+    }
+
+    public static byte[] golombRiceEncode(int[] values, int k) {
+        return EliasGolombCodec.encodeRice(values, k);
+    }
+
+    public static int[] golombRiceDecode(byte[] encoded) {
+        return EliasGolombCodec.decodeRice(encoded);
+    }
+
+    public static byte[] golombEncode(int[] values, int m) {
+        return EliasGolombCodec.encodeGolomb(values, m);
+    }
+
+    public static int[] golombDecode(byte[] encoded) {
+        return EliasGolombCodec.decodeGolomb(encoded);
+    }
+
+    // -------------------------------------------------------------------------
+    // 12. Zero-Padding Base64URL & Leading-Zero-Preserving Base36 (Batch 3)
+    // -------------------------------------------------------------------------
+
+    public static String base64UrlEncode(byte[] data) {
+        return Base36Base64UrlCodec.encodeBase64Url(data);
+    }
+
+    public static byte[] base64UrlDecode(String encoded) {
+        return Base36Base64UrlCodec.decodeBase64Url(encoded);
+    }
+
+    public static String base64UrlEncodeLong(long value) {
+        return Base36Base64UrlCodec.encodeBase64UrlLong(value);
+    }
+
+    public static long base64UrlDecodeLong(String encoded) {
+        return Base36Base64UrlCodec.decodeBase64UrlLong(encoded);
+    }
+
+    public static String base36Encode(long value) {
+        return Base36Base64UrlCodec.encodeBase36(value);
+    }
+
+    public static long base36DecodeLong(String encoded) {
+        return Base36Base64UrlCodec.decodeBase36Long(encoded);
+    }
+
+    public static String base36Encode(BigInteger value) {
+        return Base36Base64UrlCodec.encodeBase36(value);
+    }
+
+    public static BigInteger base36DecodeBigInteger(String encoded) {
+        return Base36Base64UrlCodec.decodeBase36BigInteger(encoded);
+    }
+
+    public static String base36Encode(byte[] data) {
+        return Base36Base64UrlCodec.encodeBase36(data);
+    }
+
+    public static byte[] base36DecodeBytes(String encoded) {
+        return Base36Base64UrlCodec.decodeBase36Bytes(encoded);
+    }
+
+    // -------------------------------------------------------------------------
+    // 13. Ascii85 / ZeroMQ Z85 / RFC 1924 Base85 Codec (Batch 3)
+    // -------------------------------------------------------------------------
+
+    public static String ascii85Encode(byte[] data) {
+        return Base85Codec.encodeAscii85(data);
+    }
+
+    public static String ascii85EncodeFramed(byte[] data) {
+        return Base85Codec.encodeAscii85Framed(data);
+    }
+
+    public static byte[] ascii85Decode(String encoded) {
+        return Base85Codec.decodeAscii85(encoded);
+    }
+
+    public static String z85Encode(byte[] data) {
+        return Base85Codec.encodeZ85(data);
+    }
+
+    public static byte[] z85Decode(String encoded) {
+        return Base85Codec.decodeZ85(encoded);
+    }
+
+    public static String rfc1924Encode(byte[] data) {
+        return Base85Codec.encodeRfc1924(data);
+    }
+
+    public static byte[] rfc1924Decode(String encoded) {
+        return Base85Codec.decodeRfc1924(encoded);
+    }
+
+    // -------------------------------------------------------------------------
+    // 14. BIP-173 Bech32 & BIP-350 Bech32m Address Codec (Batch 3)
+    // -------------------------------------------------------------------------
+
+    public static String bech32EncodeBytes(String hrp, byte[] rawBytes, Bech32Codec.Encoding encoding) {
+        return Bech32Codec.encodeBytes(hrp, rawBytes, encoding);
+    }
+
+    public static byte[] bech32DecodeBytes(String bech32) {
+        return Bech32Codec.decodeBytes(bech32);
+    }
+
+    public static Bech32Codec.Decoded bech32Decode(String bech32) {
+        return Bech32Codec.decode(bech32);
+    }
+
+    public static String segWitEncode(String hrp, int witnessVersion, byte[] witnessProgram) {
+        return Bech32Codec.encodeSegWit(hrp, witnessVersion, witnessProgram);
+    }
+
+    public static Bech32Codec.SegWitAddress segWitDecode(String address) {
+        return Bech32Codec.decodeSegWit(address);
+    }
+
+    // -------------------------------------------------------------------------
+    // 15. Legacy UUEncode & XXEncode Codec (Batch 3)
+    // -------------------------------------------------------------------------
+
+    public static String uuEncode(byte[] data, String filename) {
+        return UuXxCodec.encodeUu(data, filename);
+    }
+
+    public static String uuEncode(byte[] data, String filename, String mode) {
+        return UuXxCodec.encodeUu(data, filename, mode);
+    }
+
+    public static UuXxCodec.DecodedFile uuDecode(String encoded) {
+        return UuXxCodec.decodeUu(encoded);
+    }
+
+    public static String xxEncode(byte[] data, String filename) {
+        return UuXxCodec.encodeXx(data, filename);
+    }
+
+    public static String xxEncode(byte[] data, String filename, String mode) {
+        return UuXxCodec.encodeXx(data, filename, mode);
+    }
+
+    public static UuXxCodec.DecodedFile xxDecode(String encoded) {
+        return UuXxCodec.decodeXx(encoded);
     }
 }

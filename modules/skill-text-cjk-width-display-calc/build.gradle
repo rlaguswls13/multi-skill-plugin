@@ -1,0 +1,1 @@
+description = 'Terminal East Asian display width (wcwidth) calculator for CJK/Hangul (2), ASCII/halfwidth (1), combining/zero-width (0), with ANSI-aware width, padding, and truncation helpers in pure Java 21'

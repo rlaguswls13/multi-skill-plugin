@@ -2,7 +2,7 @@ plugins {
     id 'java-library'
 }
 
-description = 'Text, Search, NLP & Pattern Matching Starter Bundle (10 modules): Korean Jamo Decomposer, Glob Pattern Compiler, BK-Tree Edit Distance Index, Logfmt Codec, Natural Alphanum Comparator, Korean QWERTY Typo Fixer, Korean Spacing Normalizer, Korean Hanja Mapper, Profanity Trie Filter, and Unicode NFKC Confusable Guard'
+description = 'Text, Search, NLP & Pattern Matching Starter Bundle (15 modules): Korean Jamo Decomposer, Glob Pattern Compiler, BK-Tree Edit Distance Index, Logfmt Codec, Natural Alphanum Comparator, Korean QWERTY Typo Fixer, Korean Spacing Normalizer, Korean Hanja Mapper, Profanity Trie Filter, Unicode NFKC Confusable Guard, Grapheme Cluster Splitter, Emoji Shortcode Codec, CJK Display Width Calculator, Knuth-Plass Word Wrapper, and ANSI Escape Stripper & Styler'
 
 dependencies {
     api project(':modules:skill-text-korean-jamo-decomposer')
@@ -15,4 +15,9 @@ dependencies {
     api project(':modules:skill-text-korean-hanja-hangul-mapper')
     api project(':modules:skill-text-korean-profanity-trie-filter')
     api project(':modules:skill-text-unicode-nfkc-confusable-guard')
+    api project(':modules:skill-text-grapheme-cluster-splitter')
+    api project(':modules:skill-text-emoji-stripper-shortcode')
+    api project(':modules:skill-text-cjk-width-display-calc')
+    api project(':modules:skill-text-word-wrap-knuth-plass')
+    api project(':modules:skill-text-ansi-escape-stripper-styler')
 }

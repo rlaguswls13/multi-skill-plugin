@@ -1,8 +1,8 @@
 # 📦 starter-binary-codec
 
-> **Binary, Encoding, Compression & Serialization Starter Bundle — LZ4 Block Codec, Delta+ZigZag+Varint, COBS Byte Stuffing, xxHash32/xxHash64, and RFC 9562 UUIDv7/UUIDv8**
+> **Binary, Encoding, Compression & Serialization Starter Bundle (15 Modules)** — LZ4, Delta+ZigZag+Varint, COBS, xxHash32/64, UUIDv7/v8, Snappy, Canonical Huffman, PackBits RLE, Gorilla Float XOR, Fixed Bit-Width BitPacking, Elias Gamma/Delta/Golomb-Rice, Fast Base36/Base64URL, Ascii85/Z85/RFC1924 Base85, Bech32/Bech32m, and UUEncode/XXEncode
 
-Zero-dependency Java 21 domain starter aggregating 5 single-purpose binary codec & wire-protocol modules behind the unified `BinaryCodecKit` facade.
+Zero-dependency Java 21 domain starter aggregating 15 single-purpose binary codec & wire-protocol modules behind the unified `BinaryCodecKit` facade.
 
 ## Included Modules
 - `skill-bin-lz4-block-frame-codec` — Pure Java LZ4 raw block compressor/decompressor & length-prefixed framing
@@ -116,4 +116,58 @@ int[] bucketsRestored = BinaryCodecKit.bitUnpackInts(bitPacked);
 .\gradlew.bat :modules:skill-bin-rle-packbits-codec:jar
 .\gradlew.bat :modules:skill-bin-gorilla-float-xor-codec:jar
 .\gradlew.bat :modules:skill-bin-bitpacking-simd-lite:jar
+```
+
+---
+
+## Batch 3 Expansion (+5 Modules — Total 15 Modules)
+
+### Additional Included Modules (Batch 3)
+- `skill-bin-elias-gamma-delta-codec` — Bit-level Elias Gamma, Elias Delta, Golomb-Rice (`M = 2^k`), and General Golomb variable-length integer stream codec
+- `skill-bin-base36-base64url-fast` — Zero-padding RFC 4648 Base64URL (`byte[]`, `long`) and Base36 (`long`, `BigInteger`, leading-zero-preserving `byte[]`) fast codec
+- `skill-bin-base85-ascii85-rfc1924` — Adobe Ascii85 (`z` zero-compression & `<~...~>` framing), ZeroMQ Z85 (RFC 32), and RFC 1924 Base85 binary-to-text codec
+- `skill-bin-bech32-bech32m-codec` — BIP-173 Bech32 & BIP-350 Bech32m polymod error-detecting address codec with 8-to-5/5-to-8 bit conversion and SegWit v0/v1..v16 helper
+- `skill-bin-uuencode-xxencode-codec` — Legacy UUEncode & XXEncode binary-to-text codec with `begin <mode> <filename> ... end` framing and 45-byte line-length encoding
+
+### Quick Start — Batch 3 (`BinaryCodecKit`)
+```java
+import com.msp.bin.bech32.Bech32Codec;
+import com.msp.bin.uuxx.UuXxCodec;
+
+// 11. Elias Gamma / Elias Delta / Golomb-Rice Variable-Length Integer Streams
+byte[] gamma = BinaryCodecKit.eliasGammaEncode(new int[]{1, 2, 4, 9, 17});
+int[] gammaOut = BinaryCodecKit.eliasGammaDecode(gamma);
+byte[] rice = BinaryCodecKit.golombRiceEncode(new int[]{0, 1, 3, 7, 12}, 3);
+int[] riceOut = BinaryCodecKit.golombRiceDecode(rice);
+
+// 12. Zero-Padding Base64URL & Leading-Zero-Preserving Base36
+String b64u = BinaryCodecKit.base64UrlEncode(raw);
+byte[] b64uRestored = BinaryCodecKit.base64UrlDecode(b64u);
+String b36 = BinaryCodecKit.base36Encode(new byte[]{0x00, 0x00, 0x01, 0x2A});
+byte[] b36Restored = BinaryCodecKit.base36DecodeBytes(b36);
+
+// 13. Ascii85 / ZeroMQ Z85 / RFC 1924 Base85
+String a85 = BinaryCodecKit.ascii85EncodeFramed(raw);
+String z85 = BinaryCodecKit.z85Encode(new byte[8]); // length multiple of 4
+String rfc1924 = BinaryCodecKit.rfc1924Encode(raw);
+
+// 14. BIP-173 Bech32 & BIP-350 Bech32m / SegWit Address Codec
+String bech32m = BinaryCodecKit.bech32EncodeBytes("msp", raw, Bech32Codec.Encoding.BECH32M);
+String taproot = BinaryCodecKit.segWitEncode("bc", 1, witnessProgram32Bytes);
+Bech32Codec.SegWitAddress parsed = BinaryCodecKit.segWitDecode(taproot);
+
+// 15. Legacy UUEncode & XXEncode
+String uu = BinaryCodecKit.uuEncode(raw, "firmware.bin", "644");
+UuXxCodec.DecodedFile uuFile = BinaryCodecKit.uuDecode(uu);
+String xx = BinaryCodecKit.xxEncode(raw, "firmware.bin", "755");
+UuXxCodec.DecodedFile xxFile = BinaryCodecKit.xxDecode(xx);
+```
+
+### Standalone JAR Extraction — Batch 3
+```powershell
+.\gradlew.bat :modules:skill-bin-elias-gamma-delta-codec:jar
+.\gradlew.bat :modules:skill-bin-base36-base64url-fast:jar
+.\gradlew.bat :modules:skill-bin-base85-ascii85-rfc1924:jar
+.\gradlew.bat :modules:skill-bin-bech32-bech32m-codec:jar
+.\gradlew.bat :modules:skill-bin-uuencode-xxencode-codec:jar
 ```

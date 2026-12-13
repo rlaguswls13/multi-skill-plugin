@@ -2,7 +2,7 @@
 
 > **Text, Search, NLP & Pattern Matching Starter Bundle — Korean Hangul Jamo Decomposer, Gitignore-Style Glob Pattern Compiler, BK-Tree Edit Distance Index, Logfmt Codec, and Natural Alphanumeric Comparator**
 
-Zero-dependency Java 21 domain starter aggregating 10 single-purpose text, search, Korean NLP, content safety, and pattern matching modules behind the unified `TextSearchKit` facade.
+Zero-dependency Java 21 domain starter aggregating 15 single-purpose text, search, Korean NLP, content safety, Unicode/emoji, terminal layout, and pattern matching modules behind the unified `TextSearchKit` facade.
 
 ## Included Modules
 ### Batch 1 (Core Search, Glob, BK-Tree, Logfmt & Natural Sort)
@@ -18,6 +18,13 @@ Zero-dependency Java 21 domain starter aggregating 10 single-purpose text, searc
 - `skill-text-korean-hanja-hangul-mapper` — Common Korean Hanja -> Hangul reading converter with algorithmic Dueum-beopchik (두음법칙) initial-sound rules and custom dictionary extensions
 - `skill-text-korean-profanity-trie-filter` — Evasion-resistant profanity/banned-word Trie filter detecting obfuscation (spaces, dots, digits, symbols) with allow-list, masking, and match span reporting
 - `skill-text-unicode-nfkc-confusable-guard` — Unicode NFKC normalizer and UTS #39-style homoglyph/confusable spoofing detector (Cyrillic/Greek lookalikes, mixed-script detection, skeleton comparison)
+
+### Batch 3 (Unicode Grapheme, Emoji, CJK Terminal Layout, Word Wrap & ANSI)
+- `skill-text-grapheme-cluster-splitter` — Emoji (ZWJ), regional-indicator flag, Hangul Jamo, and combining-mark safe Unicode grapheme cluster splitter, counter, slicer, truncator, and reverser
+- `skill-text-emoji-stripper-shortcode` — Unicode emoji detector, stripper, and bidirectional `emoji <-> :shortcode:` converter with custom shortcode registration
+- `skill-text-cjk-width-display-calc` — Terminal East Asian display width (`wcwidth`) calculator (CJK/Hangul=2, ASCII/halfwidth=1, combining/zero-width=0) with ANSI-aware padding and truncation
+- `skill-text-word-wrap-knuth-plass` — Knuth-Plass dynamic programming minimum-raggedness word wrapper minimizing squared slack penalties, with greedy fallback, long-word breaking, and pluggable width functions
+- `skill-text-ansi-escape-stripper-styler` — ANSI terminal escape sequence stripper (CSI/OSC), SGR styled-span parser, and fluent 16-color/256-color/RGB styler builder
 
 ## Gradle Dependency
 ```groovy
@@ -93,6 +100,25 @@ String masked = profanity.mask("여기는 불.법12도*박 금지");         // 
 // 10. Unicode NFKC & Confusable Homoglyph Guard (Batch 2)
 boolean spoofed = TextSearchKit.areConfusable("paypal.com", "p\u0430ypal.com"); // true
 boolean safe = TextSearchKit.isSafeLatinIdentifier("p\u0430ypal.com");          // false
+
+// 11. Emoji & Combining-Mark Safe Grapheme Cluster Splitter (Batch 3)
+int gCount = TextSearchKit.countGraphemes("A👨‍👩‍👧‍👦🇰🇷e\u0301");           // 4
+String gTrunc = TextSearchKit.truncateGraphemes("A👨‍👩‍👧‍👦🇰🇷", 3, "…");     // "A👨‍👩‍👧‍👦…"
+
+// 12. Emoji Detector, Stripper & :shortcode: Codec (Batch 3)
+String sc = TextSearchKit.emojisToShortcodes("Deploy 🚀 ✅");                   // "Deploy :rocket: :check:"
+String em = TextSearchKit.shortcodesToEmojis(sc);                               // "Deploy 🚀 ✅"
+
+// 13. CJK / East Asian Terminal Display Width Calculator (Batch 3)
+int cols = TextSearchKit.displayWidth("\u001B[32m한글OK\u001B[0m");             // 6
+String padded = TextSearchKit.padRightDisplay("한글", 8);                       // "한글    "
+
+// 14. Knuth-Plass Balanced Word Wrapper (Batch 3)
+String wrapped = TextSearchKit.wordWrap("aaa bbb cc dddddd eeeeeee", 10);       // "aaa bbb\ncc dddddd\neeeeeee"
+
+// 15. ANSI Escape Stripper, Span Parser & Fluent Styler (Batch 3)
+String badge = TextSearchKit.ansiStyle().bold().fgRgb(0, 200, 120).apply("OK");
+String plain = TextSearchKit.stripAnsi(badge);                                  // "OK"
 ```
 
 ## Standalone JAR Extraction Guide
@@ -111,5 +137,12 @@ Each skill can also be built and dropped into any Java 21 project as a standalon
 .\gradlew.bat :modules:skill-text-korean-hanja-hangul-mapper:jar
 .\gradlew.bat :modules:skill-text-korean-profanity-trie-filter:jar
 .\gradlew.bat :modules:skill-text-unicode-nfkc-confusable-guard:jar
+
+# Batch 3
+.\gradlew.bat :modules:skill-text-grapheme-cluster-splitter:jar
+.\gradlew.bat :modules:skill-text-emoji-stripper-shortcode:jar
+.\gradlew.bat :modules:skill-text-cjk-width-display-calc:jar
+.\gradlew.bat :modules:skill-text-word-wrap-knuth-plass:jar
+.\gradlew.bat :modules:skill-text-ansi-escape-stripper-styler:jar
 ```
 Built JAR artifacts are placed under `modules/<skill-name>/build/libs/<skill-name>-2.0.0.jar`.

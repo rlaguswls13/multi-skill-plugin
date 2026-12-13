@@ -1,10 +1,16 @@
 package com.msp.starter.textsearch;
 
+import com.msp.text.ansi.AnsiEscapeUtils;
+import com.msp.text.ansi.AnsiSpan;
+import com.msp.text.ansi.AnsiStyler;
 import com.msp.text.bktree.BkTree;
 import com.msp.text.bktree.LevenshteinDistance;
+import com.msp.text.cjkwidth.CjkDisplayWidth;
 import com.msp.text.confusable.ConfusableAnalysis;
 import com.msp.text.confusable.UnicodeConfusableGuard;
+import com.msp.text.emoji.EmojiShortcodeCodec;
 import com.msp.text.glob.GlobPattern;
+import com.msp.text.grapheme.GraphemeClusterSplitter;
 import com.msp.text.hanja.KoreanHanjaMapper;
 import com.msp.text.jamo.KoreanJamoDecomposer;
 import com.msp.text.krnorm.KoreanSpacingNormalizer;
@@ -12,6 +18,7 @@ import com.msp.text.logfmt.LogfmtCodec;
 import com.msp.text.naturalsort.NaturalAlphanumComparator;
 import com.msp.text.profanity.ProfanityTrieFilter;
 import com.msp.text.qwertytypo.KoreanQwertyTypoFixer;
+import com.msp.text.wordwrap.KnuthPlassWordWrapper;
 
 import java.util.Collection;
 import java.util.Comparator;
@@ -20,7 +27,7 @@ import java.util.Map;
 
 /**
  * Unified Facade Kit for {@code starter-text-search} (Group G07 — Text, Search, NLP & Pattern Matching).
- * Exposes zero-dependency Java 21 helpers across all 10 bundled skills:
+ * Exposes zero-dependency Java 21 helpers across all 15 bundled skills:
  * <ul>
  *   <li>Korean Hangul Jamo decomposition, composition, Choseong extraction &amp; partial Jamo search</li>
  *   <li>Gitignore-style Glob pattern compilation &amp; matching (ReDoS-free)</li>
@@ -32,6 +39,11 @@ import java.util.Map;
  *   <li>Korean Hanja -&gt; Hangul converter with Dueum-beopchik &amp; custom dictionaries</li>
  *   <li>Evasion-resistant profanity/banned-word Trie filter &amp; masker</li>
  *   <li>Unicode NFKC normalizer &amp; homoglyph/confusable spoofing guard</li>
+ *   <li>Emoji (ZWJ) &amp; combining-mark safe Unicode grapheme cluster splitter/slicer</li>
+ *   <li>Unicode emoji detector, stripper &amp; bidirectional {@code :shortcode:} codec</li>
+ *   <li>Terminal East Asian display width ({@code wcwidth}) calculator, padder &amp; truncator</li>
+ *   <li>Knuth-Plass dynamic programming minimum-raggedness word wrapper</li>
+ *   <li>ANSI terminal escape sequence stripper (CSI/OSC), SGR span parser &amp; fluent styler</li>
  * </ul>
  */
 public final class TextSearchKit {
@@ -179,5 +191,98 @@ public final class TextSearchKit {
 
     public static boolean isSafeLatinIdentifier(String identifier) {
         return UnicodeConfusableGuard.isSafeLatinIdentifier(identifier);
+    }
+
+    // 11. Unicode Grapheme Cluster Splitter & Slicer
+    public static List<String> splitGraphemes(String text) {
+        return GraphemeClusterSplitter.split(text);
+    }
+
+    public static int countGraphemes(String text) {
+        return GraphemeClusterSplitter.count(text);
+    }
+
+    public static String substringGraphemes(String text, int startGrapheme, int endGrapheme) {
+        return GraphemeClusterSplitter.substring(text, startGrapheme, endGrapheme);
+    }
+
+    public static String truncateGraphemes(String text, int maxGraphemes, String ellipsis) {
+        return GraphemeClusterSplitter.truncate(text, maxGraphemes, ellipsis);
+    }
+
+    public static String reverseGraphemes(String text) {
+        return GraphemeClusterSplitter.reverse(text);
+    }
+
+    // 12. Emoji Detector, Stripper & :shortcode: Codec
+    public static boolean containsEmoji(String text) {
+        return EmojiShortcodeCodec.containsEmoji(text);
+    }
+
+    public static String stripEmojis(String text) {
+        return EmojiShortcodeCodec.strip(text);
+    }
+
+    public static String emojisToShortcodes(String text) {
+        return EmojiShortcodeCodec.encodeShortcodes(text);
+    }
+
+    public static String shortcodesToEmojis(String text) {
+        return EmojiShortcodeCodec.decodeShortcodes(text);
+    }
+
+    public static EmojiShortcodeCodec.Builder emojiCodecBuilder() {
+        return EmojiShortcodeCodec.builder();
+    }
+
+    // 13. CJK / East Asian Terminal Display Width Calculator
+    public static int displayWidth(String text) {
+        return CjkDisplayWidth.displayWidth(text);
+    }
+
+    public static String padRightDisplay(String text, int targetWidth) {
+        return CjkDisplayWidth.padRight(text, targetWidth);
+    }
+
+    public static String padLeftDisplay(String text, int targetWidth) {
+        return CjkDisplayWidth.padLeft(text, targetWidth);
+    }
+
+    public static String truncateDisplayWidth(String text, int maxWidth, String ellipsis) {
+        return CjkDisplayWidth.truncate(text, maxWidth, ellipsis);
+    }
+
+    // 14. Knuth-Plass Balanced Word Wrapper
+    public static String wordWrap(String text, int maxWidth) {
+        return KnuthPlassWordWrapper.wrap(text, maxWidth);
+    }
+
+    public static List<String> wordWrapLines(String text, int maxWidth) {
+        return KnuthPlassWordWrapper.wrapLines(text, maxWidth);
+    }
+
+    public static String wordWrapGreedy(String text, int maxWidth) {
+        return KnuthPlassWordWrapper.wrapGreedy(text, maxWidth);
+    }
+
+    public static KnuthPlassWordWrapper.Builder wordWrapperBuilder() {
+        return KnuthPlassWordWrapper.builder();
+    }
+
+    // 15. ANSI Escape Stripper, Span Parser & Styler
+    public static String stripAnsi(String text) {
+        return AnsiEscapeUtils.strip(text);
+    }
+
+    public static boolean containsAnsi(String text) {
+        return AnsiEscapeUtils.containsAnsi(text);
+    }
+
+    public static List<AnsiSpan> parseAnsiSpans(String text) {
+        return AnsiEscapeUtils.parseSpans(text);
+    }
+
+    public static AnsiStyler ansiStyle() {
+        return AnsiEscapeUtils.style();
     }
 }
