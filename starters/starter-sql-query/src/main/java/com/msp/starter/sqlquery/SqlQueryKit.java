@@ -4,10 +4,30 @@ import com.msp.sql.batchinsert.InsertChunk;
 import com.msp.sql.batchinsert.SqlBatchInsertChunker;
 import com.msp.sql.bulkupdate.BulkUpdateQuery;
 import com.msp.sql.bulkupdate.SqlBulkUpdateCaseBuilder;
+import com.msp.sql.ddldiff.DdlDialect;
+import com.msp.sql.ddldiff.MigrationPlan;
+import com.msp.sql.ddldiff.SchemaSnapshot;
+import com.msp.sql.ddldiff.SqlDdlDiffGenerator;
+import com.msp.sql.ddldiff.TableSnapshot;
 import com.msp.sql.dialecttrans.SqlDialectTranslator;
 import com.msp.sql.dialecttrans.TargetDialect;
+import com.msp.sql.erd.ErdRelationship;
+import com.msp.sql.erd.ErdSchema;
+import com.msp.sql.erd.ErdTable;
+import com.msp.sql.erd.MermaidErdExporter;
+import com.msp.sql.explain.ExplainAnalysisReport;
+import com.msp.sql.explain.ExplainAnalyzerThresholds;
+import com.msp.sql.explain.PlanDialect;
+import com.msp.sql.explain.SqlExplainPlanAnalyzer;
 import com.msp.sql.fingerprint.SqlFingerprint;
 import com.msp.sql.fingerprint.SqlFingerprintNormalizer;
+import com.msp.sql.flyway.FlywayVersionSorter;
+import com.msp.sql.flyway.MigrationFile;
+import com.msp.sql.flyway.MigrationValidationReport;
+import com.msp.sql.indexadvisor.ColumnStats;
+import com.msp.sql.indexadvisor.IndexRecommendation;
+import com.msp.sql.indexadvisor.QueryPattern;
+import com.msp.sql.indexadvisor.SqlIndexSelectivityAdvisor;
 import com.msp.sql.likeescape.LikePattern;
 import com.msp.sql.likeescape.SqlLikeWildcardEscaper;
 import com.msp.sql.orderbyguard.OrderByWhitelistGuard;
@@ -38,6 +58,11 @@ import java.util.Objects;
  *     <li>Safe {@code deleted_at IS NULL} soft-delete filter injector ({@link SqlSoftDeleteFilterInjector})</li>
  *     <li>Multi-tenant {@code tenant_id = ?} predicate injector &amp; verifier ({@link SqlTenantGuard})</li>
  *     <li>Debugging-only {@code PreparedStatement} {@code ?} bind param inliner ({@link SqlBindParamInliner})</li>
+ *     <li>Schema/table snapshot diff &amp; ALTER DDL migration generator ({@link SqlDdlDiffGenerator})</li>
+ *     <li>Flyway-style migration filename parser, version sorter &amp; validator ({@link FlywayVersionSorter})</li>
+ *     <li>Table/FK metadata to Mermaid {@code erDiagram} exporter ({@link MermaidErdExporter})</li>
+ *     <li>Composite B-Tree &amp; covering index selectivity advisor ({@link SqlIndexSelectivityAdvisor})</li>
+ *     <li>MySQL/PostgreSQL {@code EXPLAIN} plan cost &amp; bottleneck analyzer ({@link SqlExplainPlanAnalyzer})</li>
  * </ul>
  */
 public final class SqlQueryKit {
@@ -245,5 +270,81 @@ public final class SqlQueryKit {
 
     public static String inlineBindParamsLenient(String sql, List<?> params) {
         return SqlBindParamInliner.inlineLenient(sql, params);
+    }
+
+    // -------------------------------------------------------------------------
+    // 11. DDL Diff Migration Generator (Batch 3)
+    // -------------------------------------------------------------------------
+
+    public static MigrationPlan diffTableDdl(TableSnapshot before, TableSnapshot after, DdlDialect dialect) {
+        return SqlDdlDiffGenerator.diffTable(before, after, dialect);
+    }
+
+    public static MigrationPlan diffSchemaDdl(SchemaSnapshot before, SchemaSnapshot after, DdlDialect dialect) {
+        return SqlDdlDiffGenerator.diffSchema(before, after, dialect);
+    }
+
+    // -------------------------------------------------------------------------
+    // 12. Flyway Migration Version Sorter & Validator (Batch 3)
+    // -------------------------------------------------------------------------
+
+    public static MigrationFile parseFlywayMigration(String fileName) {
+        return FlywayVersionSorter.parse(fileName);
+    }
+
+    public static List<MigrationFile> sortFlywayMigrations(List<String> fileNames) {
+        return FlywayVersionSorter.sort(fileNames);
+    }
+
+    public static MigrationValidationReport validateFlywayMigrations(List<String> fileNames) {
+        return FlywayVersionSorter.validate(fileNames);
+    }
+
+    public static MigrationValidationReport validateFlywayMigrations(List<String> fileNames, boolean checkSequentialGaps) {
+        return FlywayVersionSorter.validate(fileNames, checkSequentialGaps);
+    }
+
+    // -------------------------------------------------------------------------
+    // 13. Schema ERD Mermaid Exporter (Batch 3)
+    // -------------------------------------------------------------------------
+
+    public static String exportMermaidErd(ErdSchema schema) {
+        return MermaidErdExporter.export(schema);
+    }
+
+    public static String exportMermaidErd(List<ErdTable> tables, List<ErdRelationship> relationships) {
+        return MermaidErdExporter.export(tables, relationships);
+    }
+
+    // -------------------------------------------------------------------------
+    // 14. Composite Index Selectivity Advisor (Batch 3)
+    // -------------------------------------------------------------------------
+
+    public static IndexRecommendation adviseIndex(QueryPattern pattern, List<ColumnStats> columnStats) {
+        return SqlIndexSelectivityAdvisor.advise(pattern, columnStats);
+    }
+
+    public static IndexRecommendation adviseIndex(QueryPattern pattern, Map<String, ColumnStats> statsMap) {
+        return SqlIndexSelectivityAdvisor.advise(pattern, statsMap);
+    }
+
+    // -------------------------------------------------------------------------
+    // 15. EXPLAIN Plan Cost & Bottleneck Analyzer (Batch 3)
+    // -------------------------------------------------------------------------
+
+    public static ExplainAnalysisReport analyzeExplainPlan(String explainText) {
+        return SqlExplainPlanAnalyzer.analyze(explainText);
+    }
+
+    public static ExplainAnalysisReport analyzeExplainPlan(String explainText, PlanDialect dialect) {
+        return SqlExplainPlanAnalyzer.analyze(explainText, dialect);
+    }
+
+    public static ExplainAnalysisReport analyzeExplainPlan(
+            String explainText,
+            PlanDialect dialect,
+            ExplainAnalyzerThresholds thresholds
+    ) {
+        return SqlExplainPlanAnalyzer.analyze(explainText, dialect, thresholds);
     }
 }

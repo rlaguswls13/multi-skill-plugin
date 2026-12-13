@@ -1,8 +1,8 @@
 # 🌐 starter-network-geo
 
-> **Network, DNS, IP, Socket & Geocoding Starter Bundle (10 Modules) — IPv4/IPv6 CIDR, Set Algebra, GDPR IP Anonymizer, Public Suffix (eTLD+1), RFC 3492 IDN Punycode, MAC/OUI Parser, Port Range List, Safe Socket Address Parser, and WGS-84 Geo Bounding Box**
+> **Network, DNS, IP, Socket, TLS & Geocoding Starter Bundle (15 Modules) — IPv4/IPv6 CIDR, Set Algebra, GDPR IP Anonymizer, Public Suffix (eTLD+1), RFC 3492 IDN Punycode, MAC/OUI Parser, Port Range List, Safe Socket Address Parser, Async Virtual Thread TCP Prober, TLS Cert Expiry D-Day Prober, RFC 8484 DoH Wire Client, RFC 7208 SPF Parser, RFC 7489 DMARC Parser, and WGS-84 Geo Bounding Box**
 
-Zero-dependency Java 21 domain starter aggregating 10 single-purpose network, socket & geospatial modules behind the unified `NetworkGeoKit` facade.
+Zero-dependency Java 21 domain starter aggregating 15 single-purpose network, socket, TLS, DNS & geospatial modules behind the unified `NetworkGeoKit` facade.
 
 ## Included Modules
 ### Batch 1
@@ -18,6 +18,13 @@ Zero-dependency Java 21 domain starter aggregating 10 single-purpose network, so
 - `skill-net-mac-address-oui-parser` — EUI-48 / EUI-64 MAC address parser (`:`, `-`, Cisco `.`, bare hex), canonical formatting, OUI extraction, unicast/multicast & universal/local bit flags, and RFC 4291 Modified EUI-64 conversion
 - `skill-net-port-range-list-parser` — TCP/UDP port specification parser (`80,443,8000-8080`) with automatic range coalescing, O(log n) containment lookup, port count, and strict `1..65535` validation
 - `skill-net-socket-address-parser` — Zero-DNS safe `host:port`, `ipv4:port`, `[ipv6]:port`, and optional default-port parser validating RFC 1123 hostnames, IPv4, IPv6, and port bounds
+
+### Batch 3
+- `skill-net-tcp-port-scanner-async` — Java 21 Virtual Thread asynchronous TCP port reachability prober with bounded concurrency (`Semaphore`), sorted deterministic reports, and `CompletableFuture` async API
+- `skill-net-tls-cert-expiry-prober` — TLS certificate chain & expiry D-Day prober supporting SNI, SHA-256 fingerprints, SAN extraction, live socket probing, and offline `X509Certificate` / `SSLSession` inspection
+- `skill-net-dns-over-https-wire-client` — RFC 8484 DNS-over-HTTPS (DoH) binary wire client with RFC 1035 query/response encoder-decoder, compression pointer loop protection, and `POST`/`GET` `HttpClient` transport
+- `skill-net-dns-spf-record-parser` — RFC 7208 SPF (`v=spf1`) TXT record parser extracting mechanisms/qualifiers/modifiers, validating the 10-DNS-lookup limit, and expanding RFC 7208 §7 macros
+- `skill-net-dns-dmarc-policy-parser` — RFC 7489 DMARC (`v=DMARC1`) policy parser & validator for `p`, `sp`, `pct`, `rua`/`ruf` (with `!10m` size suffixes), `adkim`, `aspf`, `fo`, `rf`, and `ri`
 
 ## Gradle Dependency
 ```groovy
@@ -91,6 +98,30 @@ boolean portAllowed = NetworkGeoKit.portRangeContains("80,443,8000-8080", 8042);
 // 10. Safe Socket Address Parsing (Zero-DNS)
 ParsedSocketAddress v6Addr = NetworkGeoKit.parseSocketAddress("[2001:db8::1]:8443");
 ParsedSocketAddress withDefault = NetworkGeoKit.parseSocketAddress("redis.internal", 6379);
+
+// --- Batch 3 ---
+
+// 11. Async Virtual Thread TCP Port Prober
+TcpPortScanReport scan = NetworkGeoKit.scanTcpPorts("127.0.0.1", List.of(80, 443, 8080), Duration.ofSeconds(2));
+List<Integer> openPorts = scan.openPorts();
+
+// 12. TLS Certificate Chain & Expiry D-Day Prober
+TlsCertProbeResult tls = NetworkGeoKit.probeTlsCertificate("api.example.com", 443);
+long dDay = tls.daysUntilExpiry(); // ExpiryStatus: VALID / EXPIRING_SOON / EXPIRED / NOT_YET_VALID
+
+// 13. RFC 8484 DNS-over-HTTPS (DoH) Binary Wire Client
+DohWireClient doh = NetworkGeoKit.dohClient(URI.create("https://cloudflare-dns.com/dns-query"));
+DnsMessage txtResp = doh.query("example.com", DnsRecordType.TXT, DohMethod.POST);
+
+// 14. RFC 7208 SPF Record Parser & Macro Expander
+SpfRecord spf = NetworkGeoKit.parseSpfRecord("v=spf1 ip4:192.0.2.0/24 include:_spf.example.com ~all");
+boolean spfOk = spf.isValid() && !spf.exceedsDnsLookupLimit(); // dnsLookupCount() == 1 (<= 10)
+String expanded = NetworkGeoKit.expandSpfMacro("%{ir}.%{v}.%{d2}",
+        SpfMacroContext.of("alice@sub.example.com", "192.0.2.55", "mail.sender.net"));
+
+// 15. RFC 7489 DMARC Policy Parser & Validator
+DmarcRecord dmarc = NetworkGeoKit.parseDmarcRecord("v=DMARC1; p=reject; sp=quarantine; adkim=s; rua=mailto:dmarc@example.com!10m");
+boolean enforcing = dmarc.isValid() && dmarc.isEnforcing();
 ```
 
 ## Standalone JAR Extraction Guide
@@ -106,5 +137,10 @@ Each skill can also be built and dropped into any Java 21 project as a standalon
 .\gradlew.bat :modules:skill-net-mac-address-oui-parser:jar
 .\gradlew.bat :modules:skill-net-port-range-list-parser:jar
 .\gradlew.bat :modules:skill-net-socket-address-parser:jar
+.\gradlew.bat :modules:skill-net-tcp-port-scanner-async:jar
+.\gradlew.bat :modules:skill-net-tls-cert-expiry-prober:jar
+.\gradlew.bat :modules:skill-net-dns-over-https-wire-client:jar
+.\gradlew.bat :modules:skill-net-dns-spf-record-parser:jar
+.\gradlew.bat :modules:skill-net-dns-dmarc-policy-parser:jar
 ```
 Built JAR artifacts are placed under `modules/<skill-name>/build/libs/<skill-name>-2.0.0.jar`.

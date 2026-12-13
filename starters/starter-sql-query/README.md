@@ -1,8 +1,8 @@
 # 🗄️ starter-sql-query
 
-> **SQL & Relational Query Starter Bundle — Dialect Pagination Rewriter, Multi-Row Batch Insert Chunker, SQL Query Fingerprint Normalizer, Whitelist ORDER BY Guard, and LIKE Wildcard Escaper**
+> **SQL & Relational Query Starter Bundle — Query Safety, Pagination, Dialect Translation, Multi-Tenant Isolation, Schema DDL Diff, Flyway Sorting, Mermaid ERD, Index Advisor & EXPLAIN Analyzer**
 
-Zero-dependency Java 21 domain starter aggregating 10 single-purpose relational SQL & query safety modules behind the unified `SqlQueryKit` facade.
+Zero-dependency Java 21 domain starter aggregating 15 single-purpose relational SQL, schema evolution & query safety modules behind the unified `SqlQueryKit` facade.
 
 ## Included Modules
 ### Batch 1 (Core Query Safety & Pagination)
@@ -18,6 +18,13 @@ Zero-dependency Java 21 domain starter aggregating 10 single-purpose relational 
 - `skill-sql-soft-delete-filter-injector` — Safe `deleted_at IS NULL` predicate injector for `SELECT`/`UPDATE` handling `WHERE` (`OR` parenthesization), `GROUP BY`, `ORDER BY`, `LIMIT`, and table aliases
 - `skill-sql-tenant-id-predicate-injector` — Multi-tenant `tenant_id = ?` predicate injector & verifier (`verifyTenantIsolated`) for `SELECT`/`UPDATE`/`DELETE` with exact 1-based JDBC bind index calculation
 - `skill-sql-bind-param-inliner-logger` — Debugging-only `PreparedStatement` `?` parameter inliner formatting strings (quote-escaped), numbers, booleans, `LocalDate`/`Instant`, `byte[]`, and `null` without corrupting `?` inside string literals/comments
+
+### Batch 3 (Schema Evolution, ERD Documentation, Composite Indexing & EXPLAIN Analysis)
+- `skill-sql-ddl-diff-migration-generator` — Compares two table/schema snapshots (`TableSnapshot` / `SchemaSnapshot`) and generates deterministic PostgreSQL/MySQL `CREATE`/`DROP`/`ALTER TABLE` DDL migration statements
+- `skill-sql-flyway-version-sorter` — Flyway-style migration filename parser (`V<ver>__<desc>.sql`, `R__<desc>.sql`, `U<ver>__<desc>.sql`), numeric/semantic version sorter, and duplicate/gap/orphan-undo validator
+- `skill-sql-schema-erd-mermaid-exporter` — Converts table/column/FK metadata into valid Mermaid `erDiagram` syntax with `PK`/`FK`/`UK` markers, sanitized column types, comments, and crow's-foot cardinality
+- `skill-sql-index-selectivity-advisor` — Recommends composite B-Tree index key order & covering `INCLUDE` columns from `WHERE`/`JOIN`/`ORDER BY`/`SELECT` patterns and column selectivity statistics (ESR rule)
+- `skill-sql-explain-plan-cost-analyzer` — Parses MySQL (tabular & `\G`) and PostgreSQL `EXPLAIN [ANALYZE]` text plans to detect full table scans (`Seq Scan` / `type=ALL`), filesorts, temporary tables, disk sort spills, high cost/rows, and row estimation drift
 
 ## Gradle Dependency
 ```groovy
@@ -115,6 +122,29 @@ String debugSql = SqlQueryKit.inlineBindParams(
         "SELECT * FROM orders WHERE note = 'why?' AND customer = ? AND paid = ? AND date = ?",
         "O'Brien", true, LocalDate.of(2026, 4, 8));
 // -> "SELECT * FROM orders WHERE note = 'why?' AND customer = 'O''Brien' AND paid = TRUE AND date = '2026-04-08'"
+
+// 11. DDL Diff Migration Generator (Batch 3)
+MigrationPlan plan = SqlQueryKit.diffTableDdl(beforeTable, afterTable, DdlDialect.POSTGRES);
+// plan.toSqlScript() -> ALTER TABLE "orders" ADD COLUMN ...; CREATE INDEX ...;
+
+// 12. Flyway Migration Version Sorter & Validator (Batch 3)
+List<MigrationFile> sorted = SqlQueryKit.sortFlywayMigrations(
+        List.of("V1_10__indexes.sql", "V1_2__orders.sql", "V1__init.sql", "R__views.sql"));
+MigrationValidationReport validation = SqlQueryKit.validateFlywayMigrations(fileNames);
+
+// 13. Schema ERD Mermaid Exporter (Batch 3)
+String erd = SqlQueryKit.exportMermaidErd(schema);
+// -> erDiagram\n    users { BIGINT id PK ... }\n    users ||--o{ orders : "places"
+
+// 14. Composite Index Selectivity Advisor (Batch 3)
+IndexRecommendation idx = SqlQueryKit.adviseIndex(
+        QueryPattern.forTable("orders").whereEq("status").whereEq("tenant_id").whereRange("created_at").select("id", "amount").build(),
+        List.of(ColumnStats.of("status", 5, 1_000_000), ColumnStats.of("tenant_id", 2_000, 1_000_000)));
+// idx.createIndexDdl() -> "CREATE INDEX idx_orders_tenant_id_status_created_at ON orders (tenant_id, status, created_at) INCLUDE (id, amount);"
+
+// 15. EXPLAIN Plan Cost & Bottleneck Analyzer (Batch 3)
+ExplainAnalysisReport report = SqlQueryKit.analyzeExplainPlan(pgOrMysqlExplainOutput);
+// report.hasCriticalFindings(), report.findings() -> Seq Scan / ALL, Using filesort, Using temporary, disk spill, row drift
 ```
 
 ## Standalone JAR Extraction Guide
@@ -133,5 +163,12 @@ Each skill can also be built and dropped into any Java 21 project as a standalon
 .\gradlew.bat :modules:skill-sql-soft-delete-filter-injector:jar
 .\gradlew.bat :modules:skill-sql-tenant-id-predicate-injector:jar
 .\gradlew.bat :modules:skill-sql-bind-param-inliner-logger:jar
+
+# Batch 3
+.\gradlew.bat :modules:skill-sql-ddl-diff-migration-generator:jar
+.\gradlew.bat :modules:skill-sql-flyway-version-sorter:jar
+.\gradlew.bat :modules:skill-sql-schema-erd-mermaid-exporter:jar
+.\gradlew.bat :modules:skill-sql-index-selectivity-advisor:jar
+.\gradlew.bat :modules:skill-sql-explain-plan-cost-analyzer:jar
 ```
 Built JAR artifacts are placed under `modules/<skill-name>/build/libs/<skill-name>-2.0.0.jar`.

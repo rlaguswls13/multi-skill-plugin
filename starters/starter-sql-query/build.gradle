@@ -2,7 +2,7 @@ plugins {
     id 'java-library'
 }
 
-description = 'SQL & Relational Query Starter Bundle (10 modules): Pagination Rewriter, Batch Insert Chunker, Fingerprint Normalizer, ORDER BY Guard, LIKE Escaper, Dialect Translator, Bulk Update CASE Builder, Soft-Delete Filter Injector, Multi-Tenant Guard, and Bind Param Inliner Logger'
+description = 'SQL & Relational Query Starter Bundle (15 modules): Pagination Rewriter, Batch Insert Chunker, Fingerprint Normalizer, ORDER BY Guard, LIKE Escaper, Dialect Translator, Bulk Update CASE Builder, Soft-Delete Filter Injector, Multi-Tenant Guard, Bind Param Inliner Logger, DDL Diff Migration Generator, Flyway Version Sorter, Schema ERD Mermaid Exporter, Index Selectivity Advisor, and EXPLAIN Plan Cost Analyzer'
 
 dependencies {
     api project(':modules:skill-sql-limit-offset-dialect-rewriter')
@@ -15,4 +15,9 @@ dependencies {
     api project(':modules:skill-sql-soft-delete-filter-injector')
     api project(':modules:skill-sql-tenant-id-predicate-injector')
     api project(':modules:skill-sql-bind-param-inliner-logger')
+    api project(':modules:skill-sql-ddl-diff-migration-generator')
+    api project(':modules:skill-sql-flyway-version-sorter')
+    api project(':modules:skill-sql-schema-erd-mermaid-exporter')
+    api project(':modules:skill-sql-index-selectivity-advisor')
+    api project(':modules:skill-sql-explain-plan-cost-analyzer')
 }

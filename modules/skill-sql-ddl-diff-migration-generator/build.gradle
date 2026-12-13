@@ -1,0 +1,1 @@
+description = 'SQL schema & table snapshot diff comparator and PostgreSQL/MySQL ALTER DDL migration generator in pure Java 21'

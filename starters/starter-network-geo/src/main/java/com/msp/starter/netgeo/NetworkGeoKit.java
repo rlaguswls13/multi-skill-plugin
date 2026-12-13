@@ -1,5 +1,11 @@
 package com.msp.starter.netgeo;
 
+import com.msp.net.dmarc.DmarcRecord;
+import com.msp.net.dmarc.DmarcRecordParser;
+import com.msp.net.doh.DnsMessage;
+import com.msp.net.doh.DnsRecordType;
+import com.msp.net.doh.DnsWireCodec;
+import com.msp.net.doh.DohWireClient;
 import com.msp.net.geobbox.GeoBoundingBox;
 import com.msp.net.geobbox.GeoBoundingBoxCalculator;
 import com.msp.net.geobbox.GeoPoint;
@@ -20,16 +26,34 @@ import com.msp.net.publicsuffix.PublicSuffixMatcher;
 import com.msp.net.punycode.PunycodeCodec;
 import com.msp.net.sockaddr.ParsedSocketAddress;
 import com.msp.net.sockaddr.SocketAddressParser;
+import com.msp.net.spf.SpfMacroContext;
+import com.msp.net.spf.SpfRecord;
+import com.msp.net.spf.SpfRecordParser;
+import com.msp.net.tcpprobe.AsyncTcpPortScanner;
+import com.msp.net.tcpprobe.PortProbeResult;
+import com.msp.net.tcpprobe.TcpPortScanReport;
+import com.msp.net.tlsprobe.CertificateInfo;
+import com.msp.net.tlsprobe.TlsCertExpiryProber;
+import com.msp.net.tlsprobe.TlsCertProbeResult;
 
+import javax.net.ssl.SSLPeerUnverifiedException;
+import javax.net.ssl.SSLSession;
+import javax.net.ssl.SSLSocketFactory;
+import java.io.IOException;
 import java.math.BigInteger;
+import java.net.URI;
+import java.security.cert.X509Certificate;
+import java.time.Duration;
+import java.time.Instant;
 import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
+import java.util.concurrent.CompletableFuture;
 
 /**
  * Unified zero-dependency Facade Kit for {@code starter-network-geo} (Group G03).
  *
- * <p>Aggregates 10 pure Java 21 network, DNS, IP, socket, and geocoding single-skill modules:</p>
+ * <p>Aggregates 15 pure Java 21 network, DNS, IP, socket, TLS, and geocoding single-skill modules:</p>
  * <ul>
  *     <li>IPv4 Range Splitter ({@link Ipv4RangeSplitter})</li>
  *     <li>GDPR IPv4/IPv6 Anonymizer ({@link IpAnonymizer})</li>
@@ -41,6 +65,11 @@ import java.util.Optional;
  *     <li>MAC Address &amp; OUI Parser ({@link MacAddressParser})</li>
  *     <li>Port Range List Parser ({@link PortRangeListParser})</li>
  *     <li>Socket Address Parser ({@link SocketAddressParser})</li>
+ *     <li>Async Virtual Thread TCP Port Scanner ({@link AsyncTcpPortScanner})</li>
+ *     <li>TLS Certificate Chain &amp; Expiry D-Day Prober ({@link TlsCertExpiryProber})</li>
+ *     <li>RFC 8484 DNS-over-HTTPS (DoH) Wire Client ({@link DohWireClient})</li>
+ *     <li>RFC 7208 SPF Record Parser &amp; Macro Expander ({@link SpfRecordParser})</li>
+ *     <li>RFC 7489 DMARC Policy Parser &amp; Validator ({@link DmarcRecordParser})</li>
  * </ul>
  */
 public final class NetworkGeoKit {
@@ -206,5 +235,76 @@ public final class NetworkGeoKit {
 
     public static boolean isValidSocketAddress(String address) {
         return SocketAddressParser.isValid(address);
+    }
+
+    // --- 11. Async Virtual Thread TCP Port Scanner (Batch 3) ---
+
+    public static PortProbeResult probeTcpPort(String host, int port, Duration timeout) {
+        return AsyncTcpPortScanner.probe(host, port, timeout);
+    }
+
+    public static TcpPortScanReport scanTcpPorts(String host, Collection<Integer> ports, Duration connectTimeout) {
+        return AsyncTcpPortScanner.scan(host, ports, connectTimeout);
+    }
+
+    public static CompletableFuture<TcpPortScanReport> scanTcpPortsAsync(
+            String host, Collection<Integer> ports, Duration connectTimeout, int maxConcurrency) {
+        return AsyncTcpPortScanner.scanAsync(host, ports, connectTimeout, maxConcurrency);
+    }
+
+    // --- 12. TLS Certificate Chain & Expiry D-Day Prober (Batch 3) ---
+
+    public static TlsCertProbeResult probeTlsCertificate(String host, int port) throws IOException {
+        return TlsCertExpiryProber.probe(host, port);
+    }
+
+    public static TlsCertProbeResult probeTlsCertificate(
+            String host, int port, Duration timeout, int warningThresholdDays, SSLSocketFactory socketFactory)
+            throws IOException {
+        return TlsCertExpiryProber.probe(host, port, timeout, warningThresholdDays, socketFactory);
+    }
+
+    public static CertificateInfo inspectX509Certificate(X509Certificate cert, Instant now, int warningThresholdDays) {
+        return TlsCertExpiryProber.inspectCertificate(cert, now, warningThresholdDays);
+    }
+
+    public static TlsCertProbeResult inspectTlsSession(
+            String host, int port, SSLSession session, Instant now, int warningThresholdDays)
+            throws SSLPeerUnverifiedException {
+        return TlsCertExpiryProber.inspectSession(host, port, session, now, warningThresholdDays);
+    }
+
+    // --- 13. RFC 8484 DNS-over-HTTPS (DoH) Wire Client (Batch 3) ---
+
+    public static DohWireClient dohClient(URI endpoint) {
+        return DohWireClient.of(endpoint);
+    }
+
+    public static DohWireClient dohClient(URI endpoint, Duration timeout) {
+        return DohWireClient.of(endpoint, timeout);
+    }
+
+    public static byte[] encodeDnsWireQuery(String domain, DnsRecordType type) {
+        return DnsWireCodec.encodeQuery(domain, type);
+    }
+
+    public static DnsMessage decodeDnsWireMessage(byte[] wireData) {
+        return DnsWireCodec.decode(wireData);
+    }
+
+    // --- 14. RFC 7208 SPF Record Parser & Macro Expander (Batch 3) ---
+
+    public static SpfRecord parseSpfRecord(String txtRecord) {
+        return SpfRecordParser.parse(txtRecord);
+    }
+
+    public static String expandSpfMacro(String macroString, SpfMacroContext context) {
+        return SpfRecordParser.expandMacro(macroString, context);
+    }
+
+    // --- 15. RFC 7489 DMARC Policy Parser & Validator (Batch 3) ---
+
+    public static DmarcRecord parseDmarcRecord(String txtRecord) {
+        return DmarcRecordParser.parse(txtRecord);
     }
 }

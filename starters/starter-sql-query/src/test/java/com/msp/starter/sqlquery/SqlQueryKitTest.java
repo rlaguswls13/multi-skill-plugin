@@ -2,8 +2,26 @@ package com.msp.starter.sqlquery;
 
 import com.msp.sql.batchinsert.InsertChunk;
 import com.msp.sql.bulkupdate.BulkUpdateQuery;
+import com.msp.sql.ddldiff.ColumnSpec;
+import com.msp.sql.ddldiff.DdlDialect;
+import com.msp.sql.ddldiff.IndexSpec;
+import com.msp.sql.ddldiff.MigrationPlan;
+import com.msp.sql.ddldiff.TableSnapshot;
 import com.msp.sql.dialecttrans.TargetDialect;
+import com.msp.sql.erd.Cardinality;
+import com.msp.sql.erd.ErdColumn;
+import com.msp.sql.erd.ErdSchema;
+import com.msp.sql.erd.ErdTable;
+import com.msp.sql.explain.ExplainAnalysisReport;
+import com.msp.sql.explain.FindingCode;
+import com.msp.sql.explain.PlanDialect;
 import com.msp.sql.fingerprint.SqlFingerprint;
+import com.msp.sql.flyway.MigrationFile;
+import com.msp.sql.flyway.MigrationValidationReport;
+import com.msp.sql.flyway.ValidationIssueType;
+import com.msp.sql.indexadvisor.ColumnStats;
+import com.msp.sql.indexadvisor.IndexRecommendation;
+import com.msp.sql.indexadvisor.QueryPattern;
 import com.msp.sql.likeescape.LikePattern;
 import com.msp.sql.orderbyguard.NullsOrder;
 import com.msp.sql.orderbyguard.OrderByWhitelistGuard;
@@ -231,5 +249,121 @@ class SqlQueryKitTest {
         assertTrue(debugSql.contains("o.deleted_at IS NULL"));
         assertTrue(debugSql.contains("o.tenant_id = 9001"));
         assertTrue(debugSql.endsWith("LIMIT 20 OFFSET 0"));
+    }
+
+    // -------------------------------------------------------------------------
+    // Batch 3 Integration Tests (Schema Evolution, ERD, Indexing & EXPLAIN)
+    // -------------------------------------------------------------------------
+
+    @Test
+    void generatesTableDiffDdlViaFacade() {
+        TableSnapshot v1 = TableSnapshot.builder("orders")
+                .column(ColumnSpec.primaryKey("id", "BIGINT"))
+                .column(ColumnSpec.of("status", "VARCHAR(20)"))
+                .build();
+        TableSnapshot v2 = TableSnapshot.builder("orders")
+                .column(ColumnSpec.primaryKey("id", "BIGINT"))
+                .column(ColumnSpec.withDefault("status", "VARCHAR(32)", false, "'NEW'"))
+                .column(ColumnSpec.notNull("tenant_id", "BIGINT"))
+                .index(IndexSpec.of("idx_orders_tenant_status", List.of("tenant_id", "status")))
+                .build();
+
+        MigrationPlan plan = SqlQueryKit.diffTableDdl(v1, v2, DdlDialect.POSTGRES);
+        assertFalse(plan.isEmpty());
+        assertFalse(plan.hasDestructiveChanges());
+        assertTrue(plan.toSqlScript().contains("ADD COLUMN \"tenant_id\" BIGINT NOT NULL;"));
+        assertTrue(plan.toSqlScript().contains("CREATE INDEX \"idx_orders_tenant_status\" ON \"orders\" (\"tenant_id\", \"status\");"));
+    }
+
+    @Test
+    void sortsAndValidatesFlywayMigrationsViaFacade() {
+        List<String> files = List.of(
+                "V1_10__add_indexes.sql",
+                "V1_2__create_orders.sql",
+                "V1__init.sql",
+                "R__reporting_views.sql"
+        );
+
+        List<MigrationFile> sorted = SqlQueryKit.sortFlywayMigrations(files);
+        assertEquals(List.of(
+                "V1__init.sql",
+                "V1_2__create_orders.sql",
+                "V1_10__add_indexes.sql",
+                "R__reporting_views.sql"
+        ), sorted.stream().map(MigrationFile::fileName).toList());
+
+        MigrationValidationReport report = SqlQueryKit.validateFlywayMigrations(List.of(
+                "V1__init.sql",
+                "V3__skip_two.sql"
+        ));
+        assertFalse(report.isValid());
+        assertEquals(ValidationIssueType.VERSION_GAP, report.issues().get(0).type());
+    }
+
+    @Test
+    void exportsSchemaErdToMermaidViaFacade() {
+        ErdSchema schema = ErdSchema.builder()
+                .table(ErdTable.builder("users")
+                        .column(ErdColumn.pk("id", "BIGINT"))
+                        .column(ErdColumn.uk("email", "VARCHAR(255)"))
+                        .build())
+                .table(ErdTable.builder("orders")
+                        .column(ErdColumn.pk("id", "BIGINT"))
+                        .column(ErdColumn.fk("user_id", "BIGINT"))
+                        .build())
+                .relationship("users", "orders", Cardinality.ONE_TO_ZERO_OR_MORE, "places")
+                .build();
+
+        String mermaid = SqlQueryKit.exportMermaidErd(schema);
+        assertTrue(mermaid.startsWith("erDiagram"));
+        assertTrue(mermaid.contains("BIGINT id PK"));
+        assertTrue(mermaid.contains("users ||--o{ orders : \"places\""));
+    }
+
+    @Test
+    void advisesCompositeCoveringIndexViaFacade() {
+        QueryPattern pattern = QueryPattern.forTable("orders")
+                .whereEq("status")
+                .whereEq("tenant_id")
+                .whereRange("created_at")
+                .select("id", "total_amount")
+                .build();
+
+        IndexRecommendation rec = SqlQueryKit.adviseIndex(pattern, List.of(
+                ColumnStats.of("status", 4, 1_000_000),
+                ColumnStats.of("tenant_id", 2_000, 1_000_000),
+                ColumnStats.of("created_at", 800_000, 1_000_000)
+        ));
+
+        assertTrue(rec.covering());
+        assertEquals(List.of("tenant_id", "status", "created_at"), rec.keyColumns());
+        assertEquals(List.of("id", "total_amount"), rec.includeColumns());
+        assertTrue(rec.createIndexDdl().contains("INCLUDE (id, total_amount)"));
+    }
+
+    @Test
+    void analyzesExplainPlanAndFeedsIntoIndexAdvisorWorkflowViaFacade() {
+        String slowMysqlExplain = """
+                +----+-------------+--------+------+------+---------------+------+---------+------+-------+----------+-----------------------------+
+                | id | select_type | table  | type | key  | possible_keys | ref  | rows    | Extra                       |
+                +----+-------------+--------+------+------+---------------+------+---------+------+-------+----------+-----------------------------+
+                |  1 | SIMPLE      | orders | ALL  | NULL | NULL          | NULL | 120000  | Using where; Using filesort |
+                +----+-------------+--------+------+------+---------------+------+---------+------+-------+----------+-----------------------------+
+                """;
+
+        ExplainAnalysisReport report = SqlQueryKit.analyzeExplainPlan(slowMysqlExplain, PlanDialect.MYSQL);
+        assertTrue(report.hasCriticalFindings());
+        assertTrue(report.hasFinding(FindingCode.FULL_TABLE_SCAN));
+        assertTrue(report.hasFinding(FindingCode.FILESORT));
+
+        // Follow up with composite index recommendation for the bottlenecked table
+        IndexRecommendation rec = SqlQueryKit.adviseIndex(
+                QueryPattern.forTable("orders")
+                        .whereEq("tenant_id")
+                        .orderBy("created_at")
+                        .build(),
+                List.of(ColumnStats.of("tenant_id", 500, 120_000))
+        );
+        assertEquals(List.of("tenant_id", "created_at"), rec.keyColumns());
     }
 }

@@ -1,0 +1,1 @@
+description = 'MySQL and PostgreSQL EXPLAIN text execution plan parser, full-scan/filesort/bottleneck detector, and optimization advisor in pure Java 21'
