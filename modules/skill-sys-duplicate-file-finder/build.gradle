@@ -1,0 +1,1 @@
+description = 'High-speed 3-stage duplicate file finder (size -> partial head/tail SHA-256 -> full SHA-256) with reclaimable byte reporting'

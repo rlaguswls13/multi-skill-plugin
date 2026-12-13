@@ -4,16 +4,23 @@ import com.msp.sys.atomicfile.AtomicWriteResult;
 import com.msp.sys.casblob.ContentAddressedBlobStore;
 import com.msp.sys.cliargs.CliParseResult;
 import com.msp.sys.cliargs.PosixCliParser;
+import com.msp.sys.dedup.DuplicateScanReport;
+import com.msp.sys.dirsync.SyncApplyResult;
+import com.msp.sys.dirsync.SyncPlan;
 import com.msp.sys.dotenv.DotenvDocument;
+import com.msp.sys.extsort.ExternalSortConfig;
+import com.msp.sys.extsort.ExternalSortResult;
 import com.msp.sys.filelock.AdvisoryFileLock;
 import com.msp.sys.mmapring.FileRingBuffer;
 import com.msp.sys.pathjail.PathJailGuard;
 import com.msp.sys.pathjail.PathTraversalException;
+import com.msp.sys.reversereader.ReverseLineFileReader;
 import com.msp.sys.rollingfile.RollingFileAppender;
 import com.msp.sys.rollingfile.RollingFileConfig;
 import com.msp.sys.sstable.SstableEntry;
 import com.msp.sys.sstable.SstableReader;
 import com.msp.sys.sstable.SstableWriter;
+import com.msp.sys.tailf.TailFLogFollower;
 import com.msp.sys.wal.WalRecord;
 import com.msp.sys.wal.WriteAheadLog;
 import org.junit.jupiter.api.Test;
@@ -255,5 +262,128 @@ class SystemIoKitTest {
                 assertTrue(cas.verify(resolvedHash));
             }
         }
+    }
+
+    // -------------------------------------------------------------------------
+    // Batch 3 Integration Tests
+    // -------------------------------------------------------------------------
+
+    @Test
+    void tailFLogFollowerViaFacade(@TempDir Path tempDir) throws IOException {
+        Path log = tempDir.resolve("live.log");
+        Files.writeString(log, "boot-1\n", StandardCharsets.UTF_8);
+
+        try (TailFLogFollower follower = SystemIoKit.openTailFollowerFromStart(log)) {
+            assertEquals(List.of("boot-1"), follower.pollNewLines());
+
+            Files.writeString(log, "boot-2\n", StandardCharsets.UTF_8, StandardOpenOption.APPEND);
+            assertEquals(List.of("boot-2"), follower.pollNewLines());
+
+            // Simulate copytruncate rotation
+            Files.writeString(log, "new\n", StandardCharsets.UTF_8, StandardOpenOption.TRUNCATE_EXISTING);
+            assertEquals(List.of("new"), follower.pollNewLines());
+            assertEquals(1L, follower.rotationCount());
+        }
+    }
+
+    @Test
+    void reverseLineFileReaderAndTailViaFacade(@TempDir Path tempDir) throws IOException {
+        Path log = tempDir.resolve("access.log");
+        Files.writeString(log, "row-1\nrow-2\nrow-3\nrow-4\n", StandardCharsets.UTF_8);
+
+        assertEquals(List.of("row-3", "row-4"), SystemIoKit.tailLastLines(log, 2));
+
+        try (ReverseLineFileReader reader = SystemIoKit.openReverseLineReader(log, 8)) {
+            assertEquals("row-4", reader.readLine());
+            assertEquals("row-3", reader.readLine());
+        }
+    }
+
+    @Test
+    void externalMergeSorterViaFacade(@TempDir Path tempDir) throws IOException {
+        Path input = tempDir.resolve("unsorted.log");
+        Path output = tempDir.resolve("sorted.log");
+        Files.write(input, List.of("delta", "alpha", "charlie", "bravo", "alpha"), StandardCharsets.UTF_8);
+
+        ExternalSortConfig config = ExternalSortConfig.builder()
+                .maxLinesPerChunk(2)
+                .deduplicate(true)
+                .build();
+
+        ExternalSortResult result = SystemIoKit.externalSort(input, output, config);
+        assertEquals(5L, result.totalInputLines());
+        assertEquals(4L, result.totalOutputLines());
+        assertEquals(3, result.runCount());
+        assertEquals(List.of("alpha", "bravo", "charlie", "delta"), Files.readAllLines(output, StandardCharsets.UTF_8));
+    }
+
+    @Test
+    void directoryTreeDiffSyncViaFacade(@TempDir Path tempDir) throws IOException {
+        Path src = tempDir.resolve("source");
+        Path tgt = tempDir.resolve("mirror");
+        Files.createDirectories(src.resolve("sub"));
+        Files.writeString(src.resolve("sub/a.txt"), "hello-v2", StandardCharsets.UTF_8);
+
+        SyncPlan plan = SystemIoKit.planDirectorySync(src, tgt);
+        assertTrue(plan.hasChanges());
+        assertEquals(1, plan.added().size());
+
+        SyncApplyResult applied = SystemIoKit.applyDirectorySync(plan);
+        assertEquals(1, applied.filesAdded());
+        assertEquals("hello-v2", Files.readString(tgt.resolve("sub/a.txt"), StandardCharsets.UTF_8));
+        assertFalse(SystemIoKit.planDirectorySync(src, tgt).hasChanges());
+    }
+
+    @Test
+    void duplicateFileFinderViaFacade(@TempDir Path tempDir) throws IOException {
+        Files.createDirectories(tempDir.resolve("dirA"));
+        Files.createDirectories(tempDir.resolve("dirB"));
+        Files.writeString(tempDir.resolve("dirA/data.bin"), "identical-blob-content", StandardCharsets.UTF_8);
+        Files.writeString(tempDir.resolve("dirB/copy.bin"), "identical-blob-content", StandardCharsets.UTF_8);
+        Files.writeString(tempDir.resolve("dirA/other.bin"), "distinct", StandardCharsets.UTF_8);
+
+        DuplicateScanReport report = SystemIoKit.findDuplicateFiles(tempDir);
+        assertTrue(report.hasDuplicates());
+        assertEquals(1, report.duplicateGroups().size());
+        assertEquals(22L, report.totalReclaimableBytes());
+    }
+
+    @Test
+    void endToEndBatch3LogIngestionSortSyncAndDedupPipeline(@TempDir Path tempDir) throws IOException {
+        Path primaryDir = tempDir.resolve("primary");
+        Path backupDir = tempDir.resolve("backup");
+        Files.createDirectories(primaryDir);
+
+        Path liveLog = primaryDir.resolve("events.log");
+        Files.writeString(liveLog, "2026-01-03 WARN disk\n2026-01-01 INFO boot\n", StandardCharsets.UTF_8);
+
+        // 1. Follow live log and append one more event
+        try (TailFLogFollower follower = SystemIoKit.openTailFollowerFromStart(liveLog)) {
+            assertEquals(2, follower.pollNewLines().size());
+            Files.writeString(liveLog, "2026-01-02 ERROR timeout\n", StandardCharsets.UTF_8, StandardOpenOption.APPEND);
+            assertEquals(List.of("2026-01-02 ERROR timeout"), follower.pollNewLines());
+        }
+
+        // 2. Externally sort the log chronologically into primary/events-sorted.log
+        Path sortedLog = primaryDir.resolve("events-sorted.log");
+        ExternalSortResult sortResult = SystemIoKit.externalSort(
+                liveLog,
+                sortedLog,
+                ExternalSortConfig.builder().maxLinesPerChunk(2).build()
+        );
+        assertEquals(3L, sortResult.totalOutputLines());
+
+        // 3. Read the most recent entry from the sorted log using ReverseLineFileReader
+        assertEquals(List.of("2026-01-03 WARN disk"), SystemIoKit.tailLastLines(sortedLog, 1));
+
+        // 4. Sync primary -> backup incrementally
+        SyncPlan syncPlan = SystemIoKit.planDirectorySync(primaryDir, backupDir);
+        assertEquals(2, syncPlan.added().size());
+        SystemIoKit.applyDirectorySync(syncPlan);
+
+        // 5. Scan both trees for duplicates (both events.log and events-sorted.log are mirrored!)
+        DuplicateScanReport dedupReport = SystemIoKit.findDuplicateFiles(tempDir);
+        assertEquals(2, dedupReport.duplicateGroups().size());
+        assertEquals(2, dedupReport.totalDuplicateFiles());
     }
 }

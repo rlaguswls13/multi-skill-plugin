@@ -1,0 +1,1 @@
+description = 'K-Way external merge sorter for larger-than-memory text files with bounded temporary run files and guaranteed cleanup'

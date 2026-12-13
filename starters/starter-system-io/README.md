@@ -1,8 +1,8 @@
 # 💾 starter-system-io
 
-> **System, OS Process, File I/O & Storage Starter Bundle (10 Skills) — Atomic File Writer, CRC32 WAL, Path Jail Guard, `.env` Parser, POSIX CLI Args Parser, Advisory File Lock, File Ring Buffer IPC, LSM SSTable Lite, SHA-256 CAS Blob Store, and Rolling File Appender**
+> **System, OS Process, File I/O & Storage Starter Bundle (15 Skills) — Atomic File Writer, CRC32 WAL, Path Jail Guard, `.env` Parser, POSIX CLI Args Parser, Advisory File Lock, File Ring Buffer IPC, LSM SSTable Lite, SHA-256 CAS Blob Store, Rolling File Appender, Tail `-f` Log Follower, Reverse Line Reader, External Merge Sorter, Directory Tree Diff Sync, and Duplicate File Finder**
 
-Zero-dependency Java 21 domain starter aggregating 10 single-purpose system & file I/O modules behind the unified `SystemIoKit` facade.
+Zero-dependency Java 21 domain starter aggregating 15 single-purpose system & file I/O modules behind the unified `SystemIoKit` facade.
 
 ## Included Modules
 
@@ -19,6 +19,13 @@ Zero-dependency Java 21 domain starter aggregating 10 single-purpose system & fi
 - `skill-sys-lsm-memtable-sstable-lite` — Lightweight sorted SSTable writer & sparse-index binary-search reader with range scan and tombstone support
 - `skill-sys-content-addressed-blob-store` — SHA-256 content-addressed local blob store with sharded `aa/bb/<hash>` layout, deduplication, and bit-rot verification
 - `skill-sys-rolling-file-appender` — Size-based rolling file appender rotating `app.log` -> `app.log.1` -> `app.log.2` with optional GZIP compression and `AutoCloseable` safety
+
+### Batch 3
+- `skill-sys-tail-f-log-follower` — Rotation-aware (`fileKey`/inode & truncation) real-time `tail -f` log follower supporting incremental `pollNewLines()` and background `AutoCloseable` streaming
+- `skill-sys-reverse-line-file-reader` — Large-file reverse line streaming reader via `SeekableByteChannel` with configurable chunking, UTF-8, LF/CRLF, and `tail(n)`
+- `skill-sys-external-merge-sorter` — K-Way external merge sorter splitting larger-than-memory text files into sorted temporary runs, merging via `PriorityQueue`, and guaranteeing temp run cleanup
+- `skill-sys-directory-tree-diff-sync` — Directory tree diff & incremental sync planner comparing normalized relative paths, size, mtime, and SHA-256 content hashes with optional `apply` executor
+- `skill-sys-duplicate-file-finder` — High-speed 3-stage duplicate file finder (file size -> partial head/tail SHA-256 -> full SHA-256) reporting duplicate groups and reclaimable bytes
 
 ## Gradle Dependency
 ```groovy
@@ -124,6 +131,43 @@ try (AdvisoryFileLock lock = SystemIoKit.tryFileLock(Path.of("/var/app/job.lock"
 }
 ```
 
+### Batch 3 Quick Start (Tail `-f`, Reverse Reader, External Sort, Dir Sync & Duplicate Finder)
+```java
+import com.msp.starter.systemio.SystemIoKit;
+import com.msp.sys.dedup.DuplicateScanReport;
+import com.msp.sys.dirsync.SyncPlan;
+import com.msp.sys.extsort.ExternalSortConfig;
+import com.msp.sys.extsort.ExternalSortResult;
+import com.msp.sys.tailf.TailFLogFollower;
+
+import java.nio.file.Path;
+import java.util.List;
+
+// 11. Rotation-aware real-time tail -f log follower
+try (TailFLogFollower follower = SystemIoKit.openTailFollower(Path.of("/var/log/app.log"))) {
+    List<String> freshLines = follower.pollNewLines();
+}
+
+// 12. Read last N lines from a multi-GB log file backwards without loading it into memory
+List<String> last50 = SystemIoKit.tailLastLines(Path.of("/var/log/app.log"), 50);
+
+// 13. K-Way external merge sort for larger-than-memory text files
+ExternalSortResult sorted = SystemIoKit.externalSort(
+        Path.of("/var/data/raw-events.log"),
+        Path.of("/var/data/sorted-events.log"),
+        ExternalSortConfig.builder().maxChunkBytes(8 * 1024 * 1024).deduplicate(true).build());
+
+// 14. Incremental directory tree diff & sync (SHA-256 / mtime / hybrid)
+SyncPlan plan = SystemIoKit.planDirectorySync(Path.of("/var/data/primary"), Path.of("/var/data/mirror"));
+if (plan.hasChanges()) {
+    SystemIoKit.applyDirectorySync(plan);
+}
+
+// 15. 3-stage high-speed duplicate file scan (size -> partial hash -> full SHA-256)
+DuplicateScanReport dups = SystemIoKit.findDuplicateFiles(Path.of("/var/data"));
+System.out.println("Reclaimable bytes: " + dups.totalReclaimableBytes());
+```
+
 ## Standalone JAR Extraction Guide
 Each skill can also be built and dropped into any Java 21 project as a standalone zero-dependency `.jar`:
 ```powershell
@@ -140,5 +184,12 @@ Each skill can also be built and dropped into any Java 21 project as a standalon
 .\gradlew.bat :modules:skill-sys-lsm-memtable-sstable-lite:jar
 .\gradlew.bat :modules:skill-sys-content-addressed-blob-store:jar
 .\gradlew.bat :modules:skill-sys-rolling-file-appender:jar
+
+# Batch 3
+.\gradlew.bat :modules:skill-sys-tail-f-log-follower:jar
+.\gradlew.bat :modules:skill-sys-reverse-line-file-reader:jar
+.\gradlew.bat :modules:skill-sys-external-merge-sorter:jar
+.\gradlew.bat :modules:skill-sys-directory-tree-diff-sync:jar
+.\gradlew.bat :modules:skill-sys-duplicate-file-finder:jar
 ```
 Built JAR artifacts are placed under `modules/<skill-name>/build/libs/<skill-name>-2.0.0.jar`.

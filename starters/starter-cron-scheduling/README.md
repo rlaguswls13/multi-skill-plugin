@@ -1,8 +1,8 @@
 # ⏱️ starter-cron-scheduling
 
-> **Scheduling, Cron, Calendar, Timezone & SLA Starter Bundle — Working-Hours SLA Timer, Human Duration Parser/Formatter, Hybrid Logical Clock (HLC), Billing Cycle & Proration, and SLO Error Budget Burn Rate**
+> **Scheduling, Cron, Calendar, Timezone & SLA Starter Bundle — 15 Zero-Dependency Java 21 Time, Cron, iCalendar/RRULE, Overlap, Free/Busy, Shift/On-Call & SRE Modules**
 
-Zero-dependency Java 21 domain starter aggregating 10 single-purpose time, cron, calendar, timezone, distributed clock, billing, and SRE modules behind the unified `CronSchedulingKit` facade.
+Zero-dependency Java 21 domain starter aggregating 15 single-purpose time, cron, calendar, timezone, distributed clock, billing, roster, and SRE modules behind the unified `CronSchedulingKit` facade.
 
 ## Included Modules
 
@@ -19,6 +19,13 @@ Zero-dependency Java 21 domain starter aggregating 10 single-purpose time, cron,
 - `skill-time-cron-systemd-calendar` — systemd `OnCalendar` expression parser (`daily`, `weekly`, `monthly`, `Mon..Fri 09:00:00`, `*-*-01 00:00:00`, `*:0/15`, optional timezone) and next execution calculator
 - `skill-time-cron-conflict-window-finder` — Multi-job schedule collision/spike detector identifying time windows where `>= K` distinct jobs fire within a configurable overlap radius (`Duration`)
 - `skill-time-cron-timezone-dst-safe-calc` — DST-safe zoned schedule calculator with explicit `GapPolicy` (`SHIFT_TO_TRANSITION_END`, `SHIFT_BY_GAP_DURATION`, `SKIP`) and `OverlapPolicy` (`PREFER_EARLIER_OFFSET`, `PREFER_LATER_OFFSET`, `FIRE_BOTH`)
+
+### Batch 3 (iCalendar RFC 5545, RRULE/EXDATE/RDATE, Interval Tree, Free/Busy, Shift & On-Call Roster)
+- `skill-time-ical-vevent-rfc5545-codec` — RFC 5545 iCalendar (`.ics`) `VCALENDAR`/`VEVENT`/`VALARM` parser and builder with UTF-8 75-octet line folding/unfolding and Section 3.3.11 text escaping
+- `skill-time-rrule-exdate-expander` — RFC 5545 `RRULE` (`DAILY`/`WEEKLY`/`MONTHLY`/`YEARLY`, `INTERVAL`, `COUNT`, `UNTIL`, `BYDAY`, `BYMONTHDAY`, `BYMONTH`, `WKST`) + `RDATE` + `EXDATE` expander with deduplication & sorting
+- `skill-time-interval-tree-overlap` — Balanced AVL-augmented Interval Tree (`O(log N + K)` point/range overlap queries, `O(log N)` existence check, all overlapping pairs, peak concurrency)
+- `skill-time-free-busy-slot-finder` — Multi-attendee calendar free/busy intersection and available meeting slot finder with cross-timezone working windows, before/after buffers, and stepped candidate slots
+- `skill-time-shift-rotation-roster` — Cyclic shift rotation (Day/Night/Off/Rest) & fairness-aware On-Call roster scheduler with PTO exclusions, manual overrides, and hour-balance summary
 
 ## Gradle Dependency
 ```groovy
@@ -113,6 +120,45 @@ List<ConflictWindow> spikes = CronSchedulingKit.findScheduleConflicts(
 DstResolution resolved = CronSchedulingKit.resolveDstSafe(
         LocalDateTime.of(2026, 3, 8, 2, 30), ZoneId.of("America/New_York"),
         GapPolicy.SHIFT_TO_TRANSITION_END, OverlapPolicy.PREFER_LATER_OFFSET);
+
+// 11. RFC 5545 iCalendar (.ics) VEVENT / VALARM Codec
+String ics = CronSchedulingKit.writeIcal(IcalCalendar.ofEvent(IcalEvent.builder()
+        .uid("standup@msp.com")
+        .dtStart(ZonedDateTime.of(2026, 6, 1, 10, 0, 0, 0, ZoneId.of("Asia/Seoul")))
+        .dtEnd(ZonedDateTime.of(2026, 6, 1, 10, 30, 0, 0, ZoneId.of("Asia/Seoul")))
+        .summary("Weekly Standup")
+        .rrule("FREQ=WEEKLY;BYDAY=MO,WE;COUNT=4")
+        .addAlarm(IcalAlarm.display("-PT10M", "Standup soon"))
+        .build()));
+IcalCalendar parsedCal = CronSchedulingKit.parseIcal(ics);
+
+// 12. RRULE + EXDATE + RDATE Recurrence Expander
+List<ZonedDateTime> occurrences = CronSchedulingKit.expandRRule(
+        parsedCal.events().get(0).dtStart(), "FREQ=WEEKLY;BYDAY=MO,WE;COUNT=4",
+        List.of(ZonedDateTime.of(2026, 6, 5, 10, 0, 0, 0, ZoneId.of("Asia/Seoul"))),
+        List.of(ZonedDateTime.of(2026, 6, 3, 10, 0, 0, 0, ZoneId.of("Asia/Seoul"))),
+        null, null, 100);
+
+// 13. Balanced Interval Tree Overlap Engine (O(log N))
+IntervalTree<String> tree = CronSchedulingKit.createIntervalTree();
+tree.insert(Instant.parse("2026-06-01T09:00:00Z"), Instant.parse("2026-06-01T10:00:00Z"), "Room-A");
+List<TimeInterval<String>> overlapping = tree.queryPoint(Instant.parse("2026-06-01T09:30:00Z"));
+
+// 14. Multi-Attendee Free/Busy Meeting Slot Finder
+List<TimeSlot> freeWindows = CronSchedulingKit.findAvailableMeetingWindows(SlotSearchRequest.builder()
+        .window(Instant.parse("2026-06-01T09:00:00Z"), Instant.parse("2026-06-01T17:00:00Z"))
+        .meetingDuration(Duration.ofMinutes(45))
+        .bufferBefore(Duration.ofMinutes(15))
+        .addAttendee(AttendeeCalendar.of("alice", List.of(
+                TimeSlot.of(Instant.parse("2026-06-01T09:00:00Z"), Instant.parse("2026-06-01T10:00:00Z")))))
+        .build());
+
+// 15. Shift Rotation & On-Call Roster Scheduler
+RosterPlan roster = CronSchedulingKit.generateShiftRoster(
+        LocalDate.of(2026, 6, 1), LocalDate.of(2026, 6, 8),
+        List.of("Team-A", "Team-B", "Team-C", "Team-D"),
+        List.of(ShiftType.day(12.0), ShiftType.night(12.0), ShiftType.off(), ShiftType.rest()),
+        1, List.of());
 ```
 
 ## Standalone JAR Extraction Guide
@@ -131,5 +177,12 @@ Each skill can also be built and dropped into any Java 21 project as a standalon
 .\gradlew.bat :modules:skill-time-cron-systemd-calendar:jar
 .\gradlew.bat :modules:skill-time-cron-conflict-window-finder:jar
 .\gradlew.bat :modules:skill-time-cron-timezone-dst-safe-calc:jar
+
+# Batch 3
+.\gradlew.bat :modules:skill-time-ical-vevent-rfc5545-codec:jar
+.\gradlew.bat :modules:skill-time-rrule-exdate-expander:jar
+.\gradlew.bat :modules:skill-time-interval-tree-overlap:jar
+.\gradlew.bat :modules:skill-time-free-busy-slot-finder:jar
+.\gradlew.bat :modules:skill-time-shift-rotation-roster:jar
 ```
 Built JAR artifacts are placed under `modules/<skill-name>/build/libs/<skill-name>-2.0.0.jar`.

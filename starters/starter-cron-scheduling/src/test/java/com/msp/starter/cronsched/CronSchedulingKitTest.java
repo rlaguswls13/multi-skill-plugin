@@ -14,9 +14,21 @@ import com.msp.time.dstsafecron.OverlapPolicy;
 import com.msp.time.errorbudget.BurnRateSeverity;
 import com.msp.time.errorbudget.ErrorBudgetReport;
 import com.msp.time.errorbudget.MultiWindowBurnRateAlert;
+import com.msp.time.freebusy.AttendeeCalendar;
+import com.msp.time.freebusy.SlotSearchRequest;
+import com.msp.time.freebusy.TimeSlot;
+import com.msp.time.freebusy.WorkingWindow;
 import com.msp.time.hlc.HlcTimestamp;
 import com.msp.time.hlc.HybridLogicalClock;
 import com.msp.time.humanduration.DurationFormatStyle;
+import com.msp.time.ical.IcalAlarm;
+import com.msp.time.ical.IcalCalendar;
+import com.msp.time.ical.IcalEvent;
+import com.msp.time.intervaltree.IntervalTree;
+import com.msp.time.intervaltree.TimeInterval;
+import com.msp.time.shiftroster.RosterPlan;
+import com.msp.time.shiftroster.ShiftOverride;
+import com.msp.time.shiftroster.ShiftType;
 import com.msp.time.slatimer.SlaBreachStatus;
 import com.msp.time.slatimer.WorkingHoursSchedule;
 import org.junit.jupiter.api.Test;
@@ -236,5 +248,91 @@ class CronSchedulingKitTest {
                 GapPolicy.SKIP, OverlapPolicy.PREFER_EARLIER_OFFSET);
         assertEquals(LocalDate.of(2026, 3, 7), daily.get(0).toLocalDate());
         assertEquals(LocalDate.of(2026, 3, 9), daily.get(1).toLocalDate());
+    }
+
+    @Test
+    void icalVeventRoundTripAndRRuleExDateRDateExpansion() {
+        ZoneId seoul = ZoneId.of("Asia/Seoul");
+        IcalEvent event = IcalEvent.builder()
+                .uid("weekly-standup@msp.com")
+                .dtStart(ZonedDateTime.of(2026, 6, 1, 10, 0, 0, 0, seoul))
+                .dtEnd(ZonedDateTime.of(2026, 6, 1, 10, 30, 0, 0, seoul))
+                .summary("Weekly Standup")
+                .rrule("FREQ=WEEKLY;BYDAY=MO,WE;COUNT=4")
+                .addExDate(ZonedDateTime.of(2026, 6, 3, 10, 0, 0, 0, seoul))
+                .addRDate(ZonedDateTime.of(2026, 6, 5, 10, 0, 0, 0, seoul))
+                .addAlarm(IcalAlarm.display("-PT10M", "Standup soon"))
+                .build();
+
+        String ics = CronSchedulingKit.writeIcal(IcalCalendar.ofEvent(event));
+        IcalEvent decoded = CronSchedulingKit.parseIcal(ics).events().get(0);
+        assertEquals("Weekly Standup", decoded.summary());
+        assertEquals(1, decoded.alarms().size());
+
+        List<ZonedDateTime> occurrences = CronSchedulingKit.expandRRule(
+                decoded.dtStart(), decoded.rrule(), decoded.rDates(), decoded.exDates(), null, null, 20);
+        // Generated Mon Jun 1, Wed Jun 3 (excluded), Mon Jun 8, Wed Jun 10 + RDATE Fri Jun 5
+        assertEquals(List.of(
+                ZonedDateTime.of(2026, 6, 1, 10, 0, 0, 0, seoul),
+                ZonedDateTime.of(2026, 6, 5, 10, 0, 0, 0, seoul),
+                ZonedDateTime.of(2026, 6, 8, 10, 0, 0, 0, seoul),
+                ZonedDateTime.of(2026, 6, 10, 10, 0, 0, 0, seoul)
+        ), occurrences);
+    }
+
+    @Test
+    void intervalTreeOverlapAndFreeBusySlotFinderEndToEnd() {
+        Instant t09 = Instant.parse("2026-06-01T09:00:00Z");
+        Instant t10 = Instant.parse("2026-06-01T10:00:00Z");
+        Instant t11 = Instant.parse("2026-06-01T11:00:00Z");
+        Instant t12 = Instant.parse("2026-06-01T12:00:00Z");
+
+        IntervalTree<String> tree = CronSchedulingKit.createIntervalTree(List.of(
+                TimeInterval.of(t09, t10, "alice-standup"),
+                TimeInterval.of(Instant.parse("2026-06-01T09:30:00Z"), Instant.parse("2026-06-01T10:30:00Z"), "bob-sync")
+        ));
+        assertEquals(2, tree.maxConcurrency());
+        assertEquals(2, tree.queryPoint(Instant.parse("2026-06-01T09:45:00Z")).size());
+
+        SlotSearchRequest req = SlotSearchRequest.builder()
+                .window(t09, t12)
+                .meetingDuration(Duration.ofMinutes(45))
+                .bufferBefore(Duration.ofMinutes(15))
+                .addAttendee(AttendeeCalendar.of("alice", List.of(TimeSlot.of(t09, t10)),
+                        WorkingWindow.weekdaysNineToFive(ZoneOffset.UTC)))
+                .addAttendee(AttendeeCalendar.of("bob",
+                        List.of(TimeSlot.of(Instant.parse("2026-06-01T09:30:00Z"), Instant.parse("2026-06-01T10:30:00Z"))),
+                        WorkingWindow.weekdaysNineToFive(ZoneOffset.UTC)))
+                .build();
+
+        List<TimeSlot> available = CronSchedulingKit.findAvailableMeetingWindows(req);
+        assertEquals(List.of(TimeSlot.of(Instant.parse("2026-06-01T10:45:00Z"), t12)), available);
+    }
+
+    @Test
+    void shiftRotationAndOnCallRosterFairness() {
+        List<ShiftType> pattern = List.of(ShiftType.day(12.0), ShiftType.night(12.0), ShiftType.off(), ShiftType.rest());
+        RosterPlan shiftPlan = CronSchedulingKit.generateShiftRoster(
+                LocalDate.of(2026, 6, 1),
+                LocalDate.of(2026, 6, 4),
+                List.of("T1", "T2", "T3", "T4"),
+                pattern,
+                1,
+                List.of(ShiftOverride.pto(LocalDate.of(2026, 6, 1), "T1", "Leave"))
+        );
+        assertEquals(16, shiftPlan.assignments().size());
+        assertTrue(shiftPlan.assignmentsForMember("T1").get(0).overridden());
+
+        RosterPlan onCall = CronSchedulingKit.generateOnCallRotation(
+                LocalDate.of(2026, 6, 1),
+                LocalDate.of(2026, 6, 6),
+                List.of("sre-1", "sre-2"),
+                3,
+                Map.of("sre-1", Set.of(LocalDate.of(2026, 6, 1))),
+                ShiftType.onCall(24.0)
+        );
+        assertEquals("sre-2", onCall.assignments().get(0).memberId());
+        assertEquals(2, onCall.fairnessSummary().get("sre-1").workingShifts());
+        assertEquals(4, onCall.fairnessSummary().get("sre-2").workingShifts());
     }
 }

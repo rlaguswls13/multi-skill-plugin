@@ -18,11 +18,24 @@ import com.msp.time.errorbudget.BurnRateSeverity;
 import com.msp.time.errorbudget.ErrorBudgetReport;
 import com.msp.time.errorbudget.MultiWindowBurnRateAlert;
 import com.msp.time.errorbudget.SloErrorBudgetCalculator;
+import com.msp.time.freebusy.FreeBusySlotFinder;
+import com.msp.time.freebusy.SlotSearchRequest;
+import com.msp.time.freebusy.TimeSlot;
 import com.msp.time.hlc.HlcTimestamp;
 import com.msp.time.hlc.HybridLogicalClock;
 import com.msp.time.humanduration.DurationFormatStyle;
 import com.msp.time.humanduration.HumanDurationParser;
+import com.msp.time.ical.IcalCalendar;
+import com.msp.time.ical.IcalCodec;
+import com.msp.time.intervaltree.IntervalTree;
+import com.msp.time.intervaltree.TimeInterval;
 import com.msp.time.quartzcron.QuartzCronExpression;
+import com.msp.time.rrule.RRule;
+import com.msp.time.rrule.RRuleExpander;
+import com.msp.time.shiftroster.RosterPlan;
+import com.msp.time.shiftroster.ShiftOverride;
+import com.msp.time.shiftroster.ShiftRotationScheduler;
+import com.msp.time.shiftroster.ShiftType;
 import com.msp.time.slatimer.SlaBreachStatus;
 import com.msp.time.slatimer.WorkingHoursSchedule;
 import com.msp.time.slatimer.WorkingHoursSlaTimer;
@@ -38,9 +51,11 @@ import java.time.LocalDateTime;
 import java.time.LocalTime;
 import java.time.ZoneId;
 import java.time.ZonedDateTime;
+import java.util.Collection;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 
 /**
  * Unified Facade Kit for {@code starter-cron-scheduling} (Group G09: Scheduling, Calendar, Timezone & SLA).
@@ -322,5 +337,81 @@ public final class CronSchedulingKit {
     ) {
         return DstSafeScheduleCalculator.nextWeeklyExecutions(
                 after, dayOfWeek, targetLocalTime, zoneId, count, gapPolicy, overlapPolicy);
+    }
+
+    // --- 11. RFC 5545 iCalendar (.ics) VEVENT / VALARM Codec ---
+
+    public static IcalCalendar parseIcal(String icsContent) {
+        return IcalCodec.parse(icsContent);
+    }
+
+    public static String writeIcal(IcalCalendar calendar) {
+        return IcalCodec.write(calendar);
+    }
+
+    // --- 12. RRULE + EXDATE + RDATE Recurrence Expander ---
+
+    public static RRule parseRRule(String expression) {
+        return RRule.parse(expression);
+    }
+
+    public static List<ZonedDateTime> expandRRule(
+            ZonedDateTime dtStart,
+            String rruleExpression,
+            Collection<ZonedDateTime> rDates,
+            Collection<ZonedDateTime> exDates,
+            ZonedDateTime rangeStart,
+            ZonedDateTime rangeEnd,
+            int maxOccurrences
+    ) {
+        return RRuleExpander.expand(dtStart, rruleExpression, rDates, exDates, rangeStart, rangeEnd, maxOccurrences);
+    }
+
+    // --- 13. Balanced Interval Tree Overlap Engine ---
+
+    public static <T> IntervalTree<T> createIntervalTree() {
+        return new IntervalTree<>();
+    }
+
+    public static <T> IntervalTree<T> createIntervalTree(Collection<TimeInterval<T>> intervals) {
+        IntervalTree<T> tree = new IntervalTree<>();
+        tree.insertAll(intervals);
+        return tree;
+    }
+
+    // --- 14. Multi-Attendee Free/Busy Meeting Slot Finder ---
+
+    public static List<TimeSlot> findAvailableMeetingWindows(SlotSearchRequest request) {
+        return FreeBusySlotFinder.findAvailableWindows(request);
+    }
+
+    public static List<TimeSlot> findCandidateMeetingSlots(SlotSearchRequest request) {
+        return FreeBusySlotFinder.findCandidateSlots(request);
+    }
+
+    // --- 15. Shift Rotation & On-Call Roster Scheduler ---
+
+    public static RosterPlan generateShiftRoster(
+            LocalDate startDate,
+            LocalDate endDate,
+            List<String> members,
+            List<ShiftType> cyclePattern,
+            int staggerOffset,
+            List<ShiftOverride> overrides
+    ) {
+        return ShiftRotationScheduler.generateShiftRoster(
+                startDate, endDate, members, cyclePattern, staggerOffset, overrides);
+    }
+
+    public static RosterPlan generateOnCallRotation(
+            LocalDate startDate,
+            LocalDate endDate,
+            List<String> members,
+            int rotationDays,
+            Map<String, Set<LocalDate>> ptoDatesByMember,
+            ShiftType onCallShift
+    ) {
+        return ShiftRotationScheduler.generateOnCallRotation(
+                startDate, endDate, members, rotationDays, ptoDatesByMember, onCallShift);
     }
 }
