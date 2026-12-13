@@ -1,10 +1,10 @@
 # 📐 starter-graph-math
 
-> **Graph, Pathfinding, Optimization & Exact Math Starter Bundle — Dijkstra Shortest Path, Kahn Topological Sort, Tarjan SCC, FFD Bin Packing, and Arbitrary-Precision Exact Rational**
+> **Graph, Pathfinding, Flow, Matching, Optimization & Exact Math Starter Bundle — 15 Zero-Dependency Java 21 Modules**
 
-Zero-dependency Java 21 domain starter aggregating 10 single-purpose graph, optimization, and exact numerical modules behind the unified `GraphMathKit` facade.
+Zero-dependency Java 21 domain starter aggregating 15 single-purpose graph, network flow, bipartite matching, optimization, and exact numerical modules behind the unified `GraphMathKit` facade.
 
-## Included Modules (Batch 1 + Batch 2)
+## Included Modules (Batch 1 + Batch 2 + Batch 3)
 - `skill-graph-dijkstra-shortest-path` — Generic weighted directed/undirected Dijkstra shortest-path solver (`shortestPath`, `shortestPathsFrom`, rejecting negative weights)
 - `skill-graph-topological-sort-kahn` — Kahn's topological sorter with deterministic lexicographical tie-breaking, parallel dependency level grouping, and exact cycle-member reporting
 - `skill-graph-tarjan-scc-detector` — Iterative Tarjan's Strongly Connected Components (SCC) detector identifying circular dependency groups (`findSccs`, `findCyclicComponents`)
@@ -15,6 +15,11 @@ Zero-dependency Java 21 domain starter aggregating 10 single-purpose graph, opti
 - `skill-graph-floyd-warshall-all-pairs` *(Batch 2)* — All-pairs shortest-path Floyd-Warshall solver returning distance matrix, `shortestPath(from, to)` reconstruction, and diagonal negative-cycle detection
 - `skill-graph-bridge-articulation-point` *(Batch 2)* — Undirected graph Single-Point-of-Failure (SPOF) analyzer finding articulation points (cut vertices) and bridges (cut edges) in `O(V + E)` via iterative Tarjan DFS
 - `skill-graph-kruskal-prim-mst` *(Batch 2)* — Minimum Spanning Tree (MST / MSF) solver implementing both Kruskal (Union-Find) and Prim (`PriorityQueue`) algorithms
+- `skill-graph-dinic-max-flow-min-cut` *(Batch 3)* — Dinic Maximum Flow & Minimum Cut solver (BFS level graph + current-arc DFS, returns max flow, edge flow assignments, S/T partition, and min-cut edges)
+- `skill-graph-min-cost-max-flow` *(Batch 3)* — Minimum-Cost Maximum-Flow (MCMF) logistics & assignment optimizer using Johnson potentials + Dijkstra / SPFA with optional target flow limit
+- `skill-graph-hungarian-bipartite-match` *(Batch 3)* — `O(N^3)` Hungarian (Kuhn-Munkres) optimal weighted bipartite assignment supporting rectangular matrices and minimization/maximization modes
+- `skill-graph-hopcroft-karp-matching` *(Batch 3)* — `O(E * sqrt(V))` Hopcroft-Karp maximum unweighted bipartite cardinality matching plus Konig's theorem minimum vertex cover helper
+- `skill-graph-stable-marriage-gale` *(Batch 3)* — Gale-Shapley proposer-optimal Deferred Acceptance stable matching supporting generic typed participants, unequal sizes, incomplete preference lists, and `isStable(...)` verifier
 
 ## Gradle Dependency
 ```groovy
@@ -119,6 +124,42 @@ var sites = GraphMathKit.<String>newMstGraph()
         .addEdge("daejeon", "busan", 2.0)
         .addEdge("seoul", "busan", 4.0);
 var mst = GraphMathKit.kruskalMst(sites); // totalWeight=3.5, isConnected=true
+
+// 11. Dinic Max-Flow & Min-Cut (Batch 3)
+var flowNet = GraphMathKit.<String>newFlowNetwork()
+        .addEdge("origin", "edge-a", 15.0)
+        .addEdge("origin", "edge-b", 10.0)
+        .addEdge("edge-a", "edge-b", 5.0)
+        .addEdge("edge-a", "cdn", 8.0)
+        .addEdge("edge-b", "cdn", 12.0);
+var flow = GraphMathKit.maxFlowMinCut(flowNet, "origin", "cdn"); // maxFlow=20.0, cutCapacity=20.0
+
+// 12. Minimum-Cost Maximum-Flow (Batch 3)
+var logistics = GraphMathKit.<String>newMcmfNetwork()
+        .addEdge("SRC", "WH1", 10, 0).addEdge("SRC", "WH2", 8, 0)
+        .addEdge("WH1", "ST1", 10, 4).addEdge("WH2", "ST2", 8, 2)
+        .addEdge("ST1", "SNK", 9, 0).addEdge("ST2", "SNK", 9, 0);
+var mcmf = GraphMathKit.minCostMaxFlow(logistics, "SRC", "SNK", 10L); // totalFlow=10, totalCost=24
+
+// 13. Hungarian Optimal Assignment (Batch 3)
+var assigned = GraphMathKit.hungarianMinimize(new double[][]{{9, 2, 7}, {6, 4, 3}, {5, 8, 1}});
+// totalValue=9.0
+
+// 14. Hopcroft-Karp Maximum Bipartite Matching & Konig Cover (Batch 3)
+var bipartite = GraphMathKit.<String, String>newBipartiteGraph()
+        .addEdge("dev-1", "task-a").addEdge("dev-2", "task-a").addEdge("dev-2", "task-b");
+var hk = GraphMathKit.hopcroftKarpMatching(bipartite); // matchingSize=2, minimumVertexCover.size()=2
+
+// 15. Gale-Shapley Stable Matching (Batch 3)
+var stable = GraphMathKit.stableMatching(
+        Map.of("Alice", List.of("TeamA", "TeamB"), "Bob", List.of("TeamB", "TeamA")),
+        Map.of("TeamA", List.of("Bob", "Alice"), "TeamB", List.of("Alice", "Bob"))
+);
+boolean valid = GraphMathKit.isStableMatching(
+        Map.of("Alice", List.of("TeamA", "TeamB"), "Bob", List.of("TeamB", "TeamA")),
+        Map.of("TeamA", List.of("Bob", "Alice"), "TeamB", List.of("Alice", "Bob")),
+        stable.proposerToAcceptor()
+); // true
 ```
 
 ## Standalone JAR Extraction Guide
@@ -134,5 +175,10 @@ Each skill can also be built and dropped into any Java 21 project as a standalon
 .\gradlew.bat :modules:skill-graph-floyd-warshall-all-pairs:jar
 .\gradlew.bat :modules:skill-graph-bridge-articulation-point:jar
 .\gradlew.bat :modules:skill-graph-kruskal-prim-mst:jar
+.\gradlew.bat :modules:skill-graph-dinic-max-flow-min-cut:jar
+.\gradlew.bat :modules:skill-graph-min-cost-max-flow:jar
+.\gradlew.bat :modules:skill-graph-hungarian-bipartite-match:jar
+.\gradlew.bat :modules:skill-graph-hopcroft-karp-matching:jar
+.\gradlew.bat :modules:skill-graph-stable-marriage-gale:jar
 ```
 Built JAR artifacts are placed under `modules/<skill-name>/build/libs/<skill-name>-2.0.0.jar`.

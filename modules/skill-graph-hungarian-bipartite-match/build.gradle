@@ -1,0 +1,1 @@
+description = 'O(N^3) Hungarian (Kuhn-Munkres) Algorithm for optimal weighted bipartite assignment supporting rectangular matrices and min/max modes in pure Java 21'

@@ -9,14 +9,22 @@ import com.msp.graph.binpack.BinPackingResult;
 import com.msp.graph.binpack.PackItem;
 import com.msp.graph.dijkstra.PathResult;
 import com.msp.graph.dijkstra.WeightedGraph;
+import com.msp.graph.dinic.FlowNetwork;
+import com.msp.graph.dinic.MaxFlowMinCutResult;
 import com.msp.graph.floydwarshall.FloydWarshallGraph;
 import com.msp.graph.floydwarshall.FloydWarshallResult;
+import com.msp.graph.hopcroftkarp.BipartiteGraph;
+import com.msp.graph.hopcroftkarp.BipartiteMatchingResult;
+import com.msp.graph.hungarian.HungarianResult;
+import com.msp.graph.mcmf.McmfNetwork;
+import com.msp.graph.mcmf.McmfResult;
 import com.msp.graph.mst.MstEdge;
 import com.msp.graph.mst.MstGraph;
 import com.msp.graph.mst.MstResult;
 import com.msp.graph.spof.SpofAnalysisResult;
 import com.msp.graph.spof.UndirectedEdge;
 import com.msp.graph.spof.UndirectedGraph;
+import com.msp.graph.stablemarriage.StableMatchingResult;
 import com.msp.graph.toposort.DirectedGraph;
 import com.msp.graph.toposort.TopologicalSortResult;
 import com.msp.math.rational.Rational;
@@ -24,6 +32,7 @@ import org.junit.jupiter.api.Test;
 
 import java.math.BigDecimal;
 import java.math.RoundingMode;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -256,5 +265,104 @@ class GraphMathKitTest {
         // Adding closing link A--D turns the tree into a biconnected ring with 0 SPOFs
         backbone.addEdge("A", "D");
         assertFalse(GraphMathKit.analyzeSpof(backbone).hasSinglePointsOfFailure());
+    }
+
+    @Test
+    void computesBandwidthBottleneckMaxFlowMinCutViaDinicFacade() {
+        FlowNetwork<String> net = GraphMathKit.<String>newFlowNetwork()
+                .addEdge("origin", "edge-a", 15.0)
+                .addEdge("origin", "edge-b", 10.0)
+                .addEdge("edge-a", "edge-b", 5.0)
+                .addEdge("edge-a", "cdn", 8.0)
+                .addEdge("edge-b", "cdn", 12.0);
+
+        MaxFlowMinCutResult<String> result = GraphMathKit.maxFlowMinCut(net, "origin", "cdn");
+
+        assertEquals(20.0, result.maxFlow(), 1e-9);
+        assertEquals(20.0, result.cutCapacity(), 1e-9);
+        assertTrue(result.sourceSide().contains("origin"));
+        assertTrue(result.sinkSide().contains("cdn"));
+    }
+
+    @Test
+    void optimizesMinimumCostLogisticsFlowViaMcmfFacade() {
+        McmfNetwork<String> logistics = GraphMathKit.<String>newMcmfNetwork()
+                .addEdge("SRC", "WH1", 10, 0)
+                .addEdge("SRC", "WH2", 8, 0)
+                .addEdge("WH1", "ST1", 10, 4)
+                .addEdge("WH1", "ST2", 10, 6)
+                .addEdge("WH2", "ST1", 8, 7)
+                .addEdge("WH2", "ST2", 8, 2)
+                .addEdge("ST1", "SNK", 9, 0)
+                .addEdge("ST2", "SNK", 9, 0);
+
+        McmfResult<String> full = GraphMathKit.minCostMaxFlow(logistics, "SRC", "SNK");
+        assertEquals(18L, full.totalFlow());
+        assertEquals(58L, full.totalCost());
+        assertTrue(full.targetFlowReached());
+
+        McmfResult<String> partial = GraphMathKit.minCostMaxFlow(logistics, "SRC", "SNK", 10L);
+        assertEquals(10L, partial.totalFlow());
+        // 8 via WH2->ST2 (16) + 2 via WH1->ST1 (8) = 24
+        assertEquals(24L, partial.totalCost());
+        assertTrue(partial.targetFlowReached());
+    }
+
+    @Test
+    void solvesOptimalWorkerTaskAssignmentViaHungarianFacade() {
+        double[][] costMatrix = {
+                {9, 2, 7, 8},
+                {6, 4, 3, 7},
+                {5, 8, 1, 8},
+                {7, 6, 9, 4}
+        };
+
+        HungarianResult minCost = GraphMathKit.hungarianMinimize(costMatrix);
+        assertEquals(13.0, minCost.totalValue(), 1e-9);
+        assertArrayEquals(new int[]{1, 0, 2, 3}, minCost.rowToCol());
+
+        HungarianResult maxProfit = GraphMathKit.hungarianMaximize(new double[][]{
+                {10, 19, 8},
+                {15, 17, 12},
+                {13, 18, 15}
+        });
+        assertEquals(49.0, maxProfit.totalValue(), 1e-9);
+    }
+
+    @Test
+    void findsMaximumCardinalityMatchingAndKonigCoverViaHopcroftKarpFacade() {
+        BipartiteGraph<String, String> graph = GraphMathKit.<String, String>newBipartiteGraph()
+                .addEdge("dev-1", "task-a")
+                .addEdge("dev-2", "task-a").addEdge("dev-2", "task-b")
+                .addEdge("dev-3", "task-b").addEdge("dev-3", "task-c")
+                .addEdge("dev-4", "task-a");
+
+        BipartiteMatchingResult<String, String> result = GraphMathKit.hopcroftKarpMatching(graph);
+
+        assertEquals(3, result.matchingSize());
+        assertEquals(3, result.minimumVertexCover().size());
+        assertEquals(
+                result.minimumVertexCover(),
+                GraphMathKit.konigMinimumVertexCover(graph, result.leftToRight())
+        );
+    }
+
+    @Test
+    void computesAndVerifiesStableMatchingViaGaleShapleyFacade() {
+        Map<String, List<String>> candidates = new LinkedHashMap<>();
+        candidates.put("Alice", List.of("TeamA", "TeamB", "TeamC"));
+        candidates.put("Bob", List.of("TeamB", "TeamA", "TeamC"));
+        candidates.put("Cara", List.of("TeamA", "TeamB", "TeamC"));
+
+        Map<String, List<String>> teams = new LinkedHashMap<>();
+        teams.put("TeamA", List.of("Bob", "Alice", "Cara"));
+        teams.put("TeamB", List.of("Alice", "Bob", "Cara"));
+        teams.put("TeamC", List.of("Alice", "Bob", "Cara"));
+
+        StableMatchingResult<String, String> result = GraphMathKit.stableMatching(candidates, teams);
+
+        assertEquals(3, result.matchedCount());
+        assertEquals(Map.of("Alice", "TeamA", "Bob", "TeamB", "Cara", "TeamC"), result.proposerToAcceptor());
+        assertTrue(GraphMathKit.isStableMatching(candidates, teams, result.proposerToAcceptor()));
     }
 }

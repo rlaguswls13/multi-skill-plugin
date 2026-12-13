@@ -1,0 +1,1 @@
+description = 'Pure Java 21 MyBatis-lite Dynamic SQL Template Binding Engine (<if>, <where>, <set>, <foreach>, parameterized ? + List<Object> bind parameters)'

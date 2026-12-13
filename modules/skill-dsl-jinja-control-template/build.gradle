@@ -1,0 +1,1 @@
+description = 'Pure Java 21 Jinja-style Control Template Engine ({% if/elif/else %}, {% for %}, {% set %}, filter pipelines |, comparisons, boolean logic, custom filters)'

@@ -2,12 +2,19 @@ package com.msp.starter.dsltpl;
 
 import com.msp.dsl.convcommit.ConventionalCommit;
 import com.msp.dsl.convcommit.SemVerBump;
+import com.msp.dsl.handlebars.HandlebarsEngine;
+import com.msp.dsl.jinja.JinjaEngine;
 import com.msp.dsl.mermaid.ArrowType;
 import com.msp.dsl.mermaid.EdgeStyle;
 import com.msp.dsl.mermaid.NodeShape;
+import com.msp.dsl.mjml.MjmlCompileResult;
+import com.msp.dsl.peg.Peg;
+import com.msp.dsl.peg.PegParser;
+import com.msp.dsl.sqltpl.BoundSql;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -188,5 +195,81 @@ class DslTemplateKitTest {
         List<Object> activeNames = DslTemplateKit.evalJq(".items[] | select(.active == true) | .name", payload);
         assertEquals(List.of("svc-a", "svc-c"), activeNames);
         assertEquals(List.of(4L, 2L, 8L), DslTemplateKit.evalJqSingle(".items | map(.replicas * 2)", payload));
+    }
+
+    // ==================== Batch 3 Integration Tests (11..15) ====================
+
+    @Test
+    void rendersHandlebarsTemplateWithCustomHelperAndEachLoop() {
+        HandlebarsEngine hbs = DslTemplateKit.newHandlebarsEngine()
+                .registerHelper("shout", (args, opts) -> String.valueOf(args.get(0)).toUpperCase(Locale.ROOT) + "!");
+
+        String rendered = hbs.render(
+                "{{shout user.name}} {{#each items}}[{{@index}}:{{this}}]{{/each}}",
+                Map.of("user", Map.of("name", "alice"), "items", List.of("x", "y"))
+        );
+        assertEquals("ALICE! [0:x][1:y]", rendered);
+    }
+
+    @Test
+    void rendersJinjaControlTemplateWithFiltersIfAndForLoop() {
+        JinjaEngine jinja = DslTemplateKit.newJinjaEngine()
+                .registerFilter("wrap", (v, args) -> "[" + v + "]");
+
+        String tpl = "{% set title = name | trim | upper %}{{ title | wrap }}: {% for t in tags %}{{ t }}{% if not loop.last %}, {% endif %}{% endfor %}";
+        String rendered = jinja.render(tpl, Map.of("name", "  release  ", "tags", List.of("v2", "lts")));
+        assertEquals("[RELEASE]: v2, lts", rendered);
+    }
+
+    @Test
+    void compilesMjmlEmailTemplateIntoResponsiveHtml() {
+        String mjml = """
+                <mjml>
+                  <mj-head><mj-title>Order Confirmed</mj-title></mj-head>
+                  <mj-body background-color="#f8fafc">
+                    <mj-section>
+                      <mj-column>
+                        <mj-text font-size="16px">Thank you for your order!</mj-text>
+                        <mj-button href="https://example.com/orders/1">View Order</mj-button>
+                      </mj-column>
+                    </mj-section>
+                  </mj-body>
+                </mjml>
+                """;
+
+        MjmlCompileResult res = DslTemplateKit.compileMjml(mjml);
+        assertTrue(res.warnings().isEmpty());
+        assertTrue(res.html().contains("<title>Order Confirmed</title>"));
+        assertTrue(res.html().contains("href=\"https://example.com/orders/1\""));
+    }
+
+    @Test
+    void bindsDynamicSqlTemplateWithWhereIfAndForeachSafely() {
+        String sqlTpl = """
+                SELECT id, title FROM articles
+                <where>
+                  <if test="author != null">AND author = #{author}</if>
+                  <if test="tags != null">
+                    AND tag IN <foreach collection="tags" item="t" open="(" separator=", " close=")">#{t}</foreach>
+                  </if>
+                </where>
+                """;
+
+        BoundSql bound = DslTemplateKit.bindSql(sqlTpl, Map.of(
+                "author", "kim",
+                "tags", List.of("java", "dsl")
+        ));
+        assertEquals("SELECT id, title FROM articles WHERE author = ? AND tag IN (?, ?)", bound.sql());
+        assertEquals(List.of("kim", "java", "dsl"), bound.parameters());
+    }
+
+    @Test
+    void parsesKeyValuePairsUsingPackratPegCombinators() {
+        PegParser<String> key = DslTemplateKit.pegRegex("[a-z]+");
+        PegParser<String> val = DslTemplateKit.pegRegex("[0-9]+");
+        PegParser<List<Object>> kv = Peg.sequence(key, DslTemplateKit.pegLiteral("="), val);
+
+        List<Object> parsed = kv.parseFull("port=8080").valueOrThrow();
+        assertEquals(List.of("port", "=", "8080"), parsed);
     }
 }
