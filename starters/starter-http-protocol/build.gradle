@@ -2,7 +2,7 @@ plugins {
     id 'java-library'
 }
 
-description = 'HTTP & Web Protocol Starter Bundle (10 modules): Cache-Control, Accept-Language, Idempotency-Key, Webhook Signature, W3C Trace Context, Accept-Encoding, Vary Cache Key, Content-Disposition, Content-Range, and Prefer/Preference-Applied'
+description = 'HTTP & Web Protocol Starter Bundle (15 modules): Cache-Control, Accept-Language, Idempotency-Key, Webhook Signature, W3C Trace Context, Accept-Encoding, Vary Cache Key, Content-Disposition, Content-Range, Prefer/Preference-Applied, Retry-After, Sunset/Deprecation, RateLimit Headers, Webhook Replay Guard, and GraphQL Query Guard'
 
 dependencies {
     // Batch 1
@@ -17,4 +17,10 @@ dependencies {
     api project(':modules:skill-http-content-disposition-rfc6266')
     api project(':modules:skill-http-content-range-rfc9110-codec')
     api project(':modules:skill-http-prefer-header-rfc7240-parser')
+    // Batch 3
+    api project(':modules:skill-http-retry-after-header-parser')
+    api project(':modules:skill-http-warning-deprecation-sunset')
+    api project(':modules:skill-http-rate-limit-ietf-headers')
+    api project(':modules:skill-http-webhook-replay-window-guard')
+    api project(':modules:skill-http-graphql-query-lite-parser')
 }

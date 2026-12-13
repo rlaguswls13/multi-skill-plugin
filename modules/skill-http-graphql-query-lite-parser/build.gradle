@@ -1,0 +1,1 @@
+description = 'Lightweight pure Java 21 GraphQL query lexer and DoS guard analyzer (depth, fields, aliases, complexity)'

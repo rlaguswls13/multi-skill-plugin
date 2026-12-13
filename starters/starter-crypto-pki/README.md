@@ -2,7 +2,7 @@
 
 > **Crypto & PKI Starter Bundle — HKDF (RFC 5869), Shamir Secret Sharing GF(256), HOTP (RFC 4226), SHA-256 Merkle Tree Proofs, and Stripe-style Prefixed API Keys**
 
-Zero-dependency Java 21 domain starter aggregating 10 single-purpose cryptography & PKI modules behind the unified `CryptoPkiKit` facade.
+Zero-dependency Java 21 domain starter aggregating 15 single-purpose cryptography & PKI modules behind the unified `CryptoPkiKit` facade.
 
 ## Included Modules
 
@@ -19,6 +19,13 @@ Zero-dependency Java 21 domain starter aggregating 10 single-purpose cryptograph
 - `skill-crypto-chacha20-poly1305-codec` — Java 21 JCE `ChaCha20-Poly1305` (RFC 8439) AEAD codec with 256-bit key, 96-bit nonce, optional AAD, and Base64 envelope
 - `skill-crypto-envelope-encryption-kms` — DEK/KEK Envelope Encryption engine with per-record AES-256-GCM DEKs, pluggable `KeyWrappingProvider`, and zero-reencryption KEK rotation
 - `skill-crypto-webauthn-cbor-attestation` — WebAuthn FIDO2 `AuthenticatorData` binary parser (`rpIdHash`, flags `UP/UV/BE/BS/AT/ED`, `signCount`, `attestedCredentialData`, CBOR extensions)
+
+### Batch 3 (PKI, X.509, CSR, PEM & OpenSSH)
+- `skill-crypto-pem-pkcs1-pkcs8-converter` — PEM/DER PKCS#1 (`RSA PRIVATE KEY` / `RSA PUBLIC KEY`) <-> PKCS#8 / SPKI (`PRIVATE KEY` / `PUBLIC KEY`) ASN.1 DER wrapper/unwrapper and `KeyFactory` parser
+- `skill-crypto-csr-pkcs10-builder` — Pure Java RFC 2986 PKCS#10 X.509 CSR DER/PEM builder (`CN/O/OU/C/L/ST`, SAN DNS/IP extensions) with RSA/EC signing and signature self-verifier
+- `skill-crypto-x509-chain-verifier` — X.509 certificate chain orderer & verifier with injectable `Clock`, `BasicConstraints (CA:true)`, pathLen, cryptographic signature checks, and hostname/SAN matching
+- `skill-crypto-x509-san-extractor` — X.509 Subject Alternative Name extractor (`DNS`, `IP`, `URI`, `EMAIL`, `CN` fallback) and strict RFC 6125 wildcard hostname matcher
+- `skill-crypto-ssh-authorized-key-parser` — OpenSSH `authorized_keys` (`ssh-rsa`, `ssh-ed25519`, `ecdsa-sha2-nistp256`) parser with options, SHA-256/MD5 fingerprints, and `java.security.PublicKey` conversion
 
 ## Gradle Dependency
 ```groovy
@@ -102,6 +109,33 @@ var rotated = CryptoPkiKit.envelopeRewrap(kms, envelope);
 // 10. WebAuthn FIDO2 AuthenticatorData Binary Parser
 var authData = CryptoPkiKit.parseWebAuthnAuthenticatorDataBase64Url(base64UrlAuthData);
 boolean rpMatch = authData.matchesRpId("login.example.com");
+
+// 11. PEM/DER PKCS#1 <-> PKCS#8 Converter
+String pkcs8Pem = CryptoPkiKit.pkcs1PrivatePemToPkcs8Pem(legacyPkcs1Pem);
+PrivateKey privateKey = CryptoPkiKit.parsePemPrivateKey(legacyPkcs1Pem);
+
+// 12. PKCS#10 X.509 CSR Builder & Self-Verifier
+var csr = CryptoPkiKit.csrBuilder()
+        .commonName("api.example.com")
+        .organization("Acme Corp")
+        .country("US")
+        .addSanDns("*.api.example.com")
+        .addSanIp("10.0.0.10")
+        .build(ecKeyPair);
+boolean csrValid = CryptoPkiKit.verifyCsrPem(csr.pem());
+
+// 13. X.509 Certificate Chain Orderer & Verifier
+var chainResult = CryptoPkiKit.verifyX509Chain(
+        List.of(intermediateCert, leafCert), Set.of(rootCaCert), "v1.api.example.com");
+
+// 14. X.509 SAN Extractor & RFC 6125 Wildcard Matcher
+var sans = CryptoPkiKit.extractX509Sans(leafCert);
+boolean hostOk = CryptoPkiKit.matchesX509Hostname(leafCert, "v1.api.example.com");
+
+// 15. OpenSSH authorized_keys Parser & PublicKey Converter
+var sshKey = CryptoPkiKit.parseSshAuthorizedKey(authorizedKeysLine).orElseThrow();
+String sha256Fp = sshKey.sha256Fingerprint(); // "SHA256:..."
+PublicKey jcaPubKey = CryptoPkiKit.sshKeyToPublicKey(sshKey);
 ```
 
 ## Standalone JAR Extraction Guide
@@ -117,5 +151,10 @@ Each skill can also be built and dropped into any Java 21 project as a standalon
 .\gradlew.bat :modules:skill-crypto-chacha20-poly1305-codec:jar
 .\gradlew.bat :modules:skill-crypto-envelope-encryption-kms:jar
 .\gradlew.bat :modules:skill-crypto-webauthn-cbor-attestation:jar
+.\gradlew.bat :modules:skill-crypto-pem-pkcs1-pkcs8-converter:jar
+.\gradlew.bat :modules:skill-crypto-csr-pkcs10-builder:jar
+.\gradlew.bat :modules:skill-crypto-x509-chain-verifier:jar
+.\gradlew.bat :modules:skill-crypto-x509-san-extractor:jar
+.\gradlew.bat :modules:skill-crypto-ssh-authorized-key-parser:jar
 ```
 Built JAR artifacts are placed under `modules/<skill-name>/build/libs/<skill-name>-2.0.0.jar`.

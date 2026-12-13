@@ -2,7 +2,7 @@ plugins {
     id 'java-library'
 }
 
-description = 'Crypto & PKI Starter Bundle: HKDF, Shamir Secret Sharing, HOTP, Merkle Tree, Prefixed API Keys, PBKDF2-SHA512 Tuned Hasher, AES-GCM-SIV-Lite, ChaCha20-Poly1305, DEK/KEK Envelope Encryption, and WebAuthn AuthenticatorData Parser'
+description = 'Crypto & PKI Starter Bundle (15 modules): HKDF, Shamir Secret Sharing, HOTP, Merkle Tree, Prefixed API Keys, PBKDF2-SHA512 Tuned Hasher, AES-GCM-SIV-Lite, ChaCha20-Poly1305, DEK/KEK Envelope Encryption, WebAuthn AuthenticatorData Parser, PEM PKCS#1/PKCS#8 Converter, PKCS#10 CSR Builder, X.509 Chain Verifier, X.509 SAN Extractor, and OpenSSH Authorized Key Parser'
 
 dependencies {
     api project(':modules:skill-crypto-hkdf-sha256-kdf')
@@ -15,4 +15,9 @@ dependencies {
     api project(':modules:skill-crypto-chacha20-poly1305-codec')
     api project(':modules:skill-crypto-envelope-encryption-kms')
     api project(':modules:skill-crypto-webauthn-cbor-attestation')
+    api project(':modules:skill-crypto-pem-pkcs1-pkcs8-converter')
+    api project(':modules:skill-crypto-csr-pkcs10-builder')
+    api project(':modules:skill-crypto-x509-chain-verifier')
+    api project(':modules:skill-crypto-x509-san-extractor')
+    api project(':modules:skill-crypto-ssh-authorized-key-parser')
 }

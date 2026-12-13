@@ -7,6 +7,8 @@ import com.msp.http.cachecontrol.CacheFreshnessResult;
 import com.msp.http.contentdisp.ContentDisposition;
 import com.msp.http.contentdisp.DispositionType;
 import com.msp.http.contentrange.ContentRange;
+import com.msp.http.graphqlguard.GraphQlGuardDecision;
+import com.msp.http.graphqlguard.GraphQlGuardPolicy;
 import com.msp.http.idempotency.CachedHttpResponse;
 import com.msp.http.idempotency.IdempotencyDecision;
 import com.msp.http.idempotency.IdempotencyKeyManager;
@@ -14,9 +16,15 @@ import com.msp.http.prefer.HandlingPreference;
 import com.msp.http.prefer.PreferHeader;
 import com.msp.http.prefer.PreferenceAppliedHeader;
 import com.msp.http.prefer.ReturnPreference;
+import com.msp.http.ratelimitheader.RateLimitHeaders;
+import com.msp.http.retryafter.RetryAfterHeader;
+import com.msp.http.sunset.ApiLifecycleHeaders;
+import com.msp.http.sunset.ApiLifecycleStatus;
 import com.msp.http.traceparent.TraceContext;
 import com.msp.http.traceparent.TraceParent;
 import com.msp.http.varykey.CacheKeyResult;
+import com.msp.http.webhookreplay.ReplayCheckStatus;
+import com.msp.http.webhookreplay.WebhookReplayWindowGuard;
 import com.msp.http.webhooksig.WebhookSignatureVerifier;
 import com.msp.http.webhooksig.WebhookVerificationResult;
 import org.junit.jupiter.api.Test;
@@ -230,5 +238,120 @@ class HttpProtocolKitTest {
                 "return=representation, wait=5", List.of("return")
         );
         assertEquals("return=representation", applied.toHeaderValue());
+    }
+
+    @Test
+    void retryAfterHeaderWaitComputationThroughFacade() {
+        Clock clock = Clock.fixed(Instant.parse("2026-06-01T12:00:00Z"), ZoneOffset.UTC);
+
+        Duration waitFromDate = HttpProtocolKit.computeRetryAfterWait(
+                "Mon, 01 Jun 2026 12:03:00 GMT", clock, Duration.ofSeconds(120)
+        );
+        assertEquals(Duration.ofSeconds(120), waitFromDate);
+
+        RetryAfterHeader built = HttpProtocolKit.retryAfterSeconds(45);
+        assertEquals("45", built.toHeaderValue());
+        assertEquals(Duration.ofSeconds(45), built.computeWaitDuration(clock));
+    }
+
+    @Test
+    void apiLifecycleSunsetAndDeprecationThroughFacade() {
+        Clock clock = Clock.fixed(Instant.parse("2026-06-15T00:00:00Z"), ZoneOffset.UTC);
+
+        Map<String, String> headers = HttpProtocolKit.apiLifecycleBuilder()
+                .deprecatedAt(Instant.parse("2026-06-01T00:00:00Z"))
+                .sunsetAt(Instant.parse("2026-07-01T00:00:00Z"))
+                .sunsetLink("https://api.example.com/v2-migration")
+                .build()
+                .toHttpHeaders();
+
+        ApiLifecycleHeaders parsed = HttpProtocolKit.parseApiLifecycle(headers);
+        assertTrue(parsed.isDeprecated(clock));
+        assertEquals(ApiLifecycleStatus.DEPRECATED, parsed.evaluateStatus(clock));
+        assertEquals(OptionalLong.of(16L), parsed.daysUntilSunset(clock));
+        assertEquals(Optional.of("https://api.example.com/v2-migration"), parsed.sunsetLink());
+    }
+
+    @Test
+    void rateLimitIetfAndLegacyHeadersThroughFacade() {
+        Map<String, String> ietf = HttpProtocolKit.rateLimitHeadersBuilder()
+                .limit(100)
+                .remaining(0)
+                .resetSeconds(30)
+                .addPolicy(100, 60)
+                .build()
+                .toIetfHeaders();
+
+        RateLimitHeaders parsed = HttpProtocolKit.parseRateLimitHeaders(ietf);
+        assertTrue(parsed.isExhausted());
+        assertEquals(100, parsed.limit());
+        assertEquals(30, parsed.resetSeconds());
+        assertEquals(1, parsed.policies().size());
+    }
+
+    @Test
+    void webhookReplayWindowGuardThroughFacade() {
+        Instant now = Instant.parse("2026-06-01T12:00:00Z");
+        WebhookReplayWindowGuard guard = HttpProtocolKit.newWebhookReplayGuard(
+                Duration.ofMinutes(5), Clock.fixed(now, ZoneOffset.UTC)
+        );
+
+        assertTrue(guard.isFreshAndRecord("deliv-77", now.minusSeconds(20)));
+        assertEquals(ReplayCheckStatus.REJECTED_REPLAY_DUPLICATE,
+                guard.checkAndRecord("deliv-77", now.minusSeconds(10)).status());
+        assertEquals(ReplayCheckStatus.REJECTED_TIMESTAMP_TOO_OLD,
+                guard.checkAndRecord("deliv-78", now.minusSeconds(400)).status());
+    }
+
+    @Test
+    void graphQlQueryDosGuardThroughFacade() {
+        GraphQlGuardPolicy policy = HttpProtocolKit.graphQlGuardPolicyBuilder()
+                .maxDepth(3)
+                .maxAliases(2)
+                .build();
+
+        GraphQlGuardDecision ok = HttpProtocolKit.evaluateGraphQlQuery("{ user { id name } }", policy);
+        assertTrue(ok.allowed());
+        assertEquals(2, ok.metrics().maxDepth());
+
+        GraphQlGuardDecision blocked = HttpProtocolKit.evaluateGraphQlQuery(
+                "{ a: user { b: posts { c: comments { id } } } }", policy
+        );
+        assertFalse(blocked.allowed());
+        assertTrue(blocked.violations().stream().anyMatch(v -> v.startsWith("MAX_DEPTH_EXCEEDED")));
+        assertTrue(blocked.violations().stream().anyMatch(v -> v.startsWith("MAX_ALIASES_EXCEEDED")));
+    }
+
+    @Test
+    void endToEndApiGatewayProtectionPipelineBatch3() {
+        Clock clock = Clock.fixed(Instant.parse("2026-06-15T12:00:00Z"), ZoneOffset.UTC);
+
+        // 1. Guard GraphQL query before execution
+        GraphQlGuardDecision gql = HttpProtocolKit.evaluateGraphQlQuery("query { viewer { id email } }");
+        assertTrue(gql.allowed());
+
+        // 2. Verify webhook replay freshness
+        WebhookReplayWindowGuard replayGuard = HttpProtocolKit.newWebhookReplayGuard(Duration.ofMinutes(5), clock);
+        assertTrue(replayGuard.isFreshAndRecord("wh-evt-99", clock.instant().minusSeconds(12)));
+
+        // 3. Emit IETF RateLimit + RFC 9110 Retry-After on quota exhaustion
+        RateLimitHeaders quota = HttpProtocolKit.rateLimitHeadersBuilder()
+                .limit(100)
+                .remaining(0)
+                .resetSeconds(45)
+                .addPolicy(100, 60)
+                .build();
+        assertTrue(quota.isExhausted());
+        RetryAfterHeader retryAfter = HttpProtocolKit.retryAfterSeconds(quota.resetSeconds());
+        assertEquals("45", retryAfter.toHeaderValue());
+
+        // 4. Attach RFC 8594 Sunset & Deprecation headers on legacy v1 route
+        Map<String, String> lifecycleHeaders = HttpProtocolKit.apiLifecycleBuilder()
+                .deprecatedNow()
+                .sunsetAt(Instant.parse("2026-07-15T12:00:00Z"))
+                .sunsetLink("https://docs.example.com/v2")
+                .build()
+                .toHttpHeaders();
+        assertEquals(OptionalLong.of(30L), HttpProtocolKit.parseApiLifecycle(lifecycleHeaders).daysUntilSunset(clock));
     }
 }

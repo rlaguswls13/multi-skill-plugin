@@ -1,0 +1,1 @@
+description = 'Pure Java 21 OpenSSH authorized_keys parser (ssh-rsa, ssh-ed25519, ecdsa-sha2-nistp256) with SHA-256/MD5 fingerprints and PublicKey conversion'

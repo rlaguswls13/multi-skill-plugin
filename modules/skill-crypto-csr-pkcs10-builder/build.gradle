@@ -1,0 +1,1 @@
+description = 'Pure Java 21 PKCS#10 X.509 Certificate Signing Request (CSR) DER/PEM builder with SAN extensions and signature self-verifier'

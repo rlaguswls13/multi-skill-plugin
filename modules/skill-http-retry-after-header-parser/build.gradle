@@ -1,0 +1,1 @@
+description = 'RFC 9110 Retry-After HTTP header parser, builder, and Clock-aware wait Duration calculator in pure Java 21'

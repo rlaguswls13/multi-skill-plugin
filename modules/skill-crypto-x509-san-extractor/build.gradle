@@ -1,0 +1,1 @@
+description = 'Pure Java 21 X.509 Subject Alternative Name (SAN) extractor (DNS, IP, URI, EMAIL, CN fallback) and RFC 6125 wildcard hostname matcher'
