@@ -1,0 +1,1 @@
+description = 'DB cache penetration defense cache storing absent/null lookup results with an internal sentinel and distinct shorter negative TTL vs positive TTL in pure Java 21'

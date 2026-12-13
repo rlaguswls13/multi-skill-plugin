@@ -1,0 +1,1 @@
+description = 'Synchronous Write-Through and coalesced Read-Through cache with TTL, LRU eviction, injectable Clock, and metrics in pure Java 21'

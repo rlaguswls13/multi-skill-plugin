@@ -1,0 +1,1 @@
+description = 'Dynamic content-based message router with priority-ordered header/payload predicates, FIRST_MATCH/ALL_MATCH modes, and default/DLQ fallback in pure Java 21'

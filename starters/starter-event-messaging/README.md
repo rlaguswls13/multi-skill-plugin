@@ -1,8 +1,8 @@
 # 📨 starter-event-messaging
 
-> **Messaging, Event Sourcing, CQRS & Workflows Starter Bundle — CloudEvents v1.0 Codec, Topic Wildcard Router, Declarative FSM Engine, Parallel DAG Workflow Executor, Idempotent Consumer Store, Append-Only Event Store, Aggregate Snapshot Manager, Projection Checkpoint Runner, CQRS Command Bus Pipeline, and Cacheable CQRS Query Bus**
+> **Messaging, Event Sourcing, CQRS, EIP & Workflows Starter Bundle (15 Modules) — CloudEvents v1.0 Codec, Topic Wildcard Router, Declarative FSM Engine, Parallel DAG Workflow Executor, Idempotent Consumer Store, Append-Only Event Store, Aggregate Snapshot Manager, Projection Checkpoint Runner, CQRS Command Bus Pipeline, Cacheable CQRS Query Bus, Domain Event Upcaster Chain, Dead-Letter Reprocessor, Content-Based Message Router, Message Splitter & Aggregator, and Ordered Stream Resequencer**
 
-Zero-dependency Java 21 domain starter aggregating 10 single-purpose event-driven architecture (EDA), Event Sourcing, CQRS, and workflow modules behind the unified `EventMessagingKit` facade.
+Zero-dependency Java 21 domain starter aggregating 15 single-purpose event-driven architecture (EDA), Event Sourcing, CQRS, Enterprise Integration Patterns (EIP), and workflow modules behind the unified `EventMessagingKit` facade.
 
 ## Included Modules
 
@@ -19,6 +19,13 @@ Zero-dependency Java 21 domain starter aggregating 10 single-purpose event-drive
 - `skill-msg-projection-checkpoint-runner` — Resumable CQRS projection runner persisting last processed global sequence per projection name, supporting incremental `catchUp` and full `resetAndReplay`
 - `skill-msg-cqrs-command-bus-pipeline` — Typed CQRS Command Bus with onion-style composable middlewares (validation, logging, timing, error handling) and handler registration
 - `skill-msg-cqrs-query-bus-cacheable` — Typed CQRS Query Bus with per-query-type TTL result caching, injectable `Clock`, selective/type/global invalidation, and hit/miss metrics
+
+### Batch 3 — Schema Evolution & Enterprise Integration Patterns (EIP)
+- `skill-msg-domain-event-upcaster-chain` — Sequential domain event schema upcaster chain (`v1 -> v2 -> v3`) supporting 1-to-1 evolution, 1-to-N splitting, 1-to-0 dropping, and build-time cycle/gap validation
+- `skill-msg-dead-letter-reprocessor` — Dead-letter queue (DLQ) failure reason classifier, composable filter (category/topic/reason/age/retryCount), and delayed replay orchestrator with exponential backoff, max-retry guard, and injectable `Clock`
+- `skill-msg-content-based-message-router` — Dynamic priority-ordered predicate router on message headers & payload fields supporting `FIRST_MATCH` and `ALL_MATCH` multicast modes with default/dead-letter fallback channels
+- `skill-msg-message-splitter-aggregator` — Batch message splitter (`correlationId`, `sequenceNumber`, `totalCount`) and out-of-order chunk aggregator with duplicate guard and partial/discard timeout policy
+- `skill-msg-resequencer-ordered-stream` — Per-stream out-of-order sequence resequencer buffer emitting contiguous runs as soon as gaps close, with duplicate guard, max-buffer overflow eviction, and gap-timeout eviction
 
 ## Gradle Dependency
 ```groovy
@@ -152,6 +159,73 @@ long bal2 = queryBus.ask(new GetBalance("acc-100")); // cache hit
 double hitRate = queryBus.stats().hitRate();         // 0.5
 ```
 
+### Batch 3 — Schema Evolution & Enterprise Integration Patterns (`EventMessagingKit`)
+```java
+import com.msp.msg.cbr.ContentBasedMessageRouter;
+import com.msp.msg.cbr.MessagePredicates;
+import com.msp.msg.cbr.RoutingMode;
+import com.msp.msg.dlq.DeadLetterReprocessor;
+import com.msp.msg.dlq.FailureCategory;
+import com.msp.msg.resequencer.StreamResequencer;
+import com.msp.msg.splitter.MessageAggregator;
+import com.msp.msg.splitter.MessageChunk;
+import com.msp.msg.upcaster.EventUpcasterChain;
+import com.msp.msg.upcaster.VersionedEvent;
+import com.msp.starter.eventmsg.EventMessagingKit;
+
+import java.time.Duration;
+import java.util.List;
+
+// 11. Domain Event Upcaster Chain (v1 -> v2 -> v3, 1-to-1 / 1-to-N / 1-to-0)
+EventUpcasterChain upcasters = EventMessagingKit.upcasterChainBuilder()
+        .registerOneToOne("OrderCreated", 1, 2, e -> e.withVersion(2, e.payload() + ",currency=KRW"))
+        .registerOneToOne("OrderCreated", 2, 3, e -> e.withVersion(3, e.payload() + ",taxIncluded=true"))
+        .registerDrop("LegacyDebugPing", 1, 2)
+        .build();
+List<VersionedEvent> latest = upcasters.upcast(VersionedEvent.of("OrderCreated", 1, "amount=15000"));
+
+// 12. Dead-Letter Queue Reprocessor (Classify -> Filter -> Delayed Replay)
+DeadLetterReprocessor dlq = EventMessagingKit.deadLetterReprocessorBuilder()
+        .maxRetries(3)
+        .baseDelay(Duration.ofSeconds(10))
+        .exponentialBackoff(true)
+        .build();
+dlq.enqueue("msg-404", "orders.created", "{\"orderId\":42}", "Read timed out after 5000ms");
+dlq.replay(
+        EventMessagingKit.dlqFilterBuilder().category(FailureCategory.TIMEOUT).build(),
+        msg -> true // replay handler
+);
+
+// 13. Content-Based Message Router (Priority Predicates + FIRST_MATCH / ALL_MATCH + Fallback)
+ContentBasedMessageRouter cbr = EventMessagingKit.contentBasedRouterBuilder()
+        .mode(RoutingMode.ALL_MATCH)
+        .rule("vip", 1, "orders.vip", MessagePredicates.payloadGreaterThan("amount", 100_000))
+        .rule("kr-audit", 10, "orders.audit", MessagePredicates.headerEquals("region", "KR"))
+        .defaultChannel("orders.default")
+        .channel("orders.vip", m -> System.out.println("VIP: " + m.messageId()))
+        .build();
+cbr.route(EventMessagingKit.routableMessageBuilder("m-1").header("region", "KR").field("amount", 250_000).build());
+
+// 14. Message Splitter & Correlation-ID Aggregator (Out-of-Order Reassembly + Timeout)
+List<MessageChunk<String>> chunks = EventMessagingKit.splitBatch("corr-100", List.of("a", "b", "c", "d", "e"), 2);
+MessageAggregator<String> aggregator = EventMessagingKit.<String>messageAggregatorBuilder()
+        .timeout(Duration.ofMinutes(1))
+        .emitPartialOnTimeout(true)
+        .build();
+aggregator.accept(chunks.get(2));
+aggregator.accept(chunks.get(0));
+var completed = aggregator.accept(chunks.get(1)); // COMPLETED with ["a", "b", "c", "d", "e"]
+
+// 15. Ordered Stream Resequencer (Out-of-Order Buffering + Contiguous Emission)
+StreamResequencer<String> resequencer = EventMessagingKit.<String>streamResequencerBuilder()
+        .maxBufferSizePerStream(512)
+        .gapTimeout(Duration.ofSeconds(30))
+        .build();
+resequencer.offer("order-stream-1", 3, "shipped");
+resequencer.offer("order-stream-1", 2, "paid");
+var emitted = resequencer.offer("order-stream-1", 1, "created").emitted(); // [created, paid, shipped]
+```
+
 ## Standalone JAR Extraction Guide
 Each skill can also be built and dropped into any Java 21 project as a standalone zero-dependency `.jar`:
 ```powershell
@@ -165,5 +239,10 @@ Each skill can also be built and dropped into any Java 21 project as a standalon
 .\gradlew.bat :modules:skill-msg-projection-checkpoint-runner:jar
 .\gradlew.bat :modules:skill-msg-cqrs-command-bus-pipeline:jar
 .\gradlew.bat :modules:skill-msg-cqrs-query-bus-cacheable:jar
+.\gradlew.bat :modules:skill-msg-domain-event-upcaster-chain:jar
+.\gradlew.bat :modules:skill-msg-dead-letter-reprocessor:jar
+.\gradlew.bat :modules:skill-msg-content-based-message-router:jar
+.\gradlew.bat :modules:skill-msg-message-splitter-aggregator:jar
+.\gradlew.bat :modules:skill-msg-resequencer-ordered-stream:jar
 ```
 Built JAR artifacts are placed under `modules/<skill-name>/build/libs/<skill-name>-2.0.0.jar`.
