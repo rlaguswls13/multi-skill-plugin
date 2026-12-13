@@ -1,0 +1,1 @@
+description = 'YAML multi-document (---/...) splitter, merger, and anchor (&name), alias (*name), and merge key (<<: *alias) resolver in pure Java 21'

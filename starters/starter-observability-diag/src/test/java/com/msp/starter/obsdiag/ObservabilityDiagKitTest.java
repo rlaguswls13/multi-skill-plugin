@@ -11,12 +11,22 @@ import com.msp.obs.clfparser.LogFormat;
 import com.msp.obs.excfingerprint.ExceptionFingerprint;
 import com.msp.obs.headsampler.HeadBasedTraceSampler;
 import com.msp.obs.headsampler.HeadSamplingDecision;
+import com.msp.obs.jsonlog.LogLevel;
+import com.msp.obs.jsonlog.LogRecord;
+import com.msp.obs.jsonlog.LogSchema;
+import com.msp.obs.jsonlog.StructuredJsonLogEncoder;
+import com.msp.obs.logdedup.LogEmitDecision;
+import com.msp.obs.logdedup.LogRateLimitConfig;
+import com.msp.obs.logdedup.LogRateLimitDeduplicator;
+import com.msp.obs.mdcbridge.MdcScope;
 import com.msp.obs.otlp.OtlpSpan;
 import com.msp.obs.otlp.OtlpSpanKind;
 import com.msp.obs.otlp.OtlpStatus;
+import com.msp.obs.piimasker.LogPiiAutoMasker;
 import com.msp.obs.prometheus.PrometheusRegistry;
 import com.msp.obs.ringtracer.RingSpanTracer;
 import com.msp.obs.ringtracer.TraceSpan;
+import com.msp.obs.stackcompact.CompactedStackTrace;
 import com.msp.obs.statsd.StatsdMetric;
 import com.msp.obs.statsd.StatsdMetricType;
 import com.msp.obs.tailsampler.SamplingDecision;
@@ -31,8 +41,13 @@ import java.time.Clock;
 import java.time.Instant;
 import java.time.ZoneOffset;
 import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicLong;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -277,5 +292,117 @@ class ObservabilityDiagKitTest {
 
         assertTrue(otlpJson.contains("\"parentSpanId\":\"1111111111111111\""));
         assertEquals("traces.exported:1|c|#reason:latency", statsdPacket);
+    }
+
+    @Test
+    void shouldPropagateMdcContextAcrossVirtualThreadsViaKit() throws Exception {
+        ExecutorService vtExec = ObservabilityDiagKit.wrapExecutorWithMdc(Executors.newVirtualThreadPerTaskExecutor());
+        try {
+            Map<String, String> ctx = new LinkedHashMap<>();
+            ctx.put("traceId", "vt-trace-123");
+            ctx.put("tenant", "kr-prod");
+            try (MdcScope ignored = ObservabilityDiagKit.openMdcScope(ctx)) {
+                CompletableFuture<String> future = CompletableFuture.supplyAsync(
+                        ObservabilityDiagKit.wrapSupplierWithMdc(() ->
+                                ObservabilityDiagKit.currentMdcContext().get("traceId") + ":"
+                                        + ObservabilityDiagKit.currentMdcContext().get("tenant")),
+                        vtExec);
+                assertEquals("vt-trace-123:kr-prod", future.get(5, TimeUnit.SECONDS));
+            }
+            assertTrue(ObservabilityDiagKit.currentMdcContext().isEmpty());
+        } finally {
+            vtExec.shutdown();
+            assertTrue(vtExec.awaitTermination(5, TimeUnit.SECONDS));
+        }
+    }
+
+    @Test
+    void shouldEncodeStructuredJsonLogsAcrossSchemasViaKit() {
+        LogRecord record = LogRecord.builder()
+                .timestamp(Instant.parse("2026-12-13T12:00:00Z"))
+                .level(LogLevel.WARN)
+                .serviceName("checkout-api")
+                .message("Slow downstream")
+                .mdc("traceId", "abc123")
+                .build();
+
+        String ecs = ObservabilityDiagKit.encodeJsonLog(LogSchema.ECS, record);
+        String gcp = ObservabilityDiagKit.encodeJsonLog(LogSchema.GCP_CLOUD_LOGGING, record);
+        String dd = ObservabilityDiagKit.encodeJsonLog(LogSchema.DATADOG, record);
+
+        assertTrue(ecs.contains("\"log.level\":\"WARN\""));
+        assertTrue(gcp.contains("\"severity\":\"WARNING\""));
+        assertTrue(dd.contains("\"dd.trace_id\":\"abc123\""));
+    }
+
+    @Test
+    void shouldRateLimitAndSummarizeDuplicateLogsViaKit() {
+        AtomicLong now = new AtomicLong(10_000L);
+        LogRateLimitDeduplicator dedup = ObservabilityDiagKit.newLogRateLimitDeduplicator(
+                LogRateLimitConfig.of(5_000L, 1), now::get);
+
+        assertTrue(dedup.evaluate("kafka.lag").shouldEmit());
+        assertFalse(dedup.evaluate("kafka.lag").shouldEmit());
+        assertFalse(dedup.evaluate("kafka.lag").shouldEmit());
+
+        now.addAndGet(5_000L);
+        LogEmitDecision resumed = dedup.evaluate("kafka.lag");
+        assertTrue(resumed.shouldEmit());
+        assertEquals(2L, resumed.suppressedCountFromPreviousWindow());
+    }
+
+    @Test
+    void shouldMaskSensitivePiiInLogsViaKit() {
+        String raw = "card=4111-1111-1111-1111 rrn=900101-1234567 email=ops@acme.io phone=010-1234-5678";
+        String masked = ObservabilityDiagKit.maskLogPii(raw);
+        assertEquals("card=****-****-****-1111 rrn=900101-******* email=op***@acme.io phone=010-****-5678", masked);
+    }
+
+    @Test
+    void shouldCompactRootCauseStacktraceAndRunEndToEndLoggingPipeline() throws Exception {
+        IllegalStateException root = new IllegalStateException("Card 4111-1111-1111-1111 declined for ops@acme.io");
+        root.setStackTrace(new StackTraceElement[]{
+                new StackTraceElement("com.acme.pay.CardGateway", "charge", "CardGateway.java", 77),
+                new StackTraceElement("org.springframework.web.client.RestTemplate", "exchange", "RestTemplate.java", 610),
+                new StackTraceElement("io.netty.channel.DefaultChannelPipeline", "fireRead", "DefaultChannelPipeline.java", 900)
+        });
+        RuntimeException outer = new RuntimeException("Checkout failed", root);
+        outer.setStackTrace(new StackTraceElement[]{
+                new StackTraceElement("com.acme.web.CheckoutController", "submit", "CheckoutController.java", 31)
+        });
+
+        CompactedStackTrace compacted = ObservabilityDiagKit.compactStackTrace(outer);
+        assertEquals("java.lang.IllegalStateException", compacted.rootCause().exceptionClass());
+        assertEquals(2, compacted.totalFrameworkFramesOmitted());
+
+        LogPiiAutoMasker masker = ObservabilityDiagKit.newLogPiiAutoMasker();
+        StructuredJsonLogEncoder encoder = ObservabilityDiagKit.newJsonLogEncoder(LogSchema.ECS);
+        AtomicLong clock = new AtomicLong(1_000L);
+        LogRateLimitDeduplicator dedup = ObservabilityDiagKit.newLogRateLimitDeduplicator(
+                LogRateLimitConfig.of(60_000L, 1), clock::get);
+
+        List<String> sink = new ArrayList<>();
+        try (MdcScope ignored = ObservabilityDiagKit.openMdcScope("traceId", "trace-e2e-99")) {
+            String safeCompact = masker.mask(compacted.toSingleLine());
+            dedup.logIfAllowed("checkout.decline", safeCompact, msg -> {
+                LogRecord rec = LogRecord.builder()
+                        .timestamp(Instant.parse("2026-12-13T12:30:00Z"))
+                        .level(LogLevel.ERROR)
+                        .serviceName("checkout")
+                        .message(msg)
+                        .mdc(ObservabilityDiagKit.currentMdcContext().asMap())
+                        .build();
+                sink.add(encoder.encode(rec));
+            });
+            // Duplicate within window suppressed
+            dedup.logIfAllowed("checkout.decline", safeCompact, sink::add);
+        }
+
+        assertEquals(1, sink.size());
+        assertTrue(sink.get(0).contains("\"trace.id\":\"trace-e2e-99\""));
+        assertTrue(sink.get(0).contains("****-****-****-1111"));
+        assertTrue(sink.get(0).contains("op***@acme.io"));
+        assertFalse(sink.get(0).contains("4111-1111-1111-1111"));
+        assertTrue(sink.get(0).contains("[omitted=2]"));
     }
 }

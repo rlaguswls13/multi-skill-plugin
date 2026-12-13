@@ -11,11 +11,24 @@ import com.msp.obs.excfingerprint.ExceptionFingerprint;
 import com.msp.obs.excfingerprint.ExceptionFingerprinter;
 import com.msp.obs.excfingerprint.FingerprintConfig;
 import com.msp.obs.headsampler.HeadBasedTraceSampler;
+import com.msp.obs.jsonlog.LogRecord;
+import com.msp.obs.jsonlog.LogSchema;
+import com.msp.obs.jsonlog.StructuredJsonLogEncoder;
+import com.msp.obs.logdedup.LogRateLimitConfig;
+import com.msp.obs.logdedup.LogRateLimitDeduplicator;
+import com.msp.obs.mdcbridge.MdcContext;
+import com.msp.obs.mdcbridge.MdcContextBridge;
+import com.msp.obs.mdcbridge.MdcScope;
 import com.msp.obs.otlp.OtlpResource;
 import com.msp.obs.otlp.OtlpSpan;
 import com.msp.obs.otlp.OtlpSpanJsonSerializer;
+import com.msp.obs.piimasker.LogPiiAutoMasker;
+import com.msp.obs.piimasker.PiiMaskerConfig;
 import com.msp.obs.prometheus.PrometheusRegistry;
 import com.msp.obs.ringtracer.RingSpanTracer;
+import com.msp.obs.stackcompact.CompactStackConfig;
+import com.msp.obs.stackcompact.CompactedStackTrace;
+import com.msp.obs.stackcompact.StackTraceRootCauseCompactor;
 import com.msp.obs.statsd.StatsdCodec;
 import com.msp.obs.statsd.StatsdMetric;
 import com.msp.obs.tailsampler.TailBasedTraceSampler;
@@ -24,8 +37,13 @@ import com.msp.obs.tailsampler.TailSamplingConfig;
 import java.time.Clock;
 import java.util.Collection;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
+import java.util.concurrent.Callable;
+import java.util.concurrent.ExecutorService;
 import java.util.function.DoubleSupplier;
+import java.util.function.LongSupplier;
+import java.util.function.Supplier;
 
 /**
  * Unified Facade Kit for Group G12: Observability, Logging, Tracing, Metrics &amp; Diagnostics.
@@ -149,5 +167,83 @@ public final class ObservabilityDiagKit {
     public static HeadBasedTraceSampler newHeadBasedTraceSampler(
             double sampleRatio, int maxSamplesPerSecond, Clock clock) {
         return new HeadBasedTraceSampler(sampleRatio, maxSamplesPerSecond, clock);
+    }
+
+    // 11. Virtual Thread & Async MDC Scoped Context Bridge
+    public static MdcContext currentMdcContext() {
+        return MdcContextBridge.current();
+    }
+
+    public static MdcScope openMdcScope(Map<String, String> entries) {
+        return MdcContextBridge.openScope(entries);
+    }
+
+    public static MdcScope openMdcScope(String key, String value) {
+        return MdcContextBridge.openScope(key, value);
+    }
+
+    public static Runnable wrapWithMdc(Runnable task) {
+        return MdcContextBridge.wrap(task);
+    }
+
+    public static <T> Callable<T> wrapWithMdc(Callable<T> task) {
+        return MdcContextBridge.wrap(task);
+    }
+
+    public static <T> Supplier<T> wrapSupplierWithMdc(Supplier<T> supplier) {
+        return MdcContextBridge.wrapSupplier(supplier);
+    }
+
+    public static ExecutorService wrapExecutorWithMdc(ExecutorService executorService) {
+        return MdcContextBridge.wrap(executorService);
+    }
+
+    // 12. ECS / GCP / Datadog Zero-Alloc Structured JSON Log Encoder
+    public static StructuredJsonLogEncoder newJsonLogEncoder(LogSchema schema) {
+        return new StructuredJsonLogEncoder(schema);
+    }
+
+    public static String encodeJsonLog(LogSchema schema, LogRecord record) {
+        return new StructuredJsonLogEncoder(schema).encode(record);
+    }
+
+    // 13. Log Flood Protection Rate-Limit Deduplicator
+    public static LogRateLimitDeduplicator newLogRateLimitDeduplicator(long windowMillis, int burstLimit) {
+        return new LogRateLimitDeduplicator(windowMillis, burstLimit);
+    }
+
+    public static LogRateLimitDeduplicator newLogRateLimitDeduplicator(
+            LogRateLimitConfig config, LongSupplier clockMillis) {
+        return new LogRateLimitDeduplicator(config, clockMillis);
+    }
+
+    // 14. Real-Time Log PII Auto-Masker
+    public static LogPiiAutoMasker newLogPiiAutoMasker() {
+        return new LogPiiAutoMasker();
+    }
+
+    public static LogPiiAutoMasker newLogPiiAutoMasker(PiiMaskerConfig config) {
+        return new LogPiiAutoMasker(config);
+    }
+
+    public static String maskLogPii(String message) {
+        return new LogPiiAutoMasker().mask(message);
+    }
+
+    // 15. Framework-Collapsing Root-Cause-First Stacktrace Compactor
+    public static CompactedStackTrace compactStackTrace(Throwable throwable) {
+        return StackTraceRootCauseCompactor.compact(throwable);
+    }
+
+    public static CompactedStackTrace compactStackTrace(Throwable throwable, CompactStackConfig config) {
+        return StackTraceRootCauseCompactor.compact(throwable, config);
+    }
+
+    public static String formatCompactStackTraceSingleLine(Throwable throwable) {
+        return StackTraceRootCauseCompactor.formatSingleLine(throwable);
+    }
+
+    public static String formatCompactStackTraceMultiLine(Throwable throwable) {
+        return StackTraceRootCauseCompactor.formatMultiLine(throwable);
     }
 }

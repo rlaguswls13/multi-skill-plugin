@@ -1,0 +1,1 @@
+description = 'Lightweight bidirectional YAML <-> JSON converter preserving primitives, nested LinkedHashMap ordering, and comment extraction/attachment metadata in pure Java 21'

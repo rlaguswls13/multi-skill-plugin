@@ -1,0 +1,1 @@
+description = 'Configurable JSON bomb defense parser enforcing maxDepth, maxTotalKeys, maxStringLength, maxArrayLength, and maxInputBytes limits in pure Java 21'

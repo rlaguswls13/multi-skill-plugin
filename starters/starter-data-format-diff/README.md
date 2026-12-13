@@ -2,7 +2,7 @@
 
 > **Data Formats & Diff/Patch Starter Bundle — TOML v1.0.0 Parser/Writer, RFC 7396 JSON Merge Patch, RFC 6901 JSON Pointer, RFC 8785 JCS Canonicalizer, and RFC 4180 Formula-Safe CSV**
 
-Zero-dependency Java 21 domain starter aggregating 10 single-purpose data format, diff/patch, schema inference, streaming SAX, declarative transform, canonicalization, and safe export modules behind the unified `DataFormatDiffKit` facade.
+Zero-dependency Java 21 domain starter aggregating 15 single-purpose data format, diff/patch, schema inference, streaming SAX, declarative transform, security guard, YAML multi-doc/bidirectional conversion, canonicalization, and safe export modules behind the unified `DataFormatDiffKit` facade.
 
 ## Included Modules
 
@@ -19,6 +19,13 @@ Zero-dependency Java 21 domain starter aggregating 10 single-purpose data format
 - `skill-fmt-json-schema-generator-sample` — Draft 2020-12 JSON Schema generator inferred from single or multiple sample `Map`/`List` documents (`type`, `properties`, `required`, `nullable`, `items`)
 - `skill-fmt-json-streaming-sax-parser` — Event-driven O(1)-memory streaming JSON SAX/pull tokenizer over `java.io.Reader` without DOM allocation
 - `skill-fmt-json-transformer-jolt-lite` — Declarative spec-based Jolt-lite JSON transformer (`shift`, `default`, `remove`) over nested `Map`/`List` structures
+
+### Batch 3
+- `skill-fmt-json-deep-merge-strategy` — Strategy-based JSON deep merger (`ArrayMergeStrategy`: `REPLACE`, `CONCAT`, `UNION_DISTINCT`, `MERGE_BY_INDEX`; `NullHandling`: `OVERWRITE`, `IGNORE_NULL`, `DELETE_KEY`)
+- `skill-fmt-json-duplicate-key-detector` — Security-focused streaming lexical/structural JSON duplicate key detector with RFC 6901 JSON Pointer, line/column offsets, unicode-escape collision detection, and conflicting value snippets
+- `skill-fmt-json-depth-size-bomb-guard` — Configurable JSON bomb defense parser enforcing `maxDepth`, `maxTotalKeys`, `maxStringLength`, `maxArrayLength`, and `maxInputBytes` before/during parsing
+- `skill-fmt-yaml-multi-doc-splitter` — YAML `---`/`...` multi-document splitter, merger, and document-scoped anchor (`&name`), alias (`*name`), and merge-key (`<<: *alias`) resolver
+- `skill-fmt-yaml-json-bidirectional` — Lightweight bidirectional YAML ↔ JSON converter preserving primitive types, deterministic `LinkedHashMap` ordering, and comment extraction/re-attachment metadata
 
 ## Gradle Dependency
 ```groovy
@@ -112,6 +119,40 @@ var spec = com.msp.fmt.jsontransform.TransformSpec.builder()
         .remove(Map.of("debug", ""))
         .build();
 Object transformed = DataFormatDiffKit.transformJson(Map.of("raw_id", "ord-1"), spec);
+
+// 11. Strategy-Based JSON Deep Merger (Batch 3)
+String merged = DataFormatDiffKit.deepMergeJsonString(
+        "{\"tags\":[\"v1\",\"v2\"],\"legacy\":true}",
+        "{\"tags\":[\"v2\",\"v3\"],\"legacy\":null}",
+        com.msp.fmt.jsondeepmerge.DeepMergeOptions.of(
+                com.msp.fmt.jsondeepmerge.ArrayMergeStrategy.UNION_DISTINCT,
+                com.msp.fmt.jsondeepmerge.NullHandling.DELETE_KEY));
+
+// 12. JSON Duplicate Key Detector (Batch 3)
+var dupReport = DataFormatDiffKit.scanDuplicateJsonKeys("{\"\\u0072ole\":\"USER\",\"role\":\"ADMIN\"}");
+// dupReport.hasDuplicates() == true, pointer == "/role"
+
+// 13. JSON Depth & Size Bomb Guard (Batch 3)
+var policy = com.msp.fmt.jsonbombguard.BombGuardPolicy.strict();
+var guardReport = DataFormatDiffKit.inspectJsonBomb("[[[[[]]]]]", policy);
+Object safeParsed = DataFormatDiffKit.guardAndParseJson("{\"ok\":true}", policy);
+
+// 14. YAML Multi-Document Splitter & Anchor Resolver (Batch 3)
+var yamlDocs = DataFormatDiffKit.splitAndResolveYaml("""
+        ---
+        defaults: &def
+          retries: 3
+        service:
+          <<: *def
+          name: billing
+        ---
+        kind: Service
+        """);
+
+// 15. Bidirectional YAML <-> JSON Converter with Comment Preservation (Batch 3)
+var yamlWithComments = DataFormatDiffKit.parseYamlWithComments("# Header\n\nservice: gateway # edge\n");
+String jsonOut = DataFormatDiffKit.yamlToJson("service: gateway\nport: 8443\n", false);
+String yamlRestored = DataFormatDiffKit.toYamlWithComments(yamlWithComments.value(), yamlWithComments.comments());
 ```
 
 ## Standalone JAR Extraction Guide
@@ -130,5 +171,12 @@ Each skill can also be built and dropped into any Java 21 project as a standalon
 .\gradlew.bat :modules:skill-fmt-json-schema-generator-sample:jar
 .\gradlew.bat :modules:skill-fmt-json-streaming-sax-parser:jar
 .\gradlew.bat :modules:skill-fmt-json-transformer-jolt-lite:jar
+
+# Batch 3
+.\gradlew.bat :modules:skill-fmt-json-deep-merge-strategy:jar
+.\gradlew.bat :modules:skill-fmt-json-duplicate-key-detector:jar
+.\gradlew.bat :modules:skill-fmt-json-depth-size-bomb-guard:jar
+.\gradlew.bat :modules:skill-fmt-yaml-multi-doc-splitter:jar
+.\gradlew.bat :modules:skill-fmt-yaml-json-bidirectional:jar
 ```
 Built JAR artifacts are placed under `modules/<skill-name>/build/libs/<skill-name>-2.0.0.jar`.

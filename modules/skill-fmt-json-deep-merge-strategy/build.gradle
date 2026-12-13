@@ -1,0 +1,1 @@
+description = 'Strategy-based JSON deep merger supporting configurable array merge strategies (REPLACE, CONCAT, UNION_DISTINCT, MERGE_BY_INDEX) and null handling policies in pure Java 21'

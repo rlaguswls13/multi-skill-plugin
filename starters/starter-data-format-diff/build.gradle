@@ -2,7 +2,7 @@ plugins {
     id 'java-library'
 }
 
-description = 'Data Formats & Diff/Patch Starter Bundle (Batch 1 + Batch 2): TOML v1.0.0, RFC 7396 Merge Patch, RFC 6901 JSON Pointer, RFC 8785 JCS, RFC 4180 Formula-Safe CSV, JSON5/JSONC Parser, HOCON-Lite Parser, Draft 2020-12 JSON Schema Generator, O(1) Streaming JSON SAX/Pull Parser, and Jolt-Lite JSON Transformer'
+description = 'Data Formats & Diff/Patch Starter Bundle (Batch 1 + Batch 2 + Batch 3 — 15 Modules): TOML v1.0.0, RFC 7396 Merge Patch, RFC 6901 JSON Pointer, RFC 8785 JCS, RFC 4180 Formula-Safe CSV, JSON5/JSONC Parser, HOCON-Lite Parser, Draft 2020-12 JSON Schema Generator, O(1) Streaming JSON SAX/Pull Parser, Jolt-Lite JSON Transformer, Strategy JSON Deep Merger, JSON Duplicate Key Detector, JSON Depth/Size Bomb Guard, YAML Multi-Doc Splitter & Anchor Resolver, and Bidirectional YAML <-> JSON Converter'
 
 dependencies {
     // Batch 1
@@ -17,4 +17,10 @@ dependencies {
     api project(':modules:skill-fmt-json-schema-generator-sample')
     api project(':modules:skill-fmt-json-streaming-sax-parser')
     api project(':modules:skill-fmt-json-transformer-jolt-lite')
+    // Batch 3
+    api project(':modules:skill-fmt-json-deep-merge-strategy')
+    api project(':modules:skill-fmt-json-duplicate-key-detector')
+    api project(':modules:skill-fmt-json-depth-size-bomb-guard')
+    api project(':modules:skill-fmt-yaml-multi-doc-splitter')
+    api project(':modules:skill-fmt-yaml-json-bidirectional')
 }

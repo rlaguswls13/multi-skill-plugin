@@ -2,7 +2,7 @@ plugins {
     id 'java-library'
 }
 
-description = 'Observability & Diagnostics Starter Bundle (10 modules): Prometheus Text Exporter, Apdex Calculator, SHA-256 Audit Chain, Exception Fingerprinter, CLF Log Parser, StatsD/DogStatsD Codec, OTLP/JSON Span Serializer, Ring-Buffer Span Tracer, Tail-Based & Head-Based Trace Samplers'
+description = 'Observability & Diagnostics Starter Bundle (15 modules): Prometheus Text Exporter, Apdex Calculator, SHA-256 Audit Chain, Exception Fingerprinter, CLF Log Parser, StatsD/DogStatsD Codec, OTLP/JSON Span Serializer, Ring-Buffer Span Tracer, Tail-Based & Head-Based Trace Samplers, MDC Scoped Context Bridge, Structured JSON Log Encoder, Log Rate-Limit Deduplicator, Log PII Auto-Masker, and Stacktrace Root-Cause Compactor'
 
 dependencies {
     api project(':modules:skill-obs-prometheus-text-exporter')
@@ -15,4 +15,9 @@ dependencies {
     api project(':modules:skill-obs-span-context-ring-tracer')
     api project(':modules:skill-obs-tail-based-trace-sampler')
     api project(':modules:skill-obs-head-based-trace-sampler')
+    api project(':modules:skill-obs-mdc-scoped-context-bridge')
+    api project(':modules:skill-obs-structured-json-log-encoder')
+    api project(':modules:skill-obs-log-rate-limit-deduplicator')
+    api project(':modules:skill-obs-log-pii-auto-masker-layout')
+    api project(':modules:skill-obs-stacktrace-root-cause-compact')
 }

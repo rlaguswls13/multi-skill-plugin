@@ -1,8 +1,8 @@
 # 📊 starter-observability-diag
 
-> **Observability & Diagnostics Starter Bundle (10 Modules) — Batch 1 (Prometheus, Apdex, Audit Chain, Exception Fingerprinter, CLF Parser) + Batch 2 (StatsD/DogStatsD Codec, OTLP/JSON Span Serializer, Ring-Buffer Span Tracer, Tail-Based & Head-Based Trace Samplers)**
+> **Observability & Diagnostics Starter Bundle (15 Modules) — Batch 1 (Prometheus, Apdex, Audit Chain, Exception Fingerprinter, CLF Parser) + Batch 2 (StatsD/DogStatsD Codec, OTLP/JSON Span Serializer, Ring-Buffer Span Tracer, Tail-Based & Head-Based Trace Samplers) + Batch 3 (MDC Scoped Context Bridge, Structured JSON Log Encoder, Log Rate-Limit Deduplicator, Log PII Auto-Masker, Stacktrace Root-Cause Compactor)**
 
-Zero-dependency Java 21 domain starter aggregating 10 single-purpose observability, distributed tracing & SRE diagnostics modules behind the unified `ObservabilityDiagKit` facade.
+Zero-dependency Java 21 domain starter aggregating 15 single-purpose observability, distributed tracing, structured logging & SRE diagnostics modules behind the unified `ObservabilityDiagKit` facade.
 
 ## Included Modules
 - `skill-obs-prometheus-text-exporter` — Prometheus Text Exposition Format (0.0.4) registry & exporter (`COUNTER`, `GAUGE`, `HISTOGRAM`) with `# HELP`, `# TYPE`, label escaping, and deterministic output ordering
@@ -17,6 +17,13 @@ Zero-dependency Java 21 domain starter aggregating 10 single-purpose observabili
 - `skill-obs-span-context-ring-tracer` — Thread-safe bounded ring-buffer span collector with parent-child hierarchy, FIFO eviction, trace lookup, and ASCII span tree rendering
 - `skill-obs-tail-based-trace-sampler` — Trace-level tail-based sampler deciding `KEEP`/`DROP` by error status, latency threshold (`>= maxDurationMs`), or fallback probabilistic rate
 - `skill-obs-head-based-trace-sampler` — Deterministic SHA-256 `traceId`-hash head-based sampler combined with a per-second rate-limit cap (`maxSamplesPerSecond`)
+
+### Batch 3 (Structured Logging, Virtual-Thread MDC, PII Masking & Stacktrace Compaction)
+- `skill-obs-mdc-scoped-context-bridge` — Immutable `MdcContext` with `ThreadLocal` + `AutoCloseable` `MdcScope`, plus `wrap(Runnable/Callable/Supplier/ExecutorService)` for seamless propagation across Java 21 Virtual Threads & `CompletableFuture`
+- `skill-obs-structured-json-log-encoder` — Reusable `ThreadLocal<StringBuilder>` zero-alloc JSON log encoder supporting `ECS`, `GCP_CLOUD_LOGGING`, and `DATADOG` schemas with RFC 8259 escaping, MDC promotion, and exception formatting
+- `skill-obs-log-rate-limit-deduplicator` — Tumbling-window log flood protection wrapper with configurable burst limit, LRU key cap, injectable clock, and suppressed-count summary emission
+- `skill-obs-log-pii-auto-masker-layout` — Real-time sensitive PII auto-masker (Luhn-verified credit cards, Korean RRNs, JWTs, Bearer tokens, API keys, emails, Korean phone numbers, and custom regex rules)
+- `skill-obs-stacktrace-root-cause-compact` — Root-cause-first stacktrace compactor that collapses noisy framework packages (`java.`, `sun.`, `org.springframework.`, `io.netty.`, etc.) into `[... N framework frames omitted]` with single-line and multi-line output
 
 ## Gradle Dependency
 ```groovy
@@ -103,6 +110,31 @@ TailSamplingResult tailResult = tailSampler.completeTrace("t1"); // KEEP (LATENC
 // 10. Head-Based Trace Sampler with Per-Second Cap (Batch 2)
 HeadBasedTraceSampler headSampler = ObservabilityDiagKit.newHeadBasedTraceSampler(0.20, 500);
 boolean admitted = headSampler.shouldSample("4bf92f3577b34da6a3ce929d0e0e4736").isSampled();
+
+// 11. Virtual-Thread & Async MDC Scoped Context Bridge (Batch 3)
+try (MdcScope scope = ObservabilityDiagKit.openMdcScope(Map.of("traceId", "t-123", "tenant", "acme"))) {
+    ExecutorService vtPool = ObservabilityDiagKit.wrapExecutorWithMdc(Executors.newVirtualThreadPerTaskExecutor());
+    vtPool.submit(() -> ObservabilityDiagKit.currentMdcContext().get("traceId")); // "t-123"
+}
+
+// 12. ECS / GCP / Datadog Zero-Alloc Structured JSON Log Encoder (Batch 3)
+String ecsJson = ObservabilityDiagKit.encodeJsonLog(LogSchema.ECS, LogRecord.builder()
+        .level(LogLevel.ERROR)
+        .serviceName("checkout-api")
+        .message("Downstream timeout")
+        .mdc("traceId", "t-123")
+        .build());
+
+// 13. Log Flood Protection Rate-Limit Deduplicator (Batch 3)
+LogRateLimitDeduplicator dedup = ObservabilityDiagKit.newLogRateLimitDeduplicator(60_000L, 3);
+dedup.logIfAllowed("db.timeout", "DB pool exhausted", System.err::println);
+
+// 14. Real-Time Log PII Auto-Masker (Batch 3)
+String safeLog = ObservabilityDiagKit.maskLogPii(
+        "card=4111-1111-1111-1111 rrn=900101-1234567 email=ops@acme.io phone=010-1234-5678");
+
+// 15. Root-Cause-First Stacktrace Compactor (Batch 3)
+String compactLine = ObservabilityDiagKit.formatCompactStackTraceSingleLine(exception);
 ```
 
 ## Standalone JAR Extraction Guide
@@ -118,5 +150,10 @@ Each skill can also be built and dropped into any Java 21 project as a standalon
 .\gradlew.bat :modules:skill-obs-span-context-ring-tracer:jar
 .\gradlew.bat :modules:skill-obs-tail-based-trace-sampler:jar
 .\gradlew.bat :modules:skill-obs-head-based-trace-sampler:jar
+.\gradlew.bat :modules:skill-obs-mdc-scoped-context-bridge:jar
+.\gradlew.bat :modules:skill-obs-structured-json-log-encoder:jar
+.\gradlew.bat :modules:skill-obs-log-rate-limit-deduplicator:jar
+.\gradlew.bat :modules:skill-obs-log-pii-auto-masker-layout:jar
+.\gradlew.bat :modules:skill-obs-stacktrace-root-cause-compact:jar
 ```
 Built JAR artifacts are placed under `modules/<skill-name>/build/libs/<skill-name>-2.0.0.jar`.
