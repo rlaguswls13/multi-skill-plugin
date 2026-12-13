@@ -1,10 +1,14 @@
 package com.msp.starter.eventmsg;
 
+import com.msp.msg.cbr.ContentBasedMessageRouter;
+import com.msp.msg.cbr.RoutableMessage;
 import com.msp.msg.cloudevents.CloudEvent;
 import com.msp.msg.cloudevents.CloudEventCodec;
 import com.msp.msg.commandbus.CommandBus;
 import com.msp.msg.dagworkflow.DagWorkflow;
 import com.msp.msg.dagworkflow.WorkflowContext;
+import com.msp.msg.dlq.DeadLetterReprocessor;
+import com.msp.msg.dlq.DlqFilter;
 import com.msp.msg.eventstore.AppendOnlyEventStore;
 import com.msp.msg.fsm.StateMachine;
 import com.msp.msg.idempotentconsumer.IdempotentConsumerStore;
@@ -13,17 +17,23 @@ import com.msp.msg.projection.EventSource;
 import com.msp.msg.projection.ProjectedEvent;
 import com.msp.msg.projection.ProjectionCheckpointRunner;
 import com.msp.msg.querybus.CacheableQueryBus;
+import com.msp.msg.resequencer.StreamResequencer;
 import com.msp.msg.snapshot.AggregateSnapshotManager;
+import com.msp.msg.splitter.MessageAggregator;
+import com.msp.msg.splitter.MessageChunk;
+import com.msp.msg.splitter.MessageSplitter;
 import com.msp.msg.topicrouter.TopicWildcardRouter;
+import com.msp.msg.upcaster.EventUpcasterChain;
 
 import java.time.Clock;
 import java.time.Duration;
+import java.util.List;
 import java.util.Map;
 
 /**
- * Unified Facade for {@code starter-event-messaging} (Group G13 — Messaging, Event Sourcing, CQRS & Workflows).
+ * Unified Facade for {@code starter-event-messaging} (Group G13 — Messaging, Event Sourcing, CQRS, EIP & Workflows).
  *
- * <p>Aggregates 10 zero-dependency Java 21 skills:
+ * <p>Aggregates 15 zero-dependency Java 21 skills:
  * <ol>
  *   <li>CNCF CloudEvents v1.0 Codec ({@code com.msp.msg.cloudevents})</li>
  *   <li>AMQP/MQTT Topic Wildcard Router ({@code com.msp.msg.topicrouter})</li>
@@ -35,6 +45,11 @@ import java.util.Map;
  *   <li>Resumable Projection Checkpoint Runner ({@code com.msp.msg.projection})</li>
  *   <li>CQRS Command Bus Pipeline ({@code com.msp.msg.commandbus})</li>
  *   <li>Cacheable CQRS Query Bus ({@code com.msp.msg.querybus})</li>
+ *   <li>Domain Event Upcaster Chain ({@code com.msp.msg.upcaster})</li>
+ *   <li>Dead-Letter Queue Reprocessor ({@code com.msp.msg.dlq})</li>
+ *   <li>Content-Based Message Router ({@code com.msp.msg.cbr})</li>
+ *   <li>Message Splitter &amp; Correlation-ID Aggregator ({@code com.msp.msg.splitter})</li>
+ *   <li>Ordered Stream Resequencer ({@code com.msp.msg.resequencer})</li>
  * </ol>
  */
 public final class EventMessagingKit {
@@ -169,5 +184,51 @@ public final class EventMessagingKit {
 
     public static CacheableQueryBus newQueryBus(Clock clock) {
         return new CacheableQueryBus(clock);
+    }
+
+    // --- 11. Domain Event Upcaster Chain ---
+
+    public static EventUpcasterChain.Builder upcasterChainBuilder() {
+        return EventUpcasterChain.builder();
+    }
+
+    // --- 12. Dead-Letter Reprocessor ---
+
+    public static DeadLetterReprocessor.Builder deadLetterReprocessorBuilder() {
+        return DeadLetterReprocessor.builder();
+    }
+
+    public static DlqFilter.Builder dlqFilterBuilder() {
+        return DlqFilter.builder();
+    }
+
+    // --- 13. Content-Based Message Router ---
+
+    public static ContentBasedMessageRouter.Builder contentBasedRouterBuilder() {
+        return ContentBasedMessageRouter.builder();
+    }
+
+    public static RoutableMessage.Builder routableMessageBuilder(String messageId) {
+        return RoutableMessage.builder(messageId);
+    }
+
+    // --- 14. Message Splitter & Aggregator ---
+
+    public static MessageSplitter newMessageSplitter(int chunkSize) {
+        return new MessageSplitter(chunkSize);
+    }
+
+    public static <T> List<MessageChunk<T>> splitBatch(String correlationId, List<T> items, int chunkSize) {
+        return MessageSplitter.split(correlationId, items, chunkSize);
+    }
+
+    public static <T> MessageAggregator.Builder<T> messageAggregatorBuilder() {
+        return MessageAggregator.builder();
+    }
+
+    // --- 15. Ordered Stream Resequencer ---
+
+    public static <T> StreamResequencer.Builder<T> streamResequencerBuilder() {
+        return StreamResequencer.builder();
     }
 }

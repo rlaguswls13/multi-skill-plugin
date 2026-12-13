@@ -1,0 +1,1 @@
+description = 'Per-stream out-of-order message resequencer buffer emitting contiguous runs with duplicate guard, max-buffer eviction, and gap timeout in pure Java 21'

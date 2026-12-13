@@ -3,20 +3,37 @@ package com.msp.starter.cacheds;
 import com.msp.cache.arc.ArcCache;
 import com.msp.cache.clockpro.ClockProCache;
 import com.msp.cache.lfu.LfuCache;
+import com.msp.cache.negative.NegativeSentinelCache;
+import com.msp.cache.refreshahead.RefreshAheadCache;
 import com.msp.cache.s3fifo.S3FifoCache;
+import com.msp.cache.swr.StaleWhileRevalidateCache;
+import com.msp.cache.swr.SwrLookupResult;
+import com.msp.cache.swr.SwrState;
 import com.msp.cache.twoqueue.TwoQueueCache;
 import com.msp.cache.writebehind.WriteBehindCache;
+import com.msp.cache.writethrough.WriteThroughCache;
+import com.msp.cache.writethrough.WriteThroughStore;
 import com.msp.cache.wtinylfu.WTinyLfuCache;
+import com.msp.cache.xfetch.XFetchCache;
 import com.msp.ds.fenwick.FenwickTree;
 import com.msp.ds.rangeset.Range;
 import com.msp.ds.rangeset.RangeSet;
 import com.msp.ds.unionfind.DisjointSet;
 import org.junit.jupiter.api.Test;
 
+import java.time.Clock;
+import java.time.Duration;
+import java.time.Instant;
+import java.time.ZoneId;
+import java.time.ZoneOffset;
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.atomic.AtomicBoolean;
+import java.util.concurrent.atomic.AtomicInteger;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -213,5 +230,139 @@ class CacheDataStructKitTest {
             assertEquals(Optional.of("v2"), readTier.get("user:1"));
             assertEquals(Optional.of("v1"), adaptiveTier.get("user:2"));
         }
+    }
+
+    private static final class MutableClock extends Clock {
+        private Instant current;
+
+        MutableClock(Instant initial) {
+            this.current = initial;
+        }
+
+        void advance(Duration delta) {
+            this.current = this.current.plus(delta);
+        }
+
+        @Override
+        public ZoneId getZone() {
+            return ZoneOffset.UTC;
+        }
+
+        @Override
+        public Clock withZone(ZoneId zone) {
+            return this;
+        }
+
+        @Override
+        public Instant instant() {
+            return current;
+        }
+    }
+
+    @Test
+    void testWriteThroughCacheViaFacade() {
+        Map<String, String> db = new ConcurrentHashMap<>();
+        MutableClock clock = new MutableClock(Instant.parse("2026-01-01T00:00:00Z"));
+        WriteThroughCache<String, String> cache = CacheDataStructKit.newWriteThroughCache(
+                16, Duration.ofSeconds(30),
+                WriteThroughStore.of(k -> Optional.ofNullable(db.get(k)), db::put, db::remove),
+                clock);
+
+        cache.put("order:1", "PAID");
+        assertEquals("PAID", db.get("order:1"));
+        assertEquals(Optional.of("PAID"), cache.get("order:1"));
+        cache.invalidateLocal("order:1");
+        assertEquals(Optional.of("PAID"), cache.get("order:1")); // read-through reload
+        assertEquals(1L, cache.stats().loads());
+    }
+
+    @Test
+    void testRefreshAheadCacheViaFacade() {
+        MutableClock clock = new MutableClock(Instant.parse("2026-01-01T00:00:00Z"));
+        AtomicInteger ver = new AtomicInteger();
+        List<Runnable> tasks = new ArrayList<>();
+
+        try (RefreshAheadCache<String, String> cache = CacheDataStructKit.newRefreshAheadCache(
+                16, Duration.ofSeconds(10), Duration.ofSeconds(3),
+                k -> "v" + ver.incrementAndGet(), tasks::add, clock)) {
+
+            assertEquals(Optional.of("v1"), cache.get("token"));
+            clock.advance(Duration.ofSeconds(8)); // inside refresh window
+            assertEquals(Optional.of("v1"), cache.get("token")); // immediate serve
+            assertEquals(1, tasks.size());
+            tasks.removeFirst().run();
+            assertEquals(Optional.of("v2"), cache.get("token"));
+        }
+    }
+
+    @Test
+    void testStaleWhileRevalidateCacheViaFacade() {
+        MutableClock clock = new MutableClock(Instant.parse("2026-01-01T00:00:00Z"));
+        AtomicBoolean originDown = new AtomicBoolean(false);
+        List<Runnable> tasks = new ArrayList<>();
+
+        try (StaleWhileRevalidateCache<String, String> cache = CacheDataStructKit.newStaleWhileRevalidateCache(
+                16, Duration.ofSeconds(10), Duration.ofSeconds(10), Duration.ofSeconds(60),
+                k -> {
+                    if (originDown.get()) {
+                        throw new IllegalStateException("origin down");
+                    }
+                    return "catalog-v1";
+                }, tasks::add, clock)) {
+
+            assertEquals("catalog-v1", cache.get("items"));
+            clock.advance(Duration.ofSeconds(15)); // SWR window
+            SwrLookupResult<String> swr = cache.getWithState("items");
+            assertEquals(SwrState.STALE_REVALIDATING, swr.state());
+            assertEquals(1, tasks.size());
+
+            originDown.set(true);
+            clock.advance(Duration.ofSeconds(20)); // past SWR, inside SIE
+            SwrLookupResult<String> sie = cache.getWithState("items");
+            assertEquals(SwrState.STALE_ON_ERROR, sie.state());
+            assertEquals("catalog-v1", sie.value());
+        }
+    }
+
+    @Test
+    void testXFetchCacheViaFacade() {
+        MutableClock clock = new MutableClock(Instant.parse("2026-01-01T00:00:00Z"));
+        AtomicInteger loads = new AtomicInteger();
+        XFetchCache<String, String> cache = CacheDataStructKit.newXFetchCache(
+                16, Duration.ofSeconds(10), 1.0, clock, () -> Math.exp(-1.0));
+
+        String v1 = cache.get("agg", k -> {
+            clock.advance(Duration.ofSeconds(2));
+            return "agg-" + loads.incrementAndGet();
+        });
+        assertEquals("agg-1", v1);
+
+        clock.advance(Duration.ofSeconds(8)); // remaining 2s == -delta*beta*ln(e^-1)
+        String v2 = cache.get("agg", k -> {
+            clock.advance(Duration.ofSeconds(2));
+            return "agg-" + loads.incrementAndGet();
+        });
+        assertEquals("agg-2", v2);
+        assertEquals(1L, cache.stats().earlyRecomputations());
+    }
+
+    @Test
+    void testNegativeSentinelCacheViaFacade() {
+        MutableClock clock = new MutableClock(Instant.parse("2026-01-01T00:00:00Z"));
+        AtomicInteger originCalls = new AtomicInteger();
+        NegativeSentinelCache<String, String> cache = CacheDataStructKit.newNegativeSentinelCache(
+                16, Duration.ofMinutes(5), Duration.ofSeconds(10), clock);
+
+        assertEquals(Optional.empty(), cache.get("missing-user", k -> {
+            originCalls.incrementAndGet();
+            return Optional.empty();
+        }));
+        assertEquals(Optional.empty(), cache.get("missing-user", k -> {
+            originCalls.incrementAndGet();
+            return Optional.empty();
+        }));
+        assertEquals(1, originCalls.get());
+        assertTrue(cache.isNegativelyCached("missing-user"));
+        assertEquals(1L, cache.stats().negativeHits());
     }
 }

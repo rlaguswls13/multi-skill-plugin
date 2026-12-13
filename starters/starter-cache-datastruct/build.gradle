@@ -2,7 +2,7 @@ plugins {
     id 'java-library'
 }
 
-description = 'Caching, Memory Management, Indexing & Data Structures Starter Bundle (10 modules): S3-FIFO, O(1) LFU, Disjoint Set Union-Find, Fenwick Tree, Coalescing RangeSet, W-TinyLFU, ARC, 2Q, CLOCK-Pro, and Coalescing Write-Behind Cache'
+description = 'Caching, Memory Management, Indexing & Data Structures Starter Bundle (15 modules): S3-FIFO, O(1) LFU, Disjoint Set Union-Find, Fenwick Tree, Coalescing RangeSet, W-TinyLFU, ARC, 2Q, CLOCK-Pro, Coalescing Write-Behind, Write-Through Loader, Refresh-Ahead Async, Stale-While-Revalidate, XFetch Stampede Preventer, and Negative Null-Sentinel Cache'
 
 dependencies {
     api project(':modules:skill-cache-s3-fifo-eviction')
@@ -15,4 +15,9 @@ dependencies {
     api project(':modules:skill-cache-two-queue-2q-eviction')
     api project(':modules:skill-cache-clock-pro-eviction')
     api project(':modules:skill-cache-write-behind-coalescing')
+    api project(':modules:skill-cache-write-through-loader')
+    api project(':modules:skill-cache-refresh-ahead-async')
+    api project(':modules:skill-cache-stale-while-revalidate')
+    api project(':modules:skill-cache-stampede-probabilistic-xfetch')
+    api project(':modules:skill-cache-negative-null-sentinel')
 }

@@ -1,0 +1,1 @@
+description = 'Asynchronous Refresh-Ahead cache proactively reloading hot keys before TTL expiry with per-key deduplication, injectable Clock & Executor, and AutoCloseable in pure Java 21'

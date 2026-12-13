@@ -1,8 +1,8 @@
 # ⚡ starter-cache-datastruct
 
-> **Caching, Memory Management, Indexing & Data Structures Starter Bundle — S3-FIFO Cache, O(1) LFU Cache, Disjoint Set Union-Find, Fenwick Tree (BIT), and Coalescing RangeSet**
+> **Caching, Memory Management, Indexing & Data Structures Starter Bundle (15 Modules) — Eviction Engines, Indexing Data Structures, Write-Behind/Write-Through, Refresh-Ahead, SWR, XFetch & Negative Sentinel**
 
-Zero-dependency Java 21 domain starter aggregating 5 single-purpose caching and indexing data-structure modules behind the unified `CacheDataStructKit` facade.
+Zero-dependency Java 21 domain starter aggregating 15 single-purpose caching and indexing data-structure modules behind the unified `CacheDataStructKit` facade.
 
 ## Included Modules
 - `skill-cache-s3-fifo-eviction` — S3-FIFO (Small 10% + Main 90% + Ghost queue) scan-resistant cache eviction engine with hit/miss/eviction/promotion stats
@@ -140,4 +140,72 @@ try (WriteBehindCache<String, Integer> wb = CacheDataStructKit.newWriteBehindCac
 .\gradlew.bat :modules:skill-cache-two-queue-2q-eviction:jar
 .\gradlew.bat :modules:skill-cache-clock-pro-eviction:jar
 .\gradlew.bat :modules:skill-cache-write-behind-coalescing:jar
+```
+
+
+---
+
+## Batch 3 — Resilient Loading, Stampede & Penetration Defense (+5 Modules, 15 Total)
+
+### Included Batch 3 Modules
+- `skill-cache-write-through-loader` — Synchronous Write-Through (`put`/`remove` persist to `WriteThroughStore` first) + coalesced Read-Through auto-loading cache with TTL, LRU eviction, injectable `Clock`, and hit/miss/write/coalescing stats
+- `skill-cache-refresh-ahead-async` — Asynchronous Refresh-Ahead cache serving cached values immediately while proactively refreshing keys entering the pre-expiry window with per-key deduplication, injectable `Clock` & `Executor`, and `AutoCloseable`
+- `skill-cache-stale-while-revalidate` — RFC 5861 `stale-while-revalidate` & `stale-if-error` cache serving stale entries immediately during background revalidation or origin outage, exposing `SwrState` (`FRESH`, `STALE_REVALIDATING`, `STALE_ON_ERROR`, `LOADED`)
+- `skill-cache-stampede-probabilistic-xfetch` — Vattani et al. (VLDB 2015) XFetch optimal probabilistic early expiration (`now - delta * beta * ln(rand) >= expiry`) with per-key compute duration `delta` tracking, injectable `Clock` & `DoubleSupplier` RNG
+- `skill-cache-negative-null-sentinel` — DB cache penetration defense storing absent/null lookup results via an internal sentinel with shorter `negativeTtl` vs `positiveTtl`, explicit `invalidate`, and positive/negative hit metrics
+
+### Batch 3 Quick Start (`CacheDataStructKit`)
+```java
+import com.msp.cache.negative.NegativeSentinelCache;
+import com.msp.cache.refreshahead.RefreshAheadCache;
+import com.msp.cache.swr.StaleWhileRevalidateCache;
+import com.msp.cache.swr.SwrLookupResult;
+import com.msp.cache.writethrough.WriteThroughCache;
+import com.msp.cache.writethrough.WriteThroughStore;
+import com.msp.cache.xfetch.XFetchCache;
+import com.msp.starter.cacheds.CacheDataStructKit;
+
+import java.time.Duration;
+import java.util.Map;
+import java.util.Optional;
+import java.util.concurrent.ConcurrentHashMap;
+
+// 11. Synchronous Write-Through + Coalesced Read-Through Cache
+Map<String, String> db = new ConcurrentHashMap<>();
+WriteThroughCache<String, String> wt = CacheDataStructKit.newWriteThroughCache(
+        1_000, Duration.ofMinutes(5),
+        WriteThroughStore.of(k -> Optional.ofNullable(db.get(k)), db::put, db::remove));
+wt.put("order:1", "PAID"); // synchronously persisted to db + cached
+
+// 12. Asynchronous Refresh-Ahead Cache (AutoCloseable)
+try (RefreshAheadCache<String, String> ra = CacheDataStructKit.newRefreshAheadCache(
+        1_000, Duration.ofSeconds(60), Duration.ofSeconds(15), key -> fetchFromOrigin(key))) {
+    Optional<String> val = ra.get("hot-config"); // returns immediately; refreshes async when < 15s left
+}
+
+// 13. RFC 5861 Stale-While-Revalidate / Stale-If-Error Cache (AutoCloseable)
+try (StaleWhileRevalidateCache<String, String> swr = CacheDataStructKit.newStaleWhileRevalidateCache(
+        1_000, Duration.ofSeconds(30), Duration.ofSeconds(60), Duration.ofMinutes(10), key -> fetchCatalog(key))) {
+    SwrLookupResult<String> result = swr.getWithState("catalog:top");
+    // result.state() -> LOADED | FRESH | STALE_REVALIDATING | STALE_ON_ERROR
+}
+
+// 14. XFetch Probabilistic Early Expiration Stampede Preventer
+XFetchCache<String, String> xfetch = CacheDataStructKit.newXFetchCache(1_000, Duration.ofMinutes(5), 1.0);
+String report = xfetch.get("daily-kpi", key -> computeExpensiveReport(key));
+
+// 15. Negative Null-Sentinel Cache (DB Penetration Defense)
+NegativeSentinelCache<String, String> neg = CacheDataStructKit.newNegativeSentinelCache(
+        5_000, Duration.ofMinutes(10), Duration.ofSeconds(30));
+Optional<String> user = neg.get("user:999999", key -> findUserInDb(key));
+// Missing IDs are cached as NULL_SENTINEL for 30s so repeated probes do not hit DB
+```
+
+### Batch 3 Standalone JAR Extraction
+```powershell
+.\gradlew.bat :modules:skill-cache-write-through-loader:jar
+.\gradlew.bat :modules:skill-cache-refresh-ahead-async:jar
+.\gradlew.bat :modules:skill-cache-stale-while-revalidate:jar
+.\gradlew.bat :modules:skill-cache-stampede-probabilistic-xfetch:jar
+.\gradlew.bat :modules:skill-cache-negative-null-sentinel:jar
 ```

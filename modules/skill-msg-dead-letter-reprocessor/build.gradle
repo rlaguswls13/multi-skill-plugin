@@ -1,0 +1,1 @@
+description = 'Dead-letter queue (DLQ) failure reason classifier, filter, and delayed replay orchestrator with max-retry guard in pure Java 21'

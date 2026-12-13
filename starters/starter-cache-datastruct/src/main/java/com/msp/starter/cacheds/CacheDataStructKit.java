@@ -3,10 +3,16 @@ package com.msp.starter.cacheds;
 import com.msp.cache.arc.ArcCache;
 import com.msp.cache.clockpro.ClockProCache;
 import com.msp.cache.lfu.LfuCache;
+import com.msp.cache.negative.NegativeSentinelCache;
+import com.msp.cache.refreshahead.RefreshAheadCache;
 import com.msp.cache.s3fifo.S3FifoCache;
+import com.msp.cache.swr.StaleWhileRevalidateCache;
 import com.msp.cache.twoqueue.TwoQueueCache;
 import com.msp.cache.writebehind.WriteBehindCache;
+import com.msp.cache.writethrough.WriteThroughCache;
+import com.msp.cache.writethrough.WriteThroughStore;
 import com.msp.cache.wtinylfu.WTinyLfuCache;
+import com.msp.cache.xfetch.XFetchCache;
 import com.msp.ds.fenwick.FenwickTree;
 import com.msp.ds.rangeset.Range;
 import com.msp.ds.rangeset.RangeSet;
@@ -16,12 +22,15 @@ import java.time.Clock;
 import java.time.Duration;
 import java.util.Collection;
 import java.util.Map;
+import java.util.concurrent.Executor;
 import java.util.function.Consumer;
+import java.util.function.DoubleSupplier;
+import java.util.function.Function;
 
 /**
  * Unified Facade Kit for {@code starter-cache-datastruct}.
  * <p>
- * Aggregates 10 zero-dependency Java 21 caching and data-structure skills:
+ * Aggregates 15 zero-dependency Java 21 caching and data-structure skills:
  * <ul>
  *     <li>{@link S3FifoCache}: S3-FIFO (Small 10% + Main 90% + Ghost) scan-resistant cache eviction</li>
  *     <li>{@link LfuCache}: Strict O(1) LFU cache with LRU tie-breaker</li>
@@ -33,6 +42,11 @@ import java.util.function.Consumer;
  *     <li>{@link TwoQueueCache}: 2Q scan-resistant cache (A1in FIFO + A1out ghost + Am LRU)</li>
  *     <li>{@link ClockProCache}: Circular-hand CLOCK-Pro cache tracking hot/cold reference bits</li>
  *     <li>{@link WriteBehindCache}: Coalescing write-behind cache merging dirty mutations into batched flushes</li>
+ *     <li>{@link WriteThroughCache}: Synchronous write-through + coalesced read-through cache with TTL &amp; LRU</li>
+ *     <li>{@link RefreshAheadCache}: Asynchronous refresh-ahead cache proactively reloading hot keys before expiry</li>
+ *     <li>{@link StaleWhileRevalidateCache}: RFC 5861 stale-while-revalidate &amp; stale-if-error resilient cache</li>
+ *     <li>{@link XFetchCache}: Vattani et al. XFetch probabilistic early expiration stampede preventer</li>
+ *     <li>{@link NegativeSentinelCache}: DB cache penetration defense caching null/absent lookups with short negative TTL</li>
  * </ul>
  */
 public final class CacheDataStructKit {
@@ -144,5 +158,110 @@ public final class CacheDataStructKit {
             Consumer<Map<K, V>> batchWriter
     ) {
         return new WriteBehindCache<>(capacity, batchThreshold, flushInterval, clock, batchWriter);
+    }
+
+    // --- 11. Synchronous Write-Through + Coalesced Read-Through Cache (Batch 3) ---
+
+    public static <K, V> WriteThroughCache<K, V> newWriteThroughCache(
+            int maxSize,
+            Duration ttl,
+            WriteThroughStore<K, V> store
+    ) {
+        return new WriteThroughCache<>(maxSize, ttl, store);
+    }
+
+    public static <K, V> WriteThroughCache<K, V> newWriteThroughCache(
+            int maxSize,
+            Duration ttl,
+            WriteThroughStore<K, V> store,
+            Clock clock
+    ) {
+        return new WriteThroughCache<>(maxSize, ttl, store, clock);
+    }
+
+    // --- 12. Asynchronous Refresh-Ahead Cache ---
+
+    public static <K, V> RefreshAheadCache<K, V> newRefreshAheadCache(
+            int maxSize,
+            Duration ttl,
+            Duration refreshAheadWindow,
+            Function<K, V> loader
+    ) {
+        return new RefreshAheadCache<>(maxSize, ttl, refreshAheadWindow, loader);
+    }
+
+    public static <K, V> RefreshAheadCache<K, V> newRefreshAheadCache(
+            int maxSize,
+            Duration ttl,
+            Duration refreshAheadWindow,
+            Function<K, V> loader,
+            Executor executor,
+            Clock clock
+    ) {
+        return new RefreshAheadCache<>(maxSize, ttl, refreshAheadWindow, loader, executor, clock);
+    }
+
+    // --- 13. RFC 5861 Stale-While-Revalidate / Stale-If-Error Cache ---
+
+    public static <K, V> StaleWhileRevalidateCache<K, V> newStaleWhileRevalidateCache(
+            int maxSize,
+            Duration freshTtl,
+            Duration staleWhileRevalidate,
+            Duration staleIfError,
+            Function<K, V> originLoader
+    ) {
+        return new StaleWhileRevalidateCache<>(maxSize, freshTtl, staleWhileRevalidate, staleIfError, originLoader);
+    }
+
+    public static <K, V> StaleWhileRevalidateCache<K, V> newStaleWhileRevalidateCache(
+            int maxSize,
+            Duration freshTtl,
+            Duration staleWhileRevalidate,
+            Duration staleIfError,
+            Function<K, V> originLoader,
+            Executor executor,
+            Clock clock
+    ) {
+        return new StaleWhileRevalidateCache<>(
+                maxSize, freshTtl, staleWhileRevalidate, staleIfError, originLoader, executor, clock);
+    }
+
+    // --- 14. XFetch Probabilistic Early Expiration Stampede Preventer ---
+
+    public static <K, V> XFetchCache<K, V> newXFetchCache(int maxSize, Duration ttl) {
+        return new XFetchCache<>(maxSize, ttl);
+    }
+
+    public static <K, V> XFetchCache<K, V> newXFetchCache(int maxSize, Duration ttl, double beta) {
+        return new XFetchCache<>(maxSize, ttl, beta);
+    }
+
+    public static <K, V> XFetchCache<K, V> newXFetchCache(
+            int maxSize,
+            Duration ttl,
+            double beta,
+            Clock clock,
+            DoubleSupplier randomSupplier
+    ) {
+        return new XFetchCache<>(maxSize, ttl, beta, clock, randomSupplier);
+    }
+
+    // --- 15. Negative Null-Sentinel Cache (Penetration Defense) ---
+
+    public static <K, V> NegativeSentinelCache<K, V> newNegativeSentinelCache(
+            int maxSize,
+            Duration positiveTtl,
+            Duration negativeTtl
+    ) {
+        return new NegativeSentinelCache<>(maxSize, positiveTtl, negativeTtl);
+    }
+
+    public static <K, V> NegativeSentinelCache<K, V> newNegativeSentinelCache(
+            int maxSize,
+            Duration positiveTtl,
+            Duration negativeTtl,
+            Clock clock
+    ) {
+        return new NegativeSentinelCache<>(maxSize, positiveTtl, negativeTtl, clock);
     }
 }

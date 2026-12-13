@@ -1,5 +1,10 @@
 package com.msp.starter.eventmsg;
 
+import com.msp.msg.cbr.ContentBasedMessageRouter;
+import com.msp.msg.cbr.MessagePredicates;
+import com.msp.msg.cbr.RoutableMessage;
+import com.msp.msg.cbr.RoutingMode;
+import com.msp.msg.cbr.RoutingResult;
 import com.msp.msg.cloudevents.CloudEvent;
 import com.msp.msg.commandbus.Command;
 import com.msp.msg.commandbus.CommandBus;
@@ -9,6 +14,9 @@ import com.msp.msg.dagworkflow.DagWorkflow;
 import com.msp.msg.dagworkflow.WorkflowContext;
 import com.msp.msg.dagworkflow.WorkflowResults.TaskStatus;
 import com.msp.msg.dagworkflow.WorkflowResults.WorkflowResult;
+import com.msp.msg.dlq.DeadLetterReprocessor;
+import com.msp.msg.dlq.FailureCategory;
+import com.msp.msg.dlq.ReplayReport;
 import com.msp.msg.eventstore.AppendOnlyEventStore;
 import com.msp.msg.eventstore.EventData;
 import com.msp.msg.eventstore.OptimisticConcurrencyException;
@@ -19,8 +27,17 @@ import com.msp.msg.projection.ProjectionCheckpointRunner;
 import com.msp.msg.projection.ProjectionRunResult;
 import com.msp.msg.querybus.CacheableQueryBus;
 import com.msp.msg.querybus.Query;
+import com.msp.msg.resequencer.ResequenceResult;
+import com.msp.msg.resequencer.SequencedMessage;
+import com.msp.msg.resequencer.StreamResequencer;
 import com.msp.msg.snapshot.AggregateSnapshotManager;
+import com.msp.msg.splitter.AggregatedMessage;
+import com.msp.msg.splitter.ChunkAcceptResult;
+import com.msp.msg.splitter.MessageAggregator;
+import com.msp.msg.splitter.MessageChunk;
 import com.msp.msg.topicrouter.TopicWildcardRouter;
+import com.msp.msg.upcaster.EventUpcasterChain;
+import com.msp.msg.upcaster.VersionedEvent;
 import org.junit.jupiter.api.Test;
 
 import java.time.Clock;
@@ -315,5 +332,140 @@ class EventMessagingKitTest {
         assertEquals(1750L, queryBus.ask(new GetAccountBalance("acc-9")));
         assertEquals(2, readModelQueries.get());
         assertEquals(3L, projectionRunner.currentCheckpoint("acc-balance-view"));
+    }
+
+    @Test
+    void domainEventUpcasterChainViaFacade() {
+        EventUpcasterChain chain = EventMessagingKit.upcasterChainBuilder()
+                .registerOneToOne("OrderPlaced", 1, 2, e -> e.withVersion(2, e.payload() + ",currency=KRW"))
+                .registerOneToOne("OrderPlaced", 2, 3, e -> e.withVersion(3, e.payload() + ",v3=true"))
+                .registerDrop("DeprecatedHeartbeat", 1, 2)
+                .build();
+
+        List<VersionedEvent> upcasted = chain.upcastAll(List.of(
+                VersionedEvent.of("DeprecatedHeartbeat", 1, "ping"),
+                VersionedEvent.of("OrderPlaced", 1, "orderId=77")
+        ));
+
+        assertEquals(1, upcasted.size());
+        assertEquals(3, upcasted.get(0).schemaVersion());
+        assertEquals("orderId=77,currency=KRW,v3=true", upcasted.get(0).payload());
+    }
+
+    @Test
+    void deadLetterReprocessorViaFacade() {
+        Clock fixed = Clock.fixed(Instant.parse("2026-08-20T00:00:00Z"), ZoneOffset.UTC);
+        DeadLetterReprocessor dlq = EventMessagingKit.deadLetterReprocessorBuilder()
+                .maxRetries(2)
+                .baseDelay(Duration.ZERO)
+                .clock(fixed)
+                .build();
+
+        dlq.enqueue("dlq-1", "orders.created", "{\"id\":1}", "Read timed out");
+        dlq.enqueue("dlq-2", "orders.created", "{bad", "JSON deserialization failed");
+
+        ReplayReport report = dlq.replay(
+                EventMessagingKit.dlqFilterBuilder().category(FailureCategory.TIMEOUT).build(),
+                msg -> true
+        );
+
+        assertEquals(1, report.replayedSucceeded());
+        assertEquals(List.of("dlq-1"), report.succeededIds());
+        assertEquals(1, dlq.size());
+    }
+
+    @Test
+    void contentBasedMessageRouterViaFacade() {
+        List<String> routed = new ArrayList<>();
+        ContentBasedMessageRouter router = EventMessagingKit.contentBasedRouterBuilder()
+                .mode(RoutingMode.ALL_MATCH)
+                .rule("vip", 1, "orders.vip", MessagePredicates.payloadGreaterThan("amount", 100_000))
+                .rule("audit", 10, "orders.audit", MessagePredicates.headerEquals("region", "KR"))
+                .channel("orders.vip", m -> routed.add("vip:" + m.messageId()))
+                .channel("orders.audit", m -> routed.add("audit:" + m.messageId()))
+                .build();
+
+        RoutableMessage msg = EventMessagingKit.routableMessageBuilder("msg-500")
+                .header("region", "KR")
+                .field("amount", 150_000)
+                .build();
+
+        RoutingResult res = router.route(msg);
+        assertEquals(List.of("orders.vip", "orders.audit"), res.matchedChannels());
+        assertEquals(List.of("vip:msg-500", "audit:msg-500"), routed);
+    }
+
+    @Test
+    void messageSplitterAndAggregatorViaFacade() {
+        List<MessageChunk<String>> chunks = EventMessagingKit.splitBatch("batch-9", List.of("a", "b", "c", "d", "e"), 2);
+        MessageAggregator<String> aggregator = EventMessagingKit.<String>messageAggregatorBuilder().build();
+
+        assertEquals(ChunkAcceptResult.Status.ACCEPTED, aggregator.accept(chunks.get(2)).status());
+        assertEquals(ChunkAcceptResult.Status.ACCEPTED, aggregator.accept(chunks.get(0)).status());
+        ChunkAcceptResult<String> done = aggregator.accept(chunks.get(1));
+
+        assertEquals(ChunkAcceptResult.Status.COMPLETED, done.status());
+        AggregatedMessage<String> aggregated = done.aggregatedMessage().orElseThrow();
+        assertEquals(List.of("a", "b", "c", "d", "e"), aggregated.items());
+    }
+
+    @Test
+    void streamResequencerViaFacade() {
+        StreamResequencer<String> resequencer = EventMessagingKit.<String>streamResequencerBuilder().build();
+
+        assertTrue(resequencer.offer("stream-1", 3, "c").emitted().isEmpty());
+        assertTrue(resequencer.offer("stream-1", 2, "b").emitted().isEmpty());
+        ResequenceResult<String> res = resequencer.offer("stream-1", 1, "a");
+
+        assertEquals(List.of("a", "b", "c"), res.emitted().stream().map(SequencedMessage::payload).toList());
+        assertEquals(4L, res.nextExpectedSequence());
+    }
+
+    @Test
+    void endToEndBatch3EipPipelineCombiningAllFiveNewSkills() {
+        // 1. Upcast legacy v1 batch event -> v2
+        EventUpcasterChain upcaster = EventMessagingKit.upcasterChainBuilder()
+                .registerOneToOne("OrderBatch", 1, 2, e -> e.withVersion(2, e.payload() + ",item4"))
+                .build();
+        VersionedEvent v2 = upcaster.upcast(VersionedEvent.of("OrderBatch", 1, "item1,item2,item3")).get(0);
+
+        // 2. Split v2 batch into correlated chunks & reassemble out-of-order
+        List<MessageChunk<String>> chunks = EventMessagingKit.splitBatch("corr-e2e", List.of(v2.payload().split(",")), 2);
+        MessageAggregator<String> aggregator = EventMessagingKit.<String>messageAggregatorBuilder().build();
+        aggregator.accept(chunks.get(1));
+        AggregatedMessage<String> reassembled = aggregator.accept(chunks.get(0)).aggregatedMessage().orElseThrow();
+
+        // 3. Resequence out-of-order stream notifications & route via Content-Based Router with DLQ fallback
+        StreamResequencer<String> resequencer = EventMessagingKit.<String>streamResequencerBuilder().build();
+        List<String> routedOrders = new ArrayList<>();
+        DeadLetterReprocessor dlq = EventMessagingKit.deadLetterReprocessorBuilder()
+                .baseDelay(Duration.ZERO)
+                .build();
+
+        ContentBasedMessageRouter router = EventMessagingKit.contentBasedRouterBuilder()
+                .rule("valid-item", 1, "items.process", MessagePredicates.payloadContains("item", "item"))
+                .deadLetterChannel("items.dlq")
+                .channel("items.process", m -> routedOrders.add(m.payloadString("item")))
+                .channel("items.dlq", m -> dlq.enqueue(m.messageId(), "items", m.payloadString("item"), "Validation error"))
+                .build();
+
+        // Feed reassembled items out-of-order (seq 2, 3, 4, then 1) into resequencer
+        resequencer.offer("batch-stream", 2, reassembled.items().get(1));
+        resequencer.offer("batch-stream", 3, reassembled.items().get(2));
+        resequencer.offer("batch-stream", 4, reassembled.items().get(3));
+        ResequenceResult<String> ordered = resequencer.offer("batch-stream", 1, reassembled.items().get(0));
+
+        for (SequencedMessage<String> seqMsg : ordered.emitted()) {
+            router.route(EventMessagingKit.routableMessageBuilder("id-" + seqMsg.sequenceNumber())
+                    .field("item", seqMsg.payload())
+                    .build());
+        }
+        // Also send one unroutable message to verify DLQ capture & replay
+        router.route(EventMessagingKit.routableMessageBuilder("id-bad").field("item", "unknown").build());
+
+        assertEquals(List.of("item1", "item2", "item3", "item4"), routedOrders);
+        assertEquals(1, dlq.size());
+        assertEquals(1, dlq.replay(EventMessagingKit.dlqFilterBuilder().build(), m -> true).replayedSucceeded());
+        assertEquals(0, dlq.size());
     }
 }

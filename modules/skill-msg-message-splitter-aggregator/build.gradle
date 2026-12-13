@@ -1,0 +1,1 @@
+description = 'Batch message splitter and correlation-ID chunk aggregator with out-of-order reassembly, duplicate guard, and timeout policy in pure Java 21'

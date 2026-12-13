@@ -1,0 +1,1 @@
+description = 'RFC 5861 Stale-While-Revalidate and Stale-If-Error resilient cache serving stale entries during async revalidation or origin outage in pure Java 21'
