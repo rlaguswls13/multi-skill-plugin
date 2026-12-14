@@ -172,3 +172,16 @@ Built JAR artifacts are placed under `modules/<skill-name>/build/libs/<skill-nam
 - `skill-prob-kmv-cardinality-estimator` (`com.msp.prob.kmv`) — K-Minimum Values (KMV) mergeable cardinality estimator
 - `skill-prob-linear-counting-bitmap` (`com.msp.prob.linearcounting`) — Bitmap-based Linear Counting cardinality sketch
 - `skill-prob-hyperloglog-sparse-dense` (`com.msp.prob.hllhybrid`) — Hybrid Sparse-to-Dense 64-bit HyperLogLog estimator
+
+
+---
+
+## Batch 5 확장 모듈 (+5개 → 총 25모듈 통합)
+
+| # | 모듈명 | 핵심 클래스 | 주요 기능 |
+| :---: | --- | --- | --- |
+| 21 | `skill-prob-weighted-reservoir-a-res` | `WeightedReservoirSampler` | Efraimidis-Spirakis A-Res 가중치 저수지 샘플러 |
+| 22 | `skill-prob-stratified-stream-sampler` | `StratifiedStreamSampler` | 계층(Stratum)별 독립 저수지 스트림 샘플러 |
+| 23 | `skill-prob-bernoulli-poisson-sampler` | `BernoulliPoissonSampler` | 베르누이/포아송 확률 스트림 샘플러 |
+| 24 | `skill-prob-zipfian-distribution-gen` | `ZipfianGenerator` | 멱법칙(Zipfian) 편향 트래픽 분포 생성기 |
+| 25 | `skill-prob-online-covariance-pearson` | `OnlinePearsonCovariance` | 단일 패스 온라인 공분산 및 피어슨 상관계수 계산기 |

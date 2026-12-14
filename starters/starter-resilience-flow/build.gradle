@@ -26,4 +26,10 @@ dependencies {
     api project(':modules:skill-conc-speculative-backup-requester')
     api project(':modules:skill-conc-circuit-breaker-count-window')
     api project(':modules:skill-conc-circuit-breaker-slow-call')
+    // Batch 5
+    api project(':modules:skill-conc-circuit-breaker-registry')
+    api project(':modules:skill-conc-bulkhead-semaphore-isolation')
+    api project(':modules:skill-conc-bulkhead-threadpool-isolation')
+    api project(':modules:skill-conc-retry-budget-token-guard')
+    api project(':modules:skill-conc-timeout-deadline-propagator')
 }

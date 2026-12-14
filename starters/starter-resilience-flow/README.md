@@ -201,3 +201,16 @@ Built JAR artifacts are placed under `modules/<skill-name>/build/libs/<skill-nam
 - `skill-conc-speculative-backup-requester` (`com.msp.conc.speculative`) — Hedged speculative backup request runner
 - `skill-conc-circuit-breaker-count-window` (`com.msp.conc.cbcount`) — Count-window ring-buffer Circuit Breaker (`CLOSED`/`OPEN`/`HALF_OPEN`)
 - `skill-conc-circuit-breaker-slow-call` (`com.msp.conc.cbslow`) — Slow-call duration threshold ratio Circuit Breaker
+
+
+---
+
+## Batch 5 확장 모듈 (+5개 → 총 25모듈 통합)
+
+| # | 모듈명 | 핵심 클래스 | 주요 기능 |
+| :---: | --- | --- | --- |
+| 21 | `skill-conc-circuit-breaker-registry` | `CircuitBreakerRegistry` | 서비스별 명명된 서킷 브레이커 중앙 레지스트리 |
+| 22 | `skill-conc-bulkhead-semaphore-isolation` | `SemaphoreBulkhead` | 세마포어 기반 동시성 격벽 격리기 |
+| 23 | `skill-conc-bulkhead-threadpool-isolation` | `ThreadPoolBulkhead` | 바운드 큐 기반 전용 스레드풀 격벽 실행기 |
+| 24 | `skill-conc-retry-budget-token-guard` | `RetryBudgetGuard` | 재시도 폭주 방지용 Retry Budget 토큰 가드 |
+| 25 | `skill-conc-timeout-deadline-propagator` | `DeadlinePropagator` | 호출 체인 잔여 데드라인 전파 컨텍스트 |

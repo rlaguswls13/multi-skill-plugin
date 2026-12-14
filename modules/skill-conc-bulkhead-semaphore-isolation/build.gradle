@@ -1,0 +1,4 @@
+plugins {
+    id 'java-library'
+}
+description = 'Pure Java 21 Semaphore Bulkhead Isolation Gate with Max Wait & Metrics'
