@@ -41,7 +41,12 @@ import com.msp.val.ruleengine.RuleExecutionReport;
 import com.msp.val.semverrange.SemVer;
 import com.msp.val.semverrange.SemVerRangeMatcher;
 import com.msp.val.specdsl.EvaluationNode;
+import com.msp.val.gtin.GtinBarcodeValidator;
+import com.msp.val.imei.ImeiDeviceValidator;
+import com.msp.val.scholarid.ScholarlyIdValidator;
+import com.msp.val.secid.SecurityIdValidator;
 import com.msp.val.specdsl.Specification;
+import com.msp.val.vin.VinIso3779Validator;
 
 import java.util.Collection;
 import java.util.List;
@@ -302,5 +307,51 @@ public final class ValidationPolicyKit {
 
     public static String maskKoreanDriverLicense(String rawLicense, KoreanIdMaskingStyle style) {
         return KoreanPassportDriverLicenseValidator.maskDriverLicense(rawLicense, style);
+    }
+
+    // --- 16. ISO 3779 VIN Validator (Batch 4) ---
+
+    public static boolean isValidVin(String vin) {
+        return VinIso3779Validator.isValid(vin);
+    }
+
+    // --- 17. IMEI / IMEISV Validator ---
+
+    public static boolean isValidImei(String imei) {
+        return ImeiDeviceValidator.isValidImei(imei);
+    }
+
+    // --- 18. ISIN / CUSIP / SEDOL Validator ---
+
+    public static boolean isValidIsin(String isin) {
+        return SecurityIdValidator.isValidIsin(isin);
+    }
+
+    public static boolean isValidCusip(String cusip) {
+        return SecurityIdValidator.isValidCusip(cusip);
+    }
+
+    public static boolean isValidSedol(String sedol) {
+        return SecurityIdValidator.isValidSedol(sedol);
+    }
+
+    // --- 19. GS1 GTIN / EAN / UPC Barcode Validator ---
+
+    public static boolean isValidGtinBarcode(String barcode) {
+        return GtinBarcodeValidator.isValid(barcode);
+    }
+
+    // --- 20. DOI / ORCID / ISSN Scholarly ID Validator ---
+
+    public static boolean isValidOrcid(String orcid) {
+        return ScholarlyIdValidator.isValidOrcid(orcid);
+    }
+
+    public static boolean isValidIssn(String issn) {
+        return ScholarlyIdValidator.isValidIssn(issn);
+    }
+
+    public static boolean isValidDoi(String doi) {
+        return ScholarlyIdValidator.isValidDoi(doi);
     }
 }

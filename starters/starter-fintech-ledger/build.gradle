@@ -2,7 +2,7 @@ plugins {
     id 'java-library'
 }
 
-description = 'Fintech, Settlement, Currency, Korean Tax & Financial Modeling Starter Bundle (15 modules): Double-Entry Ledger, Money Allocator, Korean VAT, IBAN/BIC, Point FIFO, ISO 4217 Registry, FX Triangulation, Korean Withholding Tax, Income Tax Brackets, 4대보험 Social Insurance, Korean Severance Pay, Compound Interest/EAR, Loan Amortization, NPV/IRR/XIRR Cashflow, and Tiered SaaS Pricing'
+description = 'Fintech, Settlement, Currency, Korean Tax & Financial Modeling Starter Bundle (20 modules)'
 
 dependencies {
     api project(':modules:skill-fin-double-entry-ledger-core')
@@ -20,4 +20,9 @@ dependencies {
     api project(':modules:skill-fin-loan-amortization-schedule')
     api project(':modules:skill-fin-npv-irr-xirr-cashflow')
     api project(':modules:skill-fin-tiered-pricing-calculator')
+    api project(':modules:skill-fin-coupon-discount-stack-engine')
+    api project(':modules:skill-fin-escrow-hold-capture-fsm')
+    api project(':modules:skill-fin-settlement-reconciler-3way')
+    api project(':modules:skill-fin-fee-commission-splitter')
+    api project(':modules:skill-fin-kr-bank-code-registry')
 }

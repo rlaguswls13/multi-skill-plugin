@@ -327,4 +327,27 @@ class FintechLedgerKitTest {
         assertEquals(14_000L, invoice.vatAmount());
         assertEquals(154_000L, invoice.totalAmount());
     }
+
+    @Test
+    void batch4FintechSkillsViaFacade() {
+        var couponRes = FintechLedgerKit.applyCoupons(20_000, List.of(
+                new com.msp.fin.couponstack.CouponDiscountStackEngine.Coupon(
+                        "SAVE10", com.msp.fin.couponstack.CouponDiscountStackEngine.DiscountType.PERCENTAGE_BPS,
+                        1000, 10_000, 5_000, true, 1)));
+        assertEquals(18_000L, couponRes.finalAmount());
+
+        var escrow = FintechLedgerKit.newEscrowFsm("e-1");
+        escrow.hold(10_000);
+        assertEquals(com.msp.fin.escrow.EscrowHoldCaptureFsm.State.CAPTURED, escrow.capture(10_000).state());
+
+        var recon = FintechLedgerKit.reconcile3Way(
+                java.util.Map.of("t1", 5_000L), java.util.Map.of("t1", 5_000L), java.util.Map.of("t1", 5_000L));
+        assertTrue(recon.isClean());
+
+        var split = FintechLedgerKit.splitFees(100_000,
+                new com.msp.fin.feesplit.FeeCommissionSplitter.FeePolicy(500, 0, 300, 1000));
+        assertTrue(split.isBalanced());
+
+        assertEquals("국민은행", FintechLedgerKit.findKoreanBank("004").orElseThrow().koreanName());
+    }
 }

@@ -38,6 +38,11 @@ import com.msp.fin.pointfifo.PointFifoLedger;
 import com.msp.fin.tieredpricing.PricingModel;
 import com.msp.fin.tieredpricing.PricingQuote;
 import com.msp.fin.tieredpricing.PricingTier;
+import com.msp.fin.couponstack.CouponDiscountStackEngine;
+import com.msp.fin.escrow.EscrowHoldCaptureFsm;
+import com.msp.fin.feesplit.FeeCommissionSplitter;
+import com.msp.fin.krbank.KoreanBankCodeRegistry;
+import com.msp.fin.reconcile3way.ThreeWaySettlementReconciler;
 import com.msp.fin.tieredpricing.TieredPricingCalculator;
 
 import java.math.BigDecimal;
@@ -45,6 +50,7 @@ import java.math.RoundingMode;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 
 /**
@@ -362,5 +368,38 @@ public final class FintechLedgerKit {
     public static PricingQuote calculateTieredPricing(
             PricingModel model, long units, List<PricingTier> tiers, int scale, RoundingMode roundingMode) {
         return TieredPricingCalculator.calculate(model, units, tiers, scale, roundingMode);
+    }
+
+    // --- 16. Coupon Discount Stack Engine (Batch 4) ---
+
+    public static CouponDiscountStackEngine.DiscountResult applyCoupons(
+            long orderAmount, List<CouponDiscountStackEngine.Coupon> coupons) {
+        return CouponDiscountStackEngine.apply(orderAmount, coupons);
+    }
+
+    // --- 17. Escrow Hold/Capture FSM ---
+
+    public static EscrowHoldCaptureFsm newEscrowFsm(String escrowId) {
+        return new EscrowHoldCaptureFsm(escrowId);
+    }
+
+    // --- 18. 3-Way Settlement Reconciler ---
+
+    public static ThreeWaySettlementReconciler.ReconciliationReport reconcile3Way(
+            Map<String, Long> orderLedger, Map<String, Long> pgTransactions, Map<String, Long> bankStatements) {
+        return ThreeWaySettlementReconciler.reconcile(orderLedger, pgTransactions, bankStatements);
+    }
+
+    // --- 19. Fee & Commission Splitter ---
+
+    public static FeeCommissionSplitter.SplitBreakdown splitFees(
+            long grossAmount, FeeCommissionSplitter.FeePolicy policy) {
+        return FeeCommissionSplitter.split(grossAmount, policy);
+    }
+
+    // --- 20. Korean Bank Code Registry ---
+
+    public static Optional<KoreanBankCodeRegistry.BankInfo> findKoreanBank(String code) {
+        return KoreanBankCodeRegistry.findByCode(code);
     }
 }

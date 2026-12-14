@@ -2,7 +2,7 @@ plugins {
     id 'java-library'
 }
 
-description = 'Validation, Rule Engine, ABAC/RBAC/ReBAC Policy, Data Masking & Korean Domain Validation Starter Bundle (15 modules)'
+description = 'Validation, Rule Engine, ABAC/RBAC/ReBAC Policy, Data Masking & Global/Korean Identifier Validation Starter Bundle (20 modules)'
 
 dependencies {
     api project(':modules:skill-val-rbac-hierarchy-evaluator')
@@ -20,4 +20,9 @@ dependencies {
     api project(':modules:skill-val-kr-postal-address-validator')
     api project(':modules:skill-val-kr-vehicle-plate-validator')
     api project(':modules:skill-val-kr-passport-driver-license')
+    api project(':modules:skill-val-vin-chassis-iso3779-check')
+    api project(':modules:skill-val-imei-luhn-device-validator')
+    api project(':modules:skill-val-isin-cusip-sedol-validator')
+    api project(':modules:skill-val-ean-upc-gtin-barcode-check')
+    api project(':modules:skill-val-doi-orcid-issn-validator')
 }
