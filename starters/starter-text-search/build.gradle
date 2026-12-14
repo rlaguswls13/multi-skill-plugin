@@ -20,4 +20,10 @@ dependencies {
     api project(':modules:skill-text-cjk-width-display-calc')
     api project(':modules:skill-text-word-wrap-knuth-plass')
     api project(':modules:skill-text-ansi-escape-stripper-styler')
+    // Batch 4
+    api project(':modules:skill-text-wildcard-dp-matcher')
+    api project(':modules:skill-text-z-algorithm-pattern-search')
+    api project(':modules:skill-text-manacher-palindrome-finder')
+    api project(':modules:skill-text-symspell-fast-typo-corrector')
+    api project(':modules:skill-text-double-array-trie-compact')
 }

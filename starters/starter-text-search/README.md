@@ -146,3 +146,13 @@ Each skill can also be built and dropped into any Java 21 project as a standalon
 .\gradlew.bat :modules:skill-text-ansi-escape-stripper-styler:jar
 ```
 Built JAR artifacts are placed under `modules/<skill-name>/build/libs/<skill-name>-2.0.0.jar`.
+
+
+---
+
+## Batch 4 Extended Modules (16–20 — Total 20 Modules)
+- `skill-text-wildcard-dp-matcher` (`com.msp.text.wildcard`) — ReDoS-safe O(N*M) DP wildcard matcher (`*`, `?`)
+- `skill-text-z-algorithm-pattern-search` (`com.msp.text.zalgo`) — Linear O(N+M) Z-Algorithm pattern search
+- `skill-text-manacher-palindrome-finder` (`com.msp.text.manacher`) — Linear O(N) Manacher longest palindrome & counter
+- `skill-text-symspell-fast-typo-corrector` (`com.msp.text.symspell`) — Symmetric Delete (SymSpell) fast typo corrector
+- `skill-text-double-array-trie-compact` (`com.msp.text.datrie`) — Compact `base[]`/`check[]` Double-Array Trie

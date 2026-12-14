@@ -1,0 +1,1 @@
+description = 'Schema-less Protocol Buffers wire format (Varint, Fixed64, Length-Delimited, Fixed32) encoder and decoder in pure Java 21'

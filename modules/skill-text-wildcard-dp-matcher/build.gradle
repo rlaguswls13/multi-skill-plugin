@@ -1,0 +1,1 @@
+description = 'ReDoS-safe O(N*M) dynamic programming wildcard pattern matcher (*, ?, [a-z]) in pure Java 21'
