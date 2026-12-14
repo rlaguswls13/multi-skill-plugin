@@ -156,3 +156,16 @@ Built JAR artifacts are placed under `modules/<skill-name>/build/libs/<skill-nam
 - `skill-text-manacher-palindrome-finder` (`com.msp.text.manacher`) — Linear O(N) Manacher longest palindrome & counter
 - `skill-text-symspell-fast-typo-corrector` (`com.msp.text.symspell`) — Symmetric Delete (SymSpell) fast typo corrector
 - `skill-text-double-array-trie-compact` (`com.msp.text.datrie`) — Compact `base[]`/`check[]` Double-Array Trie
+
+
+---
+
+## Batch 5 확장 모듈 (+5개 → 총 25모듈 통합)
+
+| # | 모듈명 | 핵심 클래스 | 주요 기능 |
+| :---: | --- | --- | --- |
+| 21 | `skill-text-ternary-search-tree-dict` | `TernarySearchTreeDict` | 메모리 효율 Ternary Search Tree 사전 및 자동완성 |
+| 22 | `skill-text-dawg-minimal-automaton` | `DawgMinimalAutomaton` | 접미사 공유 최소화 유향 비순환 단어 그래프(DAWG) |
+| 23 | `skill-text-porter-stemmer-english` | `PorterStemmerEnglish` | 영어 Porter Stemmer 어간 추출기 |
+| 24 | `skill-text-stopword-multilang-filter` | `MultilangStopwordFilter` | 한·영 불용어(Stopword) 필터 및 토큰 정제기 |
+| 25 | `skill-text-tfidf-document-vectorizer` | `TfIdfVectorizer` | TF-IDF 문서 벡터화 및 코사인 유사도 계산기 |

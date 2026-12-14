@@ -1,0 +1,4 @@
+plugins {
+    id 'java-library'
+}
+description = 'Pure Java 21 TF-IDF Document Vectorizer & Cosine Similarity Scorer'

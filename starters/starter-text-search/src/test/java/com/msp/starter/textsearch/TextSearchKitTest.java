@@ -257,4 +257,21 @@ class TextSearchKitTest {
         var trie = TextSearchKit.buildDoubleArrayTrie(List.of("java", "javac"));
         assertEquals(List.of("java", "javac"), trie.commonPrefixSearch("javacode"));
     }
+
+    @Test
+    void batch5TextSkillsThroughFacade() {
+        var tst = TextSearchKit.<Integer>newTernarySearchTree();
+        tst.put("shell", 1);
+        assertEquals(List.of("shell"), tst.keysWithPrefix("sh"));
+
+        var dawg = TextSearchKit.buildDawg(List.of("walking", "talking"));
+        assertTrue(dawg.contains("walking"));
+
+        assertEquals("run", TextSearchKit.stemEnglish("running"));
+        assertEquals(List.of("java", "engine"), TextSearchKit.filterStopwordsEnKo("The Java and Engine"));
+
+        var tfidf = TextSearchKit.newTfIdfVectorizer();
+        tfidf.addDocument("java search");
+        assertTrue(tfidf.vectorize("java search").containsKey("java"));
+    }
 }

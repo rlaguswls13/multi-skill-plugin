@@ -1,0 +1,4 @@
+plugins {
+    id 'java-library'
+}
+description = 'Pure Java 21 Arbitrary Bit-Width (1..64 bits) MSB BitStream Writer & Reader'

@@ -181,3 +181,16 @@ UuXxCodec.DecodedFile xxFile = BinaryCodecKit.xxDecode(xx);
 - `skill-bin-avro-zigzag-binary-lite` (`com.msp.bin.avro`) — Apache Avro ZigZag binary primitive codec
 - `skill-bin-bson-document-codec-lite` (`com.msp.bin.bson`) — BSON 1.1 binary document codec
 - `skill-bin-ubjson-binary-codec` (`com.msp.bin.ubjson`) — UBJSON Draft 12 universal binary JSON codec
+
+
+---
+
+## Batch 5 확장 모듈 (+5개 → 총 25모듈 통합)
+
+| # | 모듈명 | 핵심 클래스 | 주요 기능 |
+| :---: | --- | --- | --- |
+| 21 | `skill-bin-smile-binary-json-lite` | `SmileBinaryJsonLite` | Smile 바이너리 JSON 헤더/객체 경량 코덱 |
+| 22 | `skill-bin-netstring-djb-codec` | `NetstringCodec` | DJB Netstring (`<len>:<data>,`) 인코더/디코더 |
+| 23 | `skill-bin-slip-rfc1055-frame-codec` | `SlipFrameCodec` | RFC 1055 SLIP 바이트 스터핑 프레임 코덱 |
+| 24 | `skill-bin-length-prefixed-frame-codec` | `LengthPrefixedFrameCodec` | 2/4바이트 길이 프리픽스 TCP 프레임 코덱 |
+| 25 | `skill-bin-bit-reader-writer-stream` | `BitStreamCodec` | 임의 비트 폭(1~64bit) MSB 비트 스트림 코덱 |

@@ -447,4 +447,60 @@ public final class BinaryCodecKit {
     public static Object ubjsonDecode(byte[] raw) {
         return com.msp.bin.ubjson.UbjsonCodec.decode(raw);
     }
+
+    // -------------------------------------------------------------------------
+    // 21. Smile Binary JSON Lite (Batch 5)
+    // -------------------------------------------------------------------------
+
+    public static byte[] smileEncode(java.util.Map<String, Object> map) {
+        return com.msp.bin.smile.SmileBinaryJsonLite.encodeObject(map);
+    }
+
+    public static java.util.Map<String, Object> smileDecode(byte[] raw) {
+        return com.msp.bin.smile.SmileBinaryJsonLite.decodeObject(raw);
+    }
+
+    // -------------------------------------------------------------------------
+    // 22. DJB Netstring Codec (Batch 5)
+    // -------------------------------------------------------------------------
+
+    public static byte[] netstringEncode(byte[] payload) {
+        return com.msp.bin.netstring.NetstringCodec.encode(payload);
+    }
+
+    public static java.util.List<byte[]> netstringDecodeAll(byte[] data) {
+        return com.msp.bin.netstring.NetstringCodec.decodeAll(data);
+    }
+
+    // -------------------------------------------------------------------------
+    // 23. RFC 1055 SLIP Frame Codec (Batch 5)
+    // -------------------------------------------------------------------------
+
+    public static byte[] slipEncode(byte[] payload) {
+        return com.msp.bin.slip.SlipFrameCodec.encode(payload);
+    }
+
+    public static byte[] slipDecode(byte[] frame) {
+        return com.msp.bin.slip.SlipFrameCodec.decode(frame);
+    }
+
+    // -------------------------------------------------------------------------
+    // 24. Length-Prefixed Frame Codec (Batch 5)
+    // -------------------------------------------------------------------------
+
+    public static com.msp.bin.lenframe.LengthPrefixedFrameCodec lengthPrefixedCodec(int headerBytes, int maxFrameSize) {
+        return new com.msp.bin.lenframe.LengthPrefixedFrameCodec(headerBytes, maxFrameSize);
+    }
+
+    // -------------------------------------------------------------------------
+    // 25. BitStream Writer & Reader (Batch 5)
+    // -------------------------------------------------------------------------
+
+    public static com.msp.bin.bitstream.BitStreamCodec.BitWriter bitWriter() {
+        return new com.msp.bin.bitstream.BitStreamCodec.BitWriter();
+    }
+
+    public static com.msp.bin.bitstream.BitStreamCodec.BitReader bitReader(byte[] data) {
+        return new com.msp.bin.bitstream.BitStreamCodec.BitReader(data);
+    }
 }
