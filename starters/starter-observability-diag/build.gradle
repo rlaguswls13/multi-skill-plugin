@@ -20,4 +20,10 @@ dependencies {
     api project(':modules:skill-obs-log-rate-limit-deduplicator')
     api project(':modules:skill-obs-log-pii-auto-masker-layout')
     api project(':modules:skill-obs-stacktrace-root-cause-compact')
+    // Batch 4
+    api project(':modules:skill-obs-health-readiness-liveness')
+    api project(':modules:skill-obs-dependency-health-circuit')
+    api project(':modules:skill-obs-golden-signals-aggregator')
+    api project(':modules:skill-obs-red-method-endpoint-tracker')
+    api project(':modules:skill-obs-histogram-bucket-aggregator')
 }

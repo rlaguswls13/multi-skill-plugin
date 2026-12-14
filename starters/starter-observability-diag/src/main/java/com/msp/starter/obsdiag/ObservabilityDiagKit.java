@@ -246,4 +246,32 @@ public final class ObservabilityDiagKit {
     public static String formatCompactStackTraceMultiLine(Throwable throwable) {
         return StackTraceRootCauseCompactor.formatMultiLine(throwable);
     }
+
+    // 16. Kubernetes Readiness / Liveness Registry (Batch 4)
+    public static com.msp.obs.k8shealth.ReadinessLivenessRegistry newHealthProbeRegistry() {
+        return new com.msp.obs.k8shealth.ReadinessLivenessRegistry();
+    }
+
+    // 17. Dependency Health Circuit (Batch 4)
+    public static com.msp.obs.dephealth.DependencyHealthCircuit newDependencyHealthCircuit(
+            String dependencyName, int degradedThreshold, int unhealthyThreshold, int recoveryThreshold) {
+        return new com.msp.obs.dephealth.DependencyHealthCircuit(
+                dependencyName, degradedThreshold, unhealthyThreshold, recoveryThreshold);
+    }
+
+    // 18. SRE Four Golden Signals Aggregator (Batch 4)
+    public static com.msp.obs.goldensignals.GoldenSignalsAggregator newGoldenSignalsAggregator(int sampleCapacity) {
+        return new com.msp.obs.goldensignals.GoldenSignalsAggregator(sampleCapacity);
+    }
+
+    // 19. Per-Endpoint RED Method Tracker (Batch 4)
+    public static com.msp.obs.redtracker.RedEndpointTracker newRedEndpointTracker() {
+        return new com.msp.obs.redtracker.RedEndpointTracker();
+    }
+
+    // 20. Prometheus Histogram Bucket Aggregator (Batch 4)
+    public static com.msp.obs.histbucket.PrometheusHistogramBucket newPrometheusHistogram(
+            String metricName, double... upperBounds) {
+        return new com.msp.obs.histbucket.PrometheusHistogramBucket(metricName, upperBounds);
+    }
 }

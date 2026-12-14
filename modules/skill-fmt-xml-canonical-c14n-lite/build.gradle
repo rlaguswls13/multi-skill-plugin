@@ -1,0 +1,1 @@
+description = 'Lightweight W3C XML Canonicalization (C14N) sorting attributes, expanding empty tags, and stripping comments in pure Java 21'

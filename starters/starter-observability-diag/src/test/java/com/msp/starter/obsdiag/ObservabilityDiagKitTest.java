@@ -405,4 +405,27 @@ class ObservabilityDiagKitTest {
         assertFalse(sink.get(0).contains("4111-1111-1111-1111"));
         assertTrue(sink.get(0).contains("[omitted=2]"));
     }
+
+    @Test
+    void batch4ObservabilitySkillsThroughFacade() {
+        var probes = ObservabilityDiagKit.newHealthProbeRegistry()
+                .registerLiveness("jvm", com.msp.obs.k8shealth.ReadinessLivenessRegistry.CheckResult::up);
+        assertEquals(200, probes.checkLiveness().httpStatusCode());
+
+        var dep = ObservabilityDiagKit.newDependencyHealthCircuit("db", 1, 2, 1);
+        dep.recordFailure();
+        assertEquals(com.msp.obs.dephealth.DependencyHealthCircuit.DependencyState.DEGRADED, dep.snapshot().state());
+
+        var gs = ObservabilityDiagKit.newGoldenSignalsAggregator(20);
+        gs.recordRequest(15.0, false);
+        assertEquals(15.0, gs.snapshot().p50Millis(), 1e-9);
+
+        var red = ObservabilityDiagKit.newRedEndpointTracker();
+        red.record("GET /v4", 12.0, 200);
+        assertEquals(1L, red.stats("GET /v4").requestCount());
+
+        var hist = ObservabilityDiagKit.newPrometheusHistogram("req_ms", 10.0, 50.0);
+        hist.observe(20.0);
+        assertTrue(hist.toPrometheusText().contains("req_ms_count 1"));
+    }
 }

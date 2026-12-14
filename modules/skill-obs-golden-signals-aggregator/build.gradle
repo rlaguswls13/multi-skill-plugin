@@ -1,0 +1,1 @@
+description = 'SRE Four Golden Signals (Latency p50/p95/p99, Traffic, Errors, Saturation) aggregator in pure Java 21'

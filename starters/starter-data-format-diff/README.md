@@ -180,3 +180,13 @@ Each skill can also be built and dropped into any Java 21 project as a standalon
 .\gradlew.bat :modules:skill-fmt-yaml-json-bidirectional:jar
 ```
 Built JAR artifacts are placed under `modules/<skill-name>/build/libs/<skill-name>-2.0.0.jar`.
+
+
+---
+
+## Batch 4 Extended Modules (16–20 — Total 20 Modules)
+- `skill-fmt-xml-canonical-c14n-lite` (`com.msp.fmt.xmlc14n`) — Lightweight W3C XML C14N canonicalizer (XXE-safe)
+- `skill-fmt-xml-xpath-lite-evaluator` (`com.msp.fmt.xmlxpath`) — XXE-safe XPath 1.0 evaluator (`evalString`, `evalTextList`, `evalBoolean`, `evalNumber`)
+- `skill-fmt-xml-xxe-safe-factory` (`com.msp.fmt.xmlxxe`) — OWASP XXE-hardened DOM/SAX/StAX/Transformer factory
+- `skill-fmt-xml-to-json-converter` (`com.msp.fmt.xmltojson`) — Deterministic XML to Map/JSON converter (`@attr`, array promotion)
+- `skill-fmt-properties-unicode-escaped` (`com.msp.fmt.propsunicode`) — Ordered `.properties` `\uXXXX` Unicode escape codec

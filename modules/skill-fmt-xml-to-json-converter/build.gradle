@@ -1,0 +1,1 @@
+description = 'XXE-safe deterministic XML to JSON converter preserving attributes (@attr) and repeated elements as arrays in pure Java 21'

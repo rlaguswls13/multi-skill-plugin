@@ -1,0 +1,1 @@
+description = 'Kubernetes liveness (/healthz) and readiness (/readyz) health probe registry in pure Java 21'
