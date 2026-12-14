@@ -374,4 +374,24 @@ class HttpProtocolKitTest {
         assertTrue(HttpProtocolKit.matchesODataFilter("price ge 100 and startswith(name, 'Pro')",
                 Map.of("price", 150, "name", "ProMax")));
     }
+
+    @Test
+    void batch5HttpSkillsThroughFacade() {
+        assertTrue(HttpProtocolKit.matchesRsqlQuery("status==OK;amount=ge=10",
+                Map.of("status", "OK", "amount", 25)));
+        assertEquals("/users/42?lang=ko", HttpProtocolKit.expandUriTemplate(
+                "/users/{id}{?lang}", Map.of("id", 42, "lang", "ko")));
+
+        String form = HttpProtocolKit.encodeFormUrlEncoded(Map.of("q", List.of("a b")));
+        assertEquals(List.of("a b"), HttpProtocolKit.decodeFormUrlEncoded(form).get("q"));
+
+        byte[] rangeBody = HttpProtocolKit.encodeMultipartByteRanges("b1", List.of(
+                new com.msp.http.byteranges.MultipartByteRangesCodec.ByteRangePart(0, 1, 10, "text/plain", "hi".getBytes())));
+        assertEquals(1, com.msp.http.byteranges.MultipartByteRangesCodec.decode("b1", rangeBody).size());
+
+        byte[] chunked = HttpProtocolKit.encodeChunkedTransfer("hello".getBytes(), 2, Map.of("X-T", "1"));
+        var decoded = HttpProtocolKit.decodeChunkedTransfer(chunked);
+        assertEquals("hello", new String(decoded.payload()));
+        assertEquals("1", decoded.trailers().get("X-T"));
+    }
 }

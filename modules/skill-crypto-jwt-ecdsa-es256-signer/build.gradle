@@ -1,0 +1,4 @@
+plugins {
+    id 'java-library'
+}
+description = 'Pure Java 21 ES256/ES384 ECDSA JWT Signer & Verifier (RFC 7518 P1363 format)'

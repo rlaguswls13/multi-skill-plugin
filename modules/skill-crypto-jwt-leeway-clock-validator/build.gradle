@@ -1,0 +1,4 @@
+plugins {
+    id 'java-library'
+}
+description = 'Pure Java 21 JWT Leeway/Clock-Skew Validator for exp, nbf, iat claims'

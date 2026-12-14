@@ -26,4 +26,10 @@ dependencies {
     api project(':modules:skill-crypto-hmac-request-signer')
     api project(':modules:skill-crypto-timing-safe-comparator')
     api project(':modules:skill-crypto-blake2b-digest-lite')
+    // Batch 5
+    api project(':modules:skill-crypto-siphash24-prf-lite')
+    api project(':modules:skill-crypto-jwt-ecdsa-es256-signer')
+    api project(':modules:skill-crypto-jwt-eddsa-ed25519-signer')
+    api project(':modules:skill-crypto-jwt-leeway-clock-validator')
+    api project(':modules:skill-crypto-jwt-audience-scope-matcher')
 }

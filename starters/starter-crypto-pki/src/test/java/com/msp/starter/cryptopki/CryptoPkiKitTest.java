@@ -429,4 +429,29 @@ class CryptoPkiKitTest {
         assertTrue(CryptoPkiKit.timingSafeEqualsUtf8(hmac, hmac));
         assertTrue(CryptoPkiKit.blake2b512Hex("abc").startsWith("ba80a53f981c4d0d"));
     }
+
+    @Test
+    void batch5CryptoSkillsThroughFacade() {
+        byte[] sipKey = new byte[16];
+        for (int i = 0; i < 16; i++) sipKey[i] = (byte) i;
+        assertEquals(0x726fdb47dd0e0e31L, CryptoPkiKit.sipHash24(sipKey, new byte[0]));
+
+        var ecKp = com.msp.crypto.jwtecdsa.JwtEcdsaSigner.generateKeyPair(
+                com.msp.crypto.jwtecdsa.JwtEcdsaSigner.Algorithm.ES256);
+        String ecJwt = CryptoPkiKit.signJwtEcdsa("{\"sub\":\"u1\"}", ecKp.getPrivate(),
+                com.msp.crypto.jwtecdsa.JwtEcdsaSigner.Algorithm.ES256);
+        assertEquals("{\"sub\":\"u1\"}", CryptoPkiKit.verifyJwtEcdsa(ecJwt, ecKp.getPublic(),
+                com.msp.crypto.jwtecdsa.JwtEcdsaSigner.Algorithm.ES256).payloadJson());
+
+        var edKp = CryptoPkiKit.generateEd25519KeyPair();
+        String edJwt = CryptoPkiKit.signJwtEdDsa("{\"sub\":\"u2\"}", edKp.getPrivate());
+        assertEquals("{\"sub\":\"u2\"}", CryptoPkiKit.verifyJwtEdDsa(edJwt, edKp.getPublic()).payloadJson());
+
+        Clock fixed = Clock.fixed(Instant.ofEpochSecond(1_700_000_000L), ZoneOffset.UTC);
+        assertTrue(CryptoPkiKit.validateJwtTemporalClaims(fixed, java.time.Duration.ofSeconds(30),
+                1_700_000_100L, 1_699_999_900L, 1_699_999_900L).valid());
+
+        assertTrue(CryptoPkiKit.jwtMatchesAudience(List.of("api-v1"), "api-v1"));
+        assertTrue(CryptoPkiKit.jwtHasScope(List.of("orders:*"), "orders:read"));
+    }
 }

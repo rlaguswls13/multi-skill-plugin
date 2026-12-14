@@ -1,0 +1,4 @@
+plugins {
+    id 'java-library'
+}
+description = 'Pure Java 21 RFC 6570 URI Template Expander (Levels 1-4)'

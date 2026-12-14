@@ -1,0 +1,4 @@
+plugins {
+    id 'java-library'
+}
+description = 'Pure Java 21 HTTP/1.1 Transfer-Encoding: chunked Encoder & Decoder with Trailers'

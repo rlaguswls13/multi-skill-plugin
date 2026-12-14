@@ -29,4 +29,10 @@ dependencies {
     api project(':modules:skill-http-hal-hateoas-link-builder')
     api project(':modules:skill-http-jsonapi-document-formatter')
     api project(':modules:skill-http-odata-filter-query-parser')
+    // Batch 5
+    api project(':modules:skill-http-rsql-fiql-query-parser')
+    api project(':modules:skill-http-uri-template-rfc6570-expander')
+    api project(':modules:skill-http-form-urlencoded-strict-codec')
+    api project(':modules:skill-http-multipart-byteranges-builder')
+    api project(':modules:skill-http-chunked-transfer-codec')
 }
