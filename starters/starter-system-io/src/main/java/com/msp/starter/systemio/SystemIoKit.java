@@ -340,4 +340,47 @@ public final class SystemIoKit {
             Path root, java.time.Duration maxAge, boolean dryRun) throws IOException {
         return new com.msp.sys.tempreaper.TempWorkspaceReaper().reap(root, maxAge, dryRun);
     }
+
+    // -------------------------------------------------------------------------
+    // 21. Zip Slip Safe Extractor (Batch 5)
+    // -------------------------------------------------------------------------
+
+    public static List<Path> extractZipSafely(
+            java.io.InputStream zipStream, Path targetDir, int maxEntries, long maxTotalBytes) throws IOException {
+        return com.msp.sys.zipslip.ZipSlipSafeExtractor.extract(
+                zipStream, targetDir, new com.msp.sys.zipslip.ZipSlipSafeExtractor.Limits(maxEntries, maxTotalBytes));
+    }
+
+    // -------------------------------------------------------------------------
+    // 22. JAR Manifest Reader (Batch 5)
+    // -------------------------------------------------------------------------
+
+    public static com.msp.sys.jarmanifest.JarManifestReader.ManifestInfo readManifestString(String manifestText)
+            throws IOException {
+        return com.msp.sys.jarmanifest.JarManifestReader.readFromString(manifestText);
+    }
+
+    // -------------------------------------------------------------------------
+    // 23. Classpath Resource Scanner (Batch 5)
+    // -------------------------------------------------------------------------
+
+    public static List<String> scanDirectoryResources(Path rootDir, String suffix) throws IOException {
+        return com.msp.sys.resourcelist.ClasspathResourceScanner.scanDirectory(rootDir, suffix);
+    }
+
+    // -------------------------------------------------------------------------
+    // 24. Process CPU & Memory Sampler (Batch 5)
+    // -------------------------------------------------------------------------
+
+    public static com.msp.sys.procmetrics.ProcessCpuMemSampler.ResourceSnapshot sampleProcessResources() {
+        return com.msp.sys.procmetrics.ProcessCpuMemSampler.sample();
+    }
+
+    // -------------------------------------------------------------------------
+    // 25. JVM GC Pause Monitor (Batch 5)
+    // -------------------------------------------------------------------------
+
+    public static com.msp.sys.gcmonitor.JvmGcPauseMonitor newGcPauseMonitor() {
+        return new com.msp.sys.gcmonitor.JvmGcPauseMonitor();
+    }
 }

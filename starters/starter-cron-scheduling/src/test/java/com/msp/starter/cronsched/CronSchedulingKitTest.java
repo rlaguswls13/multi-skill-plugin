@@ -353,4 +353,23 @@ class CronSchedulingKitTest {
         assertEquals(com.msp.time.trialgrace.TrialGracePeriodTracker.Phase.GRACE_PERIOD,
                 trial.evaluate(t0, t0.plus(Duration.ofDays(15))).phase());
     }
+
+    @Test
+    void batch5TimeSkillsThroughFacade() {
+        var iv = CronSchedulingKit.parseIsoInterval("2026-12-15T00:00:00Z/PT1H");
+        assertEquals(Duration.ofHours(1), iv.duration());
+
+        var det = CronSchedulingKit.detectEpochUnit(1_765_000_000_000L);
+        assertEquals(com.msp.time.epochunit.EpochUnitDetector.EpochUnit.MILLISECONDS, det.unit());
+
+        var vc = CronSchedulingKit.emptyVectorClock().increment("n1");
+        assertEquals(1L, vc.asMap().get("n1"));
+
+        byte[] sntp = CronSchedulingKit.encodeSntpRequest(Instant.parse("2026-12-15T00:00:00Z"));
+        assertEquals(4, CronSchedulingKit.decodeSntpPacket(sntp).version());
+
+        var mc = CronSchedulingKit.fakeMonotonicClock(0L);
+        mc.advance(Duration.ofMillis(50));
+        assertEquals(Duration.ofMillis(50), mc.elapsedSince(0L));
+    }
 }

@@ -1,0 +1,4 @@
+plugins {
+    id 'java-library'
+}
+description = 'Pure Java 21 ISO-8601 Time Interval (start/end, start/duration, duration/end) Codec'

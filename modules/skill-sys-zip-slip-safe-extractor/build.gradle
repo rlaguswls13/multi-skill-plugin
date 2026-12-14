@@ -1,0 +1,4 @@
+plugins {
+    id 'java-library'
+}
+description = 'Pure Java 21 Zip Slip Path Traversal & Zip Bomb Safe Archive Extractor'

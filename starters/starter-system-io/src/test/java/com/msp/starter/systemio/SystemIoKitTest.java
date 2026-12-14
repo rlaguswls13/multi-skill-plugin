@@ -398,4 +398,22 @@ class SystemIoKitTest {
                 SystemIoKit.inspectDiskQuota(tempDir, 1024, 0.7, 0.9).level());
         assertTrue(SystemIoKit.reapTempWorkspace(tempDir, java.time.Duration.ofHours(1), true).matchedEntries().isEmpty());
     }
+
+    @Test
+    void batch5SystemIoSkillsThroughFacade(@TempDir Path tempDir) throws IOException {
+        java.io.ByteArrayOutputStream baos = new java.io.ByteArrayOutputStream();
+        try (java.util.zip.ZipOutputStream zos = new java.util.zip.ZipOutputStream(baos)) {
+            zos.putNextEntry(new java.util.zip.ZipEntry("ok.txt"));
+            zos.write("hi".getBytes(StandardCharsets.UTF_8));
+            zos.closeEntry();
+        }
+        assertEquals(1, SystemIoKit.extractZipSafely(
+                new java.io.ByteArrayInputStream(baos.toByteArray()), tempDir.resolve("out"), 5, 1024).size());
+
+        assertEquals("MSP", SystemIoKit.readManifestString("Manifest-Version: 1.0\r\nImplementation-Title: MSP\r\n\r\n")
+                .implementationTitle());
+        assertFalse(SystemIoKit.scanDirectoryResources(tempDir.resolve("out"), ".txt").isEmpty());
+        assertTrue(SystemIoKit.sampleProcessResources().pid() > 0);
+        assertTrue(SystemIoKit.newGcPauseMonitor().pollDelta().deltaCollections() >= 0);
+    }
 }

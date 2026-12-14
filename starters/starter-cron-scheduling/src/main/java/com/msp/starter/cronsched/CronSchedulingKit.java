@@ -446,4 +446,38 @@ public final class CronSchedulingKit {
             Duration trialDuration, Duration graceDuration) {
         return new com.msp.time.trialgrace.TrialGracePeriodTracker(trialDuration, graceDuration);
     }
+
+    // --- 21. ISO-8601 Interval Codec (Batch 5) ---
+
+    public static com.msp.time.isointerval.Iso8601IntervalCodec.TimeInterval parseIsoInterval(String iso) {
+        return com.msp.time.isointerval.Iso8601IntervalCodec.parse(iso);
+    }
+
+    // --- 22. Epoch Unit Auto-Detector (Batch 5) ---
+
+    public static com.msp.time.epochunit.EpochUnitDetector.DetectedEpoch detectEpochUnit(long rawTimestamp) {
+        return com.msp.time.epochunit.EpochUnitDetector.toInstant(rawTimestamp);
+    }
+
+    // --- 23. Lamport & Vector Clock (Batch 5) ---
+
+    public static com.msp.time.logicalclock.LamportVectorClock.VectorClock emptyVectorClock() {
+        return com.msp.time.logicalclock.LamportVectorClock.VectorClock.empty();
+    }
+
+    // --- 24. RFC 4330 SNTP Packet Codec (Batch 5) ---
+
+    public static byte[] encodeSntpRequest(Instant transmitTime) {
+        return com.msp.time.sntp.SntpPacketCodec.encodeClientRequest(transmitTime);
+    }
+
+    public static com.msp.time.sntp.SntpPacketCodec.SntpPacket decodeSntpPacket(byte[] raw) {
+        return com.msp.time.sntp.SntpPacketCodec.decode(raw);
+    }
+
+    // --- 25. Monotonic Clock Abstraction (Batch 5) ---
+
+    public static com.msp.time.monotonic.MonotonicClock.Fake fakeMonotonicClock(long initialNanos) {
+        return com.msp.time.monotonic.MonotonicClock.fake(initialNanos);
+    }
 }

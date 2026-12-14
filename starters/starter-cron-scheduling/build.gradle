@@ -26,4 +26,10 @@ dependencies {
     api project(':modules:skill-time-kr-sexagenary-ganji-calc')
     api project(':modules:skill-time-age-kr-man-age-calculator')
     api project(':modules:skill-time-trial-grace-period-tracker')
+    // Batch 5
+    api project(':modules:skill-time-iso8601-interval-codec')
+    api project(':modules:skill-time-epoch-unit-auto-detector')
+    api project(':modules:skill-time-lamport-vector-clock')
+    api project(':modules:skill-time-ntp-sntp-packet-codec')
+    api project(':modules:skill-time-monotonic-clock-abstraction')
 }

@@ -203,3 +203,16 @@ Built JAR artifacts are placed under `modules/<skill-name>/build/libs/<skill-nam
 - `skill-sys-filename-cross-os-sanitizer` (`com.msp.sys.filenamesanitizer`) — Cross-OS safe filename sanitizer (Windows reserved names, UTF-8 byte cap)
 - `skill-sys-disk-quota-watcher` (`com.msp.sys.diskquota`) — Directory tree disk usage quota watcher (`OK`/`WARNING`/`CRITICAL`)
 - `skill-sys-temp-workspace-reaper` (`com.msp.sys.tempreaper`) — TTL-based expired temporary workspace reaper with dry-run
+
+
+---
+
+## Batch 5 확장 모듈 (+5개 → 총 25모듈 통합)
+
+| # | 모듈명 | 핵심 클래스 | 주요 기능 |
+| :---: | --- | --- | --- |
+| 21 | `skill-sys-zip-slip-safe-extractor` | `ZipSlipSafeExtractor` | Zip Slip 경로 탈출 및 Zip Bomb 크기 제한 방어 압축 해제기 |
+| 22 | `skill-sys-jar-manifest-classpath-reader` | `JarManifestReader` | JAR `MANIFEST.MF` 메타데이터·Class-Path 리더 |
+| 23 | `skill-sys-classpath-resource-scanner` | `ClasspathResourceScanner` | 디렉터리/JAR 기반 클래스패스 리소스 스캐너 |
+| 24 | `skill-sys-proc-cpu-mem-sampler` | `ProcessCpuMemSampler` | JVM/OS 프로세스 CPU 및 힙/논힙 메모리 스냅샷 샘플러 |
+| 25 | `skill-sys-jvm-gc-pause-monitor` | `JvmGcPauseMonitor` | `GarbageCollectorMXBean` 기반 GC 횟수·정지 시간 델타 모니터 |
