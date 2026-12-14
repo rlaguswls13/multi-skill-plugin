@@ -261,4 +261,31 @@ public final class TestingChaosKit {
     public static MemoryAllocationAsserter.AllocationResult assertAllocatedAtMost(long maxBytes, Runnable action) {
         return MemoryAllocationAsserter.assertAllocatedAtMost(maxBytes, action);
     }
+
+    // --- 21. Chaos Network Proxy Lite (Batch 5) ---
+    public static com.msp.test.chaosproxy.ChaosNetworkProxyLite startChaosProxy(String upstreamHost, int upstreamPort)
+            throws java.io.IOException {
+        return new com.msp.test.chaosproxy.ChaosNetworkProxyLite(upstreamHost, upstreamPort);
+    }
+
+    // --- 22. Flaky Test Quarantine Tracker (Batch 5) ---
+    public static com.msp.test.flakylog.FlakyTestQuarantineTracker newFlakyTracker(double threshold, int minRuns) {
+        return new com.msp.test.flakylog.FlakyTestQuarantineTracker(threshold, minRuns);
+    }
+
+    // --- 23. Mutation Operator Lite (Batch 5) ---
+    public static List<com.msp.test.mutation.MutationOperatorLite.Mutant> generateMutants(String expression) {
+        return com.msp.test.mutation.MutationOperatorLite.generateMutants(expression);
+    }
+
+    // --- 24. Boundary Value Generator (Batch 5) ---
+    public static List<Long> longBoundaries(long min, long max) {
+        return com.msp.test.boundary.BoundaryValueGenerator.longBoundaries(min, max);
+    }
+
+    // --- 25. State Machine Model Checker (Batch 5) ---
+    public static <S> com.msp.test.modelcheck.StateMachineModelChecker.CheckReport<S> modelCheck(
+            S initial, java.util.function.Function<S, List<S>> nexts, java.util.function.Predicate<S> invariant, int maxStates) {
+        return com.msp.test.modelcheck.StateMachineModelChecker.check(initial, nexts, invariant, maxStates);
+    }
 }

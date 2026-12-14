@@ -1,0 +1,4 @@
+plugins {
+    id 'java-library'
+}
+description = 'Pure Java 21 BFS Finite State Machine Model Checker (Invariants & Deadlock Detection)'

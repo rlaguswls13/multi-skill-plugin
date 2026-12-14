@@ -286,4 +286,29 @@ public final class CloudConfigKit {
     public static String presignS3V4(S3PresignedV4Signer.PresignRequest request) {
         return S3PresignedV4Signer.presignUrl(request);
     }
+
+    // 21. GCP GCS URI Parser (Batch 5)
+    public static com.msp.cloud.gcsuri.GcsUriParser.GcsLocation parseGcsUri(String uri) {
+        return com.msp.cloud.gcsuri.GcsUriParser.parse(uri);
+    }
+
+    // 22. Docker / OCI Image Ref Parser (Batch 5)
+    public static com.msp.cloud.dockerref.DockerImageRefParser.ImageRef parseDockerImageRef(String ref) {
+        return com.msp.cloud.dockerref.DockerImageRefParser.parse(ref);
+    }
+
+    // 23. Helm Values Deep Merger (Batch 5)
+    public static Map<String, Object> mergeHelmValues(Map<String, Object> base, Map<String, Object> override) {
+        return com.msp.cloud.helmmerge.HelmValuesDeepMerger.merge(base, override);
+    }
+
+    // 24. Terraform HCL .tfvars Reader (Batch 5)
+    public static Map<String, Object> parseHclTfvars(String hcl) {
+        return com.msp.cloud.hclreader.HclTfvarsReader.parse(hcl);
+    }
+
+    // 25. Environment Profile Activator (Batch 5)
+    public static boolean matchesEnvProfile(String expression, java.util.Set<String> activeProfiles) {
+        return com.msp.cloud.profile.EnvProfileActivator.matches(expression, activeProfiles);
+    }
 }

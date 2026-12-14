@@ -1,0 +1,4 @@
+plugins {
+    id 'java-library'
+}
+description = 'Pure Java 21 Loopback TCP Chaos Network Proxy (Latency & Connection Reset Fault Injection)'

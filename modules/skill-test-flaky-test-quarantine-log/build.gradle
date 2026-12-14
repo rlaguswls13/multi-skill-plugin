@@ -1,0 +1,4 @@
+plugins {
+    id 'java-library'
+}
+description = 'Pure Java 21 Flaky Test History Analyzer & Quarantine Tracker'

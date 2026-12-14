@@ -158,3 +158,16 @@ Built JAR artifacts are placed under `modules/<skill-name>/build/libs/<skill-nam
 | 18 | `skill-cloud-graceful-k8s-prestop` | `GracefulPreStopCoordinator` | Kubernetes PreStop readiness/drain lifecycle coordinator |
 | 19 | `skill-cloud-pod-topology-zone-router` | `TopologyZoneRouter` | Kubernetes Topology-Aware zone-local endpoint router with fallback |
 | 20 | `skill-cloud-s3-presigned-v4-signer` | `S3PresignedV4Signer` | Pure Java 21 AWS Signature V4 (HMAC-SHA256) S3 presigned URL signer |
+
+
+---
+
+## Batch 5 확장 모듈 (+5개 → 총 25모듈 통합)
+
+| # | 모듈명 | 핵심 클래스 | 주요 기능 |
+| :---: | --- | --- | --- |
+| 21 | `skill-cloud-gcp-gcs-uri-parser` | `GcsUriParser` | GCP GCS (`gs://` / HTTPS) URI 파서 및 빌더 |
+| 22 | `skill-cloud-docker-image-ref-parser` | `DockerImageRefParser` | OCI/Docker 이미지 참조(`registry/repo:tag@digest`) 정규화 파서 |
+| 23 | `skill-cloud-helm-values-deep-merger` | `HelmValuesDeepMerger` | Helm `values.yaml` 계층적 딥 머지 및 null 키 삭제기 |
+| 24 | `skill-cloud-terraform-hcl-kv-reader` | `HclTfvarsReader` | Terraform `.tfvars` / HCL 키-값·리스트·맵 경량 파서 |
+| 25 | `skill-cloud-env-profile-activator` | `EnvProfileActivator` | 다중 프로파일(`!`, `&`, `|`) 활성화 표현식 평가기 |
