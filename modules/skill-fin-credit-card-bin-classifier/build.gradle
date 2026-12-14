@@ -1,0 +1,4 @@
+plugins {
+    id 'java-library'
+}
+description = 'Pure Java 21 Credit Card BIN/IIN Network Classifier & Luhn Checksum Validator'

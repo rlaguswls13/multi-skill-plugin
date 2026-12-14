@@ -456,4 +456,13 @@ class ValidationPolicyKitTest {
         assertTrue(ValidationPolicyKit.isValidIssn("0378-5955"));
         assertTrue(ValidationPolicyKit.isValidDoi("10.1000/182"));
     }
+
+    @Test
+    void batch5ValidationSkillsViaFacade() {
+        assertEquals(Optional.of("KOR"), ValidationPolicyKit.countryToAlpha3("KR"));
+        assertEquals("ko-KR", ValidationPolicyKit.parseBcp47Language("ko_KR").orElseThrow().canonicalTag());
+        assertEquals("+821012345678", ValidationPolicyKit.normalizeE164Phone("010-1234-5678", "82"));
+        assertTrue(ValidationPolicyKit.isSpdxSatisfied("MIT OR Apache-2.0", java.util.Set.of("MIT")));
+        assertEquals("<b>hi</b>", ValidationPolicyKit.sanitizeHtmlBasic("<b>hi</b><script>x()</script>"));
+    }
 }

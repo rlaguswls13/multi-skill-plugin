@@ -402,4 +402,37 @@ public final class FintechLedgerKit {
     public static Optional<KoreanBankCodeRegistry.BankInfo> findKoreanBank(String code) {
         return KoreanBankCodeRegistry.findByCode(code);
     }
+
+    // --- 21. Credit Card BIN Classifier (Batch 5) ---
+
+    public static com.msp.fin.binclass.CardBinClassifier.BinInfo classifyCardBin(String panOrBin) {
+        return com.msp.fin.binclass.CardBinClassifier.classify(panOrBin);
+    }
+
+    // --- 22. Bankers Rounding Policy (Batch 5) ---
+
+    public static BigDecimal roundUsdBankers(BigDecimal amount) {
+        return com.msp.fin.rounding.BankersRoundingPolicy.usdBankers().round(amount);
+    }
+
+    // --- 23. Invoice Number Sequencer (Batch 5) ---
+
+    public static com.msp.fin.invoice.InvoiceNumberSequencer newInvoiceSequencer(String prefix, int width) {
+        return new com.msp.fin.invoice.InvoiceNumberSequencer(prefix, width);
+    }
+
+    // --- 24. Subscription MRR/ARR Calculator (Batch 5) ---
+
+    public static com.msp.fin.saasmetrics.SubscriptionMrrArrCalc.SaasSnapshot calculateSaasMrrArr(
+            List<com.msp.fin.saasmetrics.SubscriptionMrrArrCalc.Subscription> subscriptions) {
+        return com.msp.fin.saasmetrics.SubscriptionMrrArrCalc.calculate(subscriptions);
+    }
+
+    // --- 25. Fixed Asset Depreciation Calculator (Batch 5) ---
+
+    public static List<com.msp.fin.depreciation.AssetDepreciationCalc.YearEntry> depreciationSchedule(
+            BigDecimal cost, BigDecimal salvage, int usefulLifeYears,
+            com.msp.fin.depreciation.AssetDepreciationCalc.Method method) {
+        return com.msp.fin.depreciation.AssetDepreciationCalc.schedule(cost, salvage, usefulLifeYears, method);
+    }
 }

@@ -1,0 +1,4 @@
+plugins {
+    id 'java-library'
+}
+description = 'Pure Java 21 Fixed Asset Depreciation Schedule Calculator (SLN, DDB, SYD)'

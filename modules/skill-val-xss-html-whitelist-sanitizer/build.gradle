@@ -1,0 +1,4 @@
+plugins {
+    id 'java-library'
+}
+description = 'Pure Java 21 Allowlist-Based XSS-Safe HTML Tag & Attribute Sanitizer'
