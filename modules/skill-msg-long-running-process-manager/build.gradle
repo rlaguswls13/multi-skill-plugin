@@ -1,0 +1,4 @@
+plugins {
+    id 'java-library'
+}
+description = 'Pure Java 21 Correlation-Keyed Long-Running Process Manager (Stateful Orchestrator)'

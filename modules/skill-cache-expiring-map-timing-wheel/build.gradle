@@ -1,0 +1,4 @@
+plugins {
+    id 'java-library'
+}
+description = 'Pure Java 21 Hashed Timing Wheel O(1) Expiring Map'

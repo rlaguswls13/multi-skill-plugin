@@ -1,0 +1,4 @@
+plugins {
+    id 'java-library'
+}
+description = 'Pure Java 21 In-Memory B+Tree with Linked Leaf Range Scans'

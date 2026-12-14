@@ -1,0 +1,4 @@
+plugins {
+    id 'java-library'
+}
+description = 'Pure Java 21 Probabilistic Ordered SkipList with O(log N) Search, Insert, Delete & Range Query'

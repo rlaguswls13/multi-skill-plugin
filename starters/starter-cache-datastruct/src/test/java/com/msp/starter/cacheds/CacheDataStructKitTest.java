@@ -389,4 +389,30 @@ class CacheDataStructKitTest {
         jitter.put("j1", "val");
         assertEquals(Optional.of("val"), jitter.get("j1"));
     }
+
+    @Test
+    void testBatch5CacheAndDsSkillsViaFacade() {
+        var tw = CacheDataStructKit.<String, String>newTimingWheelMap(4);
+        tw.put("a", "1", 2);
+        assertEquals(List.of("a"), tw.advanceTicks(2));
+
+        var soft = CacheDataStructKit.<String, String>newSoftReferenceCache();
+        String s = "payload";
+        soft.put("k", s);
+        assertEquals(Optional.of("payload"), soft.get("k"));
+
+        var bpt = CacheDataStructKit.<Integer, String>newBPlusTree(4);
+        bpt.put(1, "one");
+        bpt.put(2, "two");
+        assertEquals(2, bpt.rangeQuery(1, 2).size());
+
+        var sl = CacheDataStructKit.<Integer, String>newOrderedSkipList(new java.util.Random(1L));
+        sl.put(10, "ten");
+        assertEquals(Optional.of("ten"), sl.get(10));
+
+        var treap = CacheDataStructKit.<Integer>newRandomizedTreap(new java.util.Random(1L));
+        treap.insert(30);
+        treap.insert(10);
+        assertEquals(10, treap.kthSmallest(0));
+    }
 }

@@ -1,0 +1,4 @@
+plugins {
+    id 'java-library'
+}
+description = 'Pure Java 21 Tiered Delay Queue Message Scheduler with Injectable Clock'

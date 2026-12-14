@@ -494,4 +494,32 @@ class EventMessagingKitTest {
             assertEquals(1, count.get());
         }
     }
+
+    @Test
+    void batch5MessagingSkillsViaFacade() {
+        var sc = EventMessagingKit.newStatechart("CHILD")
+                .defineState("CHILD", "PARENT")
+                .addTransition("PARENT", "ABORT", "ABORTED");
+        assertTrue(sc.trigger("ABORT"));
+        assertEquals("ABORTED", sc.currentState());
+
+        var saga = EventMessagingKit.newSagaChoreographyTracker();
+        saga.start("s1", List.of("A"), Instant.parse("2026-12-15T01:00:00Z"));
+        assertEquals(com.msp.msg.sagachoreo.SagaChoreographyTracker.Status.COMPLETED,
+                saga.recordEvent("s1", "A").status());
+
+        var wf = EventMessagingKit.newApprovalWorkflow(List.of(
+                new com.msp.msg.approval.ApprovalWorkflowChain.Stage("s1", java.util.Set.of("u1"), 1)));
+        assertEquals(com.msp.msg.approval.ApprovalWorkflowChain.WorkflowStatus.APPROVED, wf.approve("u1"));
+
+        var pm = EventMessagingKit.<String, String, String>newProcessManager(
+                (st, ev) -> new com.msp.msg.procmanager.ProcessManagerEngine.TransitionResult<>("END", List.of("CMD"), true));
+        pm.start("c1", "INIT");
+        assertEquals(List.of("CMD"), pm.handleEvent("c1", "GO"));
+
+        var sched = EventMessagingKit.<String>newTieredDelayScheduler(List.of(Duration.ofSeconds(5)));
+        Instant t0 = Instant.parse("2026-12-15T00:00:00Z");
+        sched.scheduleTier("m1", "x", 0, t0);
+        assertEquals(1, sched.drainDue(t0.plusSeconds(5)).size());
+    }
 }
