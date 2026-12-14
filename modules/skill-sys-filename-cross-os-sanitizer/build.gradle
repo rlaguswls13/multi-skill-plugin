@@ -1,0 +1,1 @@
+description = 'Cross-OS (Windows/Linux/macOS) safe filename sanitizer blocking reserved names, control chars and path traversal in pure Java 21'

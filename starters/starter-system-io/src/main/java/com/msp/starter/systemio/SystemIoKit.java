@@ -298,4 +298,46 @@ public final class SystemIoKit {
             throws IOException {
         return DuplicateFileFinder.scan(rootDirectories, options);
     }
+
+    // -------------------------------------------------------------------------
+    // 16. Gitignore Path Filter (Batch 4)
+    // -------------------------------------------------------------------------
+
+    public static com.msp.sys.gitignore.GitignorePathFilter parseGitignore(String content) {
+        return com.msp.sys.gitignore.GitignorePathFilter.parse(content);
+    }
+
+    // -------------------------------------------------------------------------
+    // 17. Parallel File Glob Walker (Batch 4)
+    // -------------------------------------------------------------------------
+
+    public static List<Path> walkGlobParallel(Path rootDir, String globPattern) throws IOException {
+        return com.msp.sys.globwalker.ParallelFileGlobWalker.walk(rootDir, globPattern);
+    }
+
+    // -------------------------------------------------------------------------
+    // 18. Cross-OS Filename Sanitizer (Batch 4)
+    // -------------------------------------------------------------------------
+
+    public static String sanitizeFilename(String rawFilename) {
+        return com.msp.sys.filenamesanitizer.CrossOsFilenameSanitizer.sanitize(rawFilename);
+    }
+
+    // -------------------------------------------------------------------------
+    // 19. Disk Quota Watcher (Batch 4)
+    // -------------------------------------------------------------------------
+
+    public static com.msp.sys.diskquota.DiskQuotaWatcher.QuotaReport inspectDiskQuota(
+            Path dir, long quotaBytes, double warningRatio, double criticalRatio) throws IOException {
+        return new com.msp.sys.diskquota.DiskQuotaWatcher(quotaBytes, warningRatio, criticalRatio).inspect(dir);
+    }
+
+    // -------------------------------------------------------------------------
+    // 20. Temp Workspace Reaper (Batch 4)
+    // -------------------------------------------------------------------------
+
+    public static com.msp.sys.tempreaper.TempWorkspaceReaper.ReapReport reapTempWorkspace(
+            Path root, java.time.Duration maxAge, boolean dryRun) throws IOException {
+        return new com.msp.sys.tempreaper.TempWorkspaceReaper().reap(root, maxAge, dryRun);
+    }
 }

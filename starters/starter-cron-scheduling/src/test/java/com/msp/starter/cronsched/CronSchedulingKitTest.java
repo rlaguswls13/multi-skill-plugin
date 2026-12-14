@@ -335,4 +335,22 @@ class CronSchedulingKitTest {
         assertEquals(2, onCall.fairnessSummary().get("sre-1").workingShifts());
         assertEquals(4, onCall.fairnessSummary().get("sre-2").workingShifts());
     }
+
+    @Test
+    void batch4TimeSkillsThroughFacade() {
+        var esc = CronSchedulingKit.escalationTimer(List.of(
+                new com.msp.time.escalation.EscalationPolicyTimer.EscalationTier(1, "l1", Duration.ofMinutes(5)),
+                new com.msp.time.escalation.EscalationPolicyTimer.EscalationTier(2, "l2", Duration.ofMinutes(10))
+        ));
+        Instant t0 = Instant.parse("2026-12-15T00:00:00Z");
+        assertEquals(2, esc.evaluate(t0, null, t0.plusSeconds(400)).currentLevel());
+
+        assertTrue(CronSchedulingKit.usFederalHolidays().isHoliday(LocalDate.of(2026, 7, 3)));
+        assertEquals("병오", CronSchedulingKit.ganjiOfYear(2026).koreanName());
+        assertEquals(26, CronSchedulingKit.koreanAge(LocalDate.of(2000, 6, 15), LocalDate.of(2026, 6, 15)).manAge());
+
+        var trial = CronSchedulingKit.trialGraceTracker(Duration.ofDays(14), Duration.ofDays(3));
+        assertEquals(com.msp.time.trialgrace.TrialGracePeriodTracker.Phase.GRACE_PERIOD,
+                trial.evaluate(t0, t0.plus(Duration.ofDays(15))).phase());
+    }
 }

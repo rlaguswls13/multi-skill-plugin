@@ -20,4 +20,10 @@ dependencies {
     api project(':modules:skill-time-interval-tree-overlap')
     api project(':modules:skill-time-free-busy-slot-finder')
     api project(':modules:skill-time-shift-rotation-roster')
+    // Batch 4
+    api project(':modules:skill-time-escalation-policy-timer')
+    api project(':modules:skill-time-holiday-global-rule-engine')
+    api project(':modules:skill-time-kr-sexagenary-ganji-calc')
+    api project(':modules:skill-time-age-kr-man-age-calculator')
+    api project(':modules:skill-time-trial-grace-period-tracker')
 }

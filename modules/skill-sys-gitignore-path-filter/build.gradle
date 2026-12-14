@@ -1,0 +1,1 @@
+description = 'Gitignore rule parser and path matcher supporting *, **, ?, negation (!), and directory rules in pure Java 21'

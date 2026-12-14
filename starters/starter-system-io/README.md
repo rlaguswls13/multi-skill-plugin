@@ -193,3 +193,13 @@ Each skill can also be built and dropped into any Java 21 project as a standalon
 .\gradlew.bat :modules:skill-sys-duplicate-file-finder:jar
 ```
 Built JAR artifacts are placed under `modules/<skill-name>/build/libs/<skill-name>-2.0.0.jar`.
+
+
+---
+
+## Batch 4 Extended Modules (16–20 — Total 20 Modules)
+- `skill-sys-gitignore-path-filter` (`com.msp.sys.gitignore`) — `.gitignore` rule parser & path matcher (`*`, `**`, `!`, `/`)
+- `skill-sys-file-glob-walker-parallel` (`com.msp.sys.globwalker`) — Virtual-Thread parallel directory glob walker
+- `skill-sys-filename-cross-os-sanitizer` (`com.msp.sys.filenamesanitizer`) — Cross-OS safe filename sanitizer (Windows reserved names, UTF-8 byte cap)
+- `skill-sys-disk-quota-watcher` (`com.msp.sys.diskquota`) — Directory tree disk usage quota watcher (`OK`/`WARNING`/`CRITICAL`)
+- `skill-sys-temp-workspace-reaper` (`com.msp.sys.tempreaper`) — TTL-based expired temporary workspace reaper with dry-run
