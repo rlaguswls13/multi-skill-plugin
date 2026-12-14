@@ -1,0 +1,1 @@
+description = 'Prometheus-compatible cumulative histogram bucket aggregator with text exposition output in pure Java 21'

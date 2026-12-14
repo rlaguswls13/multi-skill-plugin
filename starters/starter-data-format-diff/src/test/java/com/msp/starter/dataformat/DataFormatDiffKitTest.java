@@ -429,4 +429,15 @@ class DataFormatDiffKitTest {
         Map<String, Object> app = (Map<String, Object>) parsed.get("app");
         assertEquals(List.of("core", "prod"), app.get("tags"));
     }
+
+    @Test
+    void batch4DataFormatSkillsThroughFacade() {
+        assertEquals("<r a=\"1\" b=\"2\"><e></e></r>", DataFormatDiffKit.canonicalizeXml("<r b=\"2\" a=\"1\"><e/></r>"));
+        assertEquals("ok", DataFormatDiffKit.xmlXpath("<r><v>ok</v></r>").evalString("/r/v"));
+        assertEquals("r", DataFormatDiffKit.parseSafeXmlDom("<r/>").getDocumentElement().getTagName());
+        assertEquals("{\"a\":\"1\"}", DataFormatDiffKit.xmlToJson("<a>1</a>"));
+
+        String props = DataFormatDiffKit.encodeUnicodeProperties(Map.of("k", "한글"), true);
+        assertEquals("한글", DataFormatDiffKit.decodeUnicodeProperties(props).get("k"));
+    }
 }

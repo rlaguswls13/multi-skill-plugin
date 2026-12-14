@@ -284,4 +284,38 @@ public final class DataFormatDiffKit {
     public static String toYamlWithComments(Object value, List<YamlComment> comments) {
         return YamlJsonConverter.toYamlWithComments(value, comments);
     }
+
+    // --- 16. XML Canonicalization C14N Lite (Batch 4) ---
+
+    public static String canonicalizeXml(String xml) {
+        return com.msp.fmt.xmlc14n.XmlCanonicalizerLite.canonicalize(xml);
+    }
+
+    // --- 17. XML XPath Lite Evaluator (Batch 4) ---
+
+    public static com.msp.fmt.xmlxpath.XmlXpathLiteEvaluator xmlXpath(String xml) {
+        return com.msp.fmt.xmlxpath.XmlXpathLiteEvaluator.ofXml(xml);
+    }
+
+    // --- 18. XXE-Safe XML Factory (Batch 4) ---
+
+    public static org.w3c.dom.Document parseSafeXmlDom(String xml) {
+        return com.msp.fmt.xmlxxe.XxeSafeXmlFactory.parseSafeDom(xml);
+    }
+
+    // --- 19. XML to JSON Converter (Batch 4) ---
+
+    public static String xmlToJson(String xml) {
+        return com.msp.fmt.xmltojson.XmlToJsonConverter.toJson(xml);
+    }
+
+    // --- 20. Unicode Escaped .properties Codec (Batch 4) ---
+
+    public static String encodeUnicodeProperties(Map<String, String> entries, boolean escapeNonAscii) {
+        return com.msp.fmt.propsunicode.UnicodePropertiesCodec.encode(entries, escapeNonAscii);
+    }
+
+    public static Map<String, String> decodeUnicodeProperties(String propertiesText) {
+        return com.msp.fmt.propsunicode.UnicodePropertiesCodec.decode(propertiesText);
+    }
 }

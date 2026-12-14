@@ -1,0 +1,1 @@
+description = 'Ordered Java .properties codec with \\uXXXX Unicode escaping and unescaping in pure Java 21'

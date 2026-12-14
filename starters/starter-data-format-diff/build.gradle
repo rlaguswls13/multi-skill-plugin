@@ -23,4 +23,10 @@ dependencies {
     api project(':modules:skill-fmt-json-depth-size-bomb-guard')
     api project(':modules:skill-fmt-yaml-multi-doc-splitter')
     api project(':modules:skill-fmt-yaml-json-bidirectional')
+    // Batch 4
+    api project(':modules:skill-fmt-xml-canonical-c14n-lite')
+    api project(':modules:skill-fmt-xml-xpath-lite-evaluator')
+    api project(':modules:skill-fmt-xml-xxe-safe-factory')
+    api project(':modules:skill-fmt-xml-to-json-converter')
+    api project(':modules:skill-fmt-properties-unicode-escaped')
 }

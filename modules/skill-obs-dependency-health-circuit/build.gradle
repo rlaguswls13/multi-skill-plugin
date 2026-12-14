@@ -1,0 +1,1 @@
+description = 'Dependency health circuit state machine (HEALTHY/DEGRADED/UNHEALTHY) tracking consecutive failures and recoveries in pure Java 21'

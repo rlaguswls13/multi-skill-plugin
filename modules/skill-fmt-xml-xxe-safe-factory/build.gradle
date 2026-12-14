@@ -1,0 +1,1 @@
+description = 'OWASP XXE-hardened XML parser factories (DOM, SAX, StAX, Transformer) in pure Java 21'

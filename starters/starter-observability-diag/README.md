@@ -157,3 +157,13 @@ Each skill can also be built and dropped into any Java 21 project as a standalon
 .\gradlew.bat :modules:skill-obs-stacktrace-root-cause-compact:jar
 ```
 Built JAR artifacts are placed under `modules/<skill-name>/build/libs/<skill-name>-2.0.0.jar`.
+
+
+---
+
+## Batch 4 Extended Modules (16–20 — Total 20 Modules)
+- `skill-obs-health-readiness-liveness` (`com.msp.obs.k8shealth`) — Kubernetes `/healthz` Liveness & `/readyz` Readiness probe registry
+- `skill-obs-dependency-health-circuit` (`com.msp.obs.dephealth`) — Dependency health state machine (`HEALTHY`/`DEGRADED`/`UNHEALTHY`)
+- `skill-obs-golden-signals-aggregator` (`com.msp.obs.goldensignals`) — SRE Four Golden Signals (Latency/Traffic/Errors/Saturation) aggregator
+- `skill-obs-red-method-endpoint-tracker` (`com.msp.obs.redtracker`) — Per-endpoint RED (Rate, Errors, Duration) tracker
+- `skill-obs-histogram-bucket-aggregator` (`com.msp.obs.histbucket`) — Prometheus cumulative histogram bucket aggregator & text formatter
