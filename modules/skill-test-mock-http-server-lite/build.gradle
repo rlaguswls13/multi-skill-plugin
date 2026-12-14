@@ -1,0 +1,1 @@
+description = 'Declarative in-memory mock HTTP server backed by com.sun.net.httpserver in pure Java 21'

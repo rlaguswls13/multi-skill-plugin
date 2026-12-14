@@ -11,9 +11,14 @@ import com.msp.cloud.k8sqty.K8sQuantity;
 import com.msp.cloud.k8sselector.LabelSelector;
 import com.msp.cloud.killswitch.KillSwitchRegistry;
 import com.msp.cloud.layeredconfig.LayeredConfig;
+import com.msp.cloud.leaderelection.LeaderElectionManager;
 import com.msp.cloud.rollout.GradualRolloutHasher;
 import com.msp.cloud.rollout.HashAlgorithm;
 import com.msp.cloud.secretresolver.SecretPlaceholderResolver;
+import com.msp.cloud.serviceregistry.InMemoryServiceRegistry;
+import com.msp.cloud.swim.SwimClusterMembership;
+import com.msp.cloud.tenantcontext.TenantContextResolver;
+import com.msp.cloud.tenantquota.TenantQuotaEnforcer;
 
 import java.time.Clock;
 import java.time.Duration;
@@ -194,5 +199,58 @@ public final class CloudConfigKit {
 
     public static SecretPlaceholderResolver.Builder secretResolverBuilder() {
         return SecretPlaceholderResolver.builder();
+    }
+
+    // -------------------------------------------------------------------------
+    // 11. In-Memory Service Registry (Batch 3)
+    // -------------------------------------------------------------------------
+
+    public static InMemoryServiceRegistry newServiceRegistry() {
+        return new InMemoryServiceRegistry();
+    }
+
+    public static InMemoryServiceRegistry newServiceRegistry(Clock clock) {
+        return new InMemoryServiceRegistry(clock);
+    }
+
+    // -------------------------------------------------------------------------
+    // 12. CAS Lease Leader Election Manager (Batch 3)
+    // -------------------------------------------------------------------------
+
+    public static LeaderElectionManager newLeaderElectionManager() {
+        return new LeaderElectionManager();
+    }
+
+    public static LeaderElectionManager newLeaderElectionManager(LeaderElectionManager.LeaseStore store, Clock clock) {
+        return new LeaderElectionManager(store, clock);
+    }
+
+    // -------------------------------------------------------------------------
+    // 13. SWIM Gossip Cluster Membership (Batch 3)
+    // -------------------------------------------------------------------------
+
+    public static SwimClusterMembership newSwimMembership(String localNodeId, String localAddress,
+                                                          Duration suspicionTimeout, Clock clock) {
+        return new SwimClusterMembership(localNodeId, localAddress, suspicionTimeout, clock);
+    }
+
+    // -------------------------------------------------------------------------
+    // 14. Multi-Tenant Context Resolver (Batch 3)
+    // -------------------------------------------------------------------------
+
+    public static TenantContextResolver.Builder tenantResolverBuilder() {
+        return TenantContextResolver.builder();
+    }
+
+    // -------------------------------------------------------------------------
+    // 15. Per-Tenant Quota Enforcer (Batch 3)
+    // -------------------------------------------------------------------------
+
+    public static TenantQuotaEnforcer newTenantQuotaEnforcer(TenantQuotaEnforcer.QuotaPolicy defaultPolicy) {
+        return new TenantQuotaEnforcer(defaultPolicy);
+    }
+
+    public static TenantQuotaEnforcer newTenantQuotaEnforcer(TenantQuotaEnforcer.QuotaPolicy defaultPolicy, Clock clock) {
+        return new TenantQuotaEnforcer(defaultPolicy, clock);
     }
 }

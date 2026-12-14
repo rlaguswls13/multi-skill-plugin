@@ -1,0 +1,1 @@
+description = 'Multi-tenant context resolver from HTTP header, Host subdomain, and JWT claim with AutoCloseable ThreadLocal scope in pure Java 21'

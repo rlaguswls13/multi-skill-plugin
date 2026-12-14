@@ -2,7 +2,7 @@ plugins {
     id 'java-library'
 }
 
-description = 'Cloud Native, Configuration, Feature Flags & Deployment Starter Bundle: Feature Flag Engine, Layered Dynamic Config, AWS ARN Parser/Builder, K8s Resource Quantity Parser, K8s Label Selector Evaluator, Gradual Rollout Hasher, Kill-Switch Registry, Config Hot-Reload Bus, Config Schema Validator, and Secret Placeholder Resolver'
+description = 'Cloud Native, Configuration, Feature Flags & Deployment Starter Bundle (15 modules): Feature Flag Engine, Layered Dynamic Config, AWS ARN Parser/Builder, K8s Resource Quantity Parser, K8s Label Selector Evaluator, Gradual Rollout Hasher, Kill-Switch Registry, Config Hot-Reload Bus, Config Schema Validator, Secret Placeholder Resolver, In-Memory Service Registry, CAS Leader Election Lease, SWIM Gossip Membership, Multi-Tenant Context Resolver, and Tenant Quota Enforcer'
 
 dependencies {
     api project(':modules:skill-cloud-feature-flag-engine')
@@ -15,4 +15,9 @@ dependencies {
     api project(':modules:skill-cloud-config-hot-reload-bus')
     api project(':modules:skill-cloud-config-schema-validator')
     api project(':modules:skill-cloud-secret-placeholder-resolver')
+    api project(':modules:skill-cloud-service-registry-inmem')
+    api project(':modules:skill-cloud-leader-election-lease')
+    api project(':modules:skill-cloud-cluster-gossip-swim-lite')
+    api project(':modules:skill-cloud-tenant-context-resolver')
+    api project(':modules:skill-cloud-tenant-quota-enforcer')
 }

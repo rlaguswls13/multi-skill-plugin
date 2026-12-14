@@ -1,0 +1,1 @@
+description = 'In-memory mock DNS resolver stub with A/AAAA/CNAME/TXT/MX records, wildcards, latency and fault injection in pure Java 21'
