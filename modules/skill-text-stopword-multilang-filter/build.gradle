@@ -1,0 +1,4 @@
+plugins {
+    id 'java-library'
+}
+description = 'Pure Java 21 Multilingual (Korean/English) Stopword Filter & Token Normalizer'

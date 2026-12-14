@@ -26,4 +26,10 @@ dependencies {
     api project(':modules:skill-text-manacher-palindrome-finder')
     api project(':modules:skill-text-symspell-fast-typo-corrector')
     api project(':modules:skill-text-double-array-trie-compact')
+    // Batch 5
+    api project(':modules:skill-text-ternary-search-tree-dict')
+    api project(':modules:skill-text-dawg-minimal-automaton')
+    api project(':modules:skill-text-porter-stemmer-english')
+    api project(':modules:skill-text-stopword-multilang-filter')
+    api project(':modules:skill-text-tfidf-document-vectorizer')
 }

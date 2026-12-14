@@ -26,4 +26,10 @@ dependencies {
     api project(':modules:skill-bin-avro-zigzag-binary-lite')
     api project(':modules:skill-bin-bson-document-codec-lite')
     api project(':modules:skill-bin-ubjson-binary-codec')
+    // Batch 5
+    api project(':modules:skill-bin-smile-binary-json-lite')
+    api project(':modules:skill-bin-netstring-djb-codec')
+    api project(':modules:skill-bin-slip-rfc1055-frame-codec')
+    api project(':modules:skill-bin-length-prefixed-frame-codec')
+    api project(':modules:skill-bin-bit-reader-writer-stream')
 }

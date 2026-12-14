@@ -310,4 +310,29 @@ public final class TextSearchKit {
     public static com.msp.text.datrie.DoubleArrayTrie buildDoubleArrayTrie(List<String> words) {
         return com.msp.text.datrie.DoubleArrayTrie.build(words);
     }
+
+    // 21. Ternary Search Tree Dictionary (Batch 5)
+    public static <V> com.msp.text.tst.TernarySearchTreeDict<V> newTernarySearchTree() {
+        return new com.msp.text.tst.TernarySearchTreeDict<>();
+    }
+
+    // 22. Minimal DAWG Automaton (Batch 5)
+    public static com.msp.text.dawg.DawgMinimalAutomaton buildDawg(java.util.Collection<String> words) {
+        return com.msp.text.dawg.DawgMinimalAutomaton.fromWords(words);
+    }
+
+    // 23. English Porter Stemmer (Batch 5)
+    public static String stemEnglish(String word) {
+        return com.msp.text.stemmer.PorterStemmerEnglish.stem(word);
+    }
+
+    // 24. Multilingual Stopword Filter (Batch 5)
+    public static List<String> filterStopwordsEnKo(String text) {
+        return com.msp.text.stopword.MultilangStopwordFilter.defaultEnKo(List.of()).tokenizeAndFilter(text);
+    }
+
+    // 25. TF-IDF Document Vectorizer (Batch 5)
+    public static com.msp.text.tfidf.TfIdfVectorizer newTfIdfVectorizer() {
+        return new com.msp.text.tfidf.TfIdfVectorizer();
+    }
 }

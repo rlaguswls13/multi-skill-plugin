@@ -1,0 +1,4 @@
+plugins {
+    id 'java-library'
+}
+description = 'Pure Java 21 Length-Prefixed (2/4-Byte Big-Endian) TCP Stream Frame Codec'

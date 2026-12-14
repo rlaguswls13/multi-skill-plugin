@@ -1,0 +1,4 @@
+plugins {
+    id 'java-library'
+}
+description = 'Pure Java 21 Ternary Search Tree (TST) Memory-Efficient Dictionary & Prefix Autocomplete'

@@ -323,4 +323,23 @@ class BinaryCodecKitTest {
         byte[] ubj = BinaryCodecKit.ubjsonEncode(java.util.List.of(1, "x", true));
         assertEquals(java.util.List.of(1, "x", true), BinaryCodecKit.ubjsonDecode(ubj));
     }
+
+    @Test
+    void batch5BinarySkillsThroughFacade() {
+        byte[] smile = BinaryCodecKit.smileEncode(java.util.Map.of("k", "v"));
+        assertEquals("v", BinaryCodecKit.smileDecode(smile).get("k"));
+
+        byte[] ns = BinaryCodecKit.netstringEncode("hi".getBytes());
+        assertEquals("hi", new String(BinaryCodecKit.netstringDecodeAll(ns).get(0)));
+
+        byte[] slip = BinaryCodecKit.slipEncode(new byte[]{1, (byte) 0xC0, 2});
+        assertArrayEquals(new byte[]{1, (byte) 0xC0, 2}, BinaryCodecKit.slipDecode(slip));
+
+        var lfc = BinaryCodecKit.lengthPrefixedCodec(4, 1024);
+        assertEquals(1, lfc.decodeAll(lfc.encode("abc".getBytes())).size());
+
+        var bw = BinaryCodecKit.bitWriter();
+        bw.writeBits(0b1101, 4);
+        assertEquals(0b1101L, BinaryCodecKit.bitReader(bw.toByteArray()).readBits(4));
+    }
 }
