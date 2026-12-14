@@ -1,11 +1,16 @@
 package com.msp.starter.testingchaos;
 
+import com.msp.test.awaitility.AwaitilityGuard;
 import com.msp.test.chaosmonkey.ChaosMonkey;
 import com.msp.test.clockdriver.TimeTravelClock;
 import com.msp.test.ephemeralport.EphemeralPortAllocator;
 import com.msp.test.fuzzmutator.ByteFuzzMutator;
+import com.msp.test.httprecorder.HttpVcrRecorder;
 import com.msp.test.jsonsnapshot.JsonSnapshotVerifier;
 import com.msp.test.krfaker.KoreanFaker;
+import com.msp.test.mockdns.MockDnsResolver;
+import com.msp.test.mockhttp.MockHttpServer;
+import com.msp.test.mocksmtp.MockSmtpServer;
 import com.msp.test.pairwise.PairwiseGenerator;
 import com.msp.test.pairwise.ParameterFactor;
 import com.msp.test.pairwise.TestCase;
@@ -13,11 +18,13 @@ import com.msp.test.propcheck.PropertyTester;
 import com.msp.test.seededfaker.SeededFaker;
 import com.msp.test.softassert.SoftAssertions;
 
+import java.io.IOException;
 import java.time.Instant;
 import java.time.ZoneId;
 import java.util.List;
 import java.util.Map;
 import java.util.function.Consumer;
+import java.util.function.Function;
 
 /**
  * Unified Facade Kit for {@code starter-testing-chaos} (Group G19 — Testing, Chaos &amp; QA Engineering).
@@ -174,5 +181,49 @@ public final class TestingChaosKit {
 
     public static JsonSnapshotVerifier.Builder jsonSnapshotVerifierBuilder() {
         return JsonSnapshotVerifier.builder();
+    }
+
+    // --- 11. HTTP VCR Recorder (Batch 3) ---
+
+    public static HttpVcrRecorder httpVcrRecorder(
+            Function<HttpVcrRecorder.HttpExchangeRequest, HttpVcrRecorder.HttpExchangeResponse> upstream) {
+        return HttpVcrRecorder.recorder(upstream);
+    }
+
+    public static HttpVcrRecorder httpVcrReplayer(List<HttpVcrRecorder.RecordedInteraction> cassette) {
+        return HttpVcrRecorder.replayer(cassette);
+    }
+
+    public static HttpVcrRecorder httpVcrAuto(
+            Function<HttpVcrRecorder.HttpExchangeRequest, HttpVcrRecorder.HttpExchangeResponse> upstream) {
+        return HttpVcrRecorder.auto(upstream);
+    }
+
+    // --- 12. Mock HTTP Server Lite (Batch 3) ---
+
+    public static MockHttpServer startMockHttpServer() throws IOException {
+        return MockHttpServer.start();
+    }
+
+    // --- 13. Mock SMTP Inbox Sink (Batch 3) ---
+
+    public static MockSmtpServer startMockSmtpServer() throws IOException {
+        return MockSmtpServer.start();
+    }
+
+    // --- 14. Mock DNS Resolver Stub (Batch 3) ---
+
+    public static MockDnsResolver mockDnsResolver() {
+        return new MockDnsResolver();
+    }
+
+    // --- 15. Awaitility Polling Guard (Batch 3) ---
+
+    public static AwaitilityGuard awaitCondition() {
+        return AwaitilityGuard.await();
+    }
+
+    public static AwaitilityGuard awaitCondition(String alias) {
+        return AwaitilityGuard.await(alias);
     }
 }

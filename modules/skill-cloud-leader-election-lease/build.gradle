@@ -1,0 +1,1 @@
+description = 'CAS lease-based distributed leader election state machine with monotonic fencing tokens in pure Java 21'

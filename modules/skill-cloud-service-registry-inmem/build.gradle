@@ -1,0 +1,1 @@
+description = 'Lightweight in-memory service registry with heartbeat TTL expiration, metadata filtering and change listeners in pure Java 21'

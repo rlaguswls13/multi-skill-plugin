@@ -1,0 +1,1 @@
+description = 'Per-tenant concurrent request, storage byte cap, and daily API call quota enforcer in pure Java 21'

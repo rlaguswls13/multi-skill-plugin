@@ -1,0 +1,1 @@
+description = 'SWIM-style cluster membership protocol core (Alive/Suspect/Dead, incarnation numbers, gossip merge) in pure Java 21'

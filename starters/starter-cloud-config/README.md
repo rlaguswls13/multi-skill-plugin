@@ -2,9 +2,9 @@
 
 > **Cloud Native, Configuration, Feature Flags & Deployment Starter Bundle — Feature Flag Engine, Layered Dynamic Config, AWS ARN Parser/Builder, Kubernetes Resource Quantity Parser, and Kubernetes Label Selector Evaluator**
 
-Zero-dependency Java 21 domain starter aggregating 10 single-purpose cloud-native & deployment modules behind the unified `CloudConfigKit` facade.
+Zero-dependency Java 21 domain starter aggregating 15 single-purpose cloud-native, cluster membership, multi-tenant & deployment modules behind the unified `CloudConfigKit` facade.
 
-## Included Modules (Batch 1 + Batch 2)
+## Included Modules (Batch 1 + Batch 2 + Batch 3)
 ### Batch 1
 - `skill-cloud-feature-flag-engine` — Local feature flag evaluation engine with kill-switches, user/tenant allow & deny lists, attribute targeting rules, and deterministic SHA-256 percentage rollouts (`0..100%`)
 - `skill-cloud-dynamic-config-layered` — Multi-layer priority configuration resolver (`DEFAULT < FILE < ENV < OVERRIDE`) with typed getters (`String`, `int`, `long`, `double`, `boolean`, `Duration`), provenance tracking, and fail-fast required key validation
@@ -18,6 +18,13 @@ Zero-dependency Java 21 domain starter aggregating 10 single-purpose cloud-nativ
 - `skill-cloud-config-hot-reload-bus` — In-memory config snapshot diff (`ADDED`, `MODIFIED`, `REMOVED`) and key-prefix filtered hot-reload event bus
 - `skill-cloud-config-schema-validator` — Fail-fast startup configuration schema validator (`STRING`, `INT`, `LONG`, `BOOLEAN`, `URL`, `DURATION`), numeric min/max bounds, allowed enum values, and full aggregated violation reports
 - `skill-cloud-secret-placeholder-resolver` — Multi-source secret placeholder resolver (`${env:KEY}`, `${env:KEY:-default}`, `${file:/path}`, `${map:KEY}`) with cycle detection and `STRICT`/`LENIENT` modes
+
+### Batch 3 (Service Discovery, Leader Election, SWIM Gossip & Multi-Tenancy)
+- `skill-cloud-service-registry-inmem` — Heartbeat TTL service registry with tag/metadata filtering & lifecycle change listeners
+- `skill-cloud-leader-election-lease` — CAS lease-based distributed leader election state machine with monotonic fencing tokens
+- `skill-cloud-cluster-gossip-swim-lite` — SWIM cluster membership protocol core (`ALIVE`/`SUSPECT`/`DEAD`, incarnation refutation, gossip merge)
+- `skill-cloud-tenant-context-resolver` — Priority-ordered multi-tenant resolver (Header / Subdomain / JWT claim) with `AutoCloseable` `ThreadLocal` scope
+- `skill-cloud-tenant-quota-enforcer` — Per-tenant concurrent request permits, storage byte cap & UTC daily API quota enforcer
 
 ## Gradle Dependency
 ```groovy

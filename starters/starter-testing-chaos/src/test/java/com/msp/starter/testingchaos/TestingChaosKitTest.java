@@ -264,6 +264,45 @@ class TestingChaosKitTest {
         assertFalse(verified.updated());
     }
 
+    // --- Batch 3 Integration Tests ---
+
+    @Test
+    void httpVcrRecorderViaFacadeRecordsAndReplays() {
+        var recorder = TestingChaosKit.httpVcrRecorder(req ->
+                com.msp.test.httprecorder.HttpVcrRecorder.HttpExchangeResponse.of(200, "vcr:" + req.uri()));
+        var req = com.msp.test.httprecorder.HttpVcrRecorder.HttpExchangeRequest.of("GET", "/v3/status");
+        assertEquals("vcr:/v3/status", recorder.execute(req).body());
+
+        var replayer = TestingChaosKit.httpVcrReplayer(recorder.interactions());
+        assertEquals("vcr:/v3/status", replayer.execute(req).body());
+    }
+
+    @Test
+    void mockHttpAndSmtpAndDnsAndAwaitViaFacade() throws Exception {
+        try (var http = TestingChaosKit.startMockHttpServer();
+             var smtp = TestingChaosKit.startMockSmtpServer()) {
+            http.when("GET", "/ready").respondJson(200, "{\"ready\":true}");
+            var client = java.net.http.HttpClient.newHttpClient();
+            var resp = client.send(
+                    java.net.http.HttpRequest.newBuilder(http.uri("/ready")).GET().build(),
+                    java.net.http.HttpResponse.BodyHandlers.ofString());
+            assertEquals(200, resp.statusCode());
+            assertTrue(smtp.port() > 0);
+        }
+
+        var dns = TestingChaosKit.mockDnsResolver().addA("api.test.local", "127.0.0.1");
+        assertEquals(List.of("127.0.0.1"), dns.resolveA("api.test.local"));
+
+        java.util.concurrent.atomic.AtomicInteger ticks = new java.util.concurrent.atomic.AtomicInteger();
+        java.util.concurrent.atomic.AtomicLong fakeNanos = new java.util.concurrent.atomic.AtomicLong();
+        TestingChaosKit.awaitCondition("batch3-ready")
+                .atMost(Duration.ofMillis(100))
+                .pollInterval(Duration.ofMillis(10))
+                .withClockAndSleeper(fakeNanos::get, d -> fakeNanos.addAndGet(d.toNanos()))
+                .until(() -> ticks.incrementAndGet() >= 3);
+        assertEquals(3, ticks.get());
+    }
+
     private static boolean runSafely(ChaosMonkey monkey) {
         try {
             monkey.maybeFault();

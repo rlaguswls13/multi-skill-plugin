@@ -1,8 +1,8 @@
 # 🧪 starter-testing-chaos
 
-> **Testing, Chaos & QA Engineering Starter Bundle (10 modules) — Batch 1 + Batch 2**
+> **Testing, Chaos & QA Engineering Starter Bundle (15 modules) — Batch 1 + Batch 2 + Batch 3**
 
-Zero-dependency Java 21 domain starter aggregating 10 single-purpose testing, fuzzing, synthetic data, snapshot verification, and chaos engineering modules behind the unified `TestingChaosKit` facade.
+Zero-dependency Java 21 domain starter aggregating 15 single-purpose testing, fuzzing, synthetic data, snapshot verification, mock server, and chaos engineering modules behind the unified `TestingChaosKit` facade.
 
 ## Included Modules
 
@@ -19,6 +19,13 @@ Zero-dependency Java 21 domain starter aggregating 10 single-purpose testing, fu
 - `skill-test-kr-faker-realistic-data` — Seeded Korean realistic data generator (`KoreanFaker`) for Hangul full names, `010-XXXX-XXXX` phone numbers, 5-digit postal codes, Seoul/Busan/Gyeonggi road addresses, NTS-checksum-valid BRNs (`XXX-XX-XXXXX`), and company names
 - `skill-test-deterministic-seeded-faker` — Deterministic global test data factory (`SeededFaker`) for RFC 4122 v4 UUIDs, emails, usernames, IPv4 addresses, dates, and weighted enum choices
 - `skill-test-json-snapshot-verifier` — Golden-file JSON snapshot verifier (`JsonSnapshotVerifier`) with key-order-insensitive matching, dynamic ignored fields (`timestamp`, `requestId`), update-snapshot mode, and structured diff reports
+
+### Batch 3 (HTTP VCR, Mock HTTP/SMTP/DNS Servers & Async Polling)
+- `skill-test-contract-http-recorder` — HTTP request/response JSON cassette (VCR) recorder & deterministic replayer (`RECORD`, `REPLAY`, `AUTO`)
+- `skill-test-mock-http-server-lite` — Declarative `com.sun.net.httpserver` loopback mock HTTP server with latency injection & request journal
+- `skill-test-mock-smtp-inbox-sink` — Lightweight RFC 5321 loopback in-memory SMTP sink capturing emails for assertions
+- `skill-test-mock-dns-resolver-stub` — In-memory DNS resolver stub (A/AAAA/CNAME/TXT/MX, wildcards, latency & fault injection)
+- `skill-test-awaitility-polling-guard` — Fluent async polling & exponential-backoff assertion guard (`AwaitilityGuard`)
 
 ## Gradle Dependency
 ```groovy

@@ -265,4 +265,43 @@ class CloudConfigKitTest {
         bus.publish(tuned);
         assertEquals(List.of("32"), updatedPools);
     }
+
+    // --- Batch 3 Integration Tests ---
+
+    @Test
+    void serviceRegistryAndLeaderElectionAndSwimViaFacade() {
+        Clock fixed = Clock.fixed(Instant.parse("2026-12-13T00:00:00Z"), ZoneOffset.UTC);
+
+        var registry = CloudConfigKit.newServiceRegistry(fixed);
+        registry.register("orders", "ord-1", "10.0.0.1", 8080, java.util.Set.of("v3"), Map.of("zone", "kr"), Duration.ofSeconds(30));
+        assertEquals(1, registry.discover("orders", java.util.Set.of("v3"), Map.of("zone", "kr")).size());
+
+        var leaderMgr = CloudConfigKit.newLeaderElectionManager(
+                new com.msp.cloud.leaderelection.LeaderElectionManager.InMemoryLeaseStore(), fixed);
+        var lease = leaderMgr.tryAcquire("reconciler", "node-1", Duration.ofSeconds(20)).orElseThrow();
+        assertTrue(leaderMgr.isValidFencingToken("reconciler", lease.fencingToken()));
+
+        var swim = CloudConfigKit.newSwimMembership("node-1", "10.0.0.1:7946", Duration.ofSeconds(10), fixed);
+        swim.join("node-2", "10.0.0.2:7946");
+        assertEquals(2, swim.aliveMembers().size());
+    }
+
+    @Test
+    void tenantContextAndQuotaEnforcerViaFacade() {
+        var resolver = CloudConfigKit.tenantResolverBuilder().baseDomain("cloud.io").build();
+        var resolved = resolver.resolve(
+                com.msp.cloud.tenantcontext.TenantContextResolver.RequestInput.of(Map.of(), "acme.cloud.io", null)
+        ).orElseThrow();
+        assertEquals("acme", resolved.tenantId());
+
+        var enforcer = CloudConfigKit.newTenantQuotaEnforcer(
+                new com.msp.cloud.tenantquota.TenantQuotaEnforcer.QuotaPolicy(2, 1024, 10));
+        try (var scope = com.msp.cloud.tenantcontext.TenantContextResolver.TenantContext.open(resolved.tenantId());
+             var permit = enforcer.tryAcquireRequest(resolved.tenantId()).orElseThrow()) {
+            assertEquals("acme", com.msp.cloud.tenantcontext.TenantContextResolver.TenantContext.current().orElseThrow());
+            assertTrue(enforcer.tryAllocateStorage("acme", 512));
+            assertEquals(1, enforcer.usageSnapshot("acme").activeRequests());
+        }
+        assertEquals(0, enforcer.usageSnapshot("acme").activeRequests());
+    }
 }
