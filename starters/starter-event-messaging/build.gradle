@@ -25,4 +25,10 @@ dependencies {
     api project(':modules:skill-msg-partition-key-hash-assigner')
     api project(':modules:skill-msg-consumer-group-rebalancer')
     api project(':modules:skill-msg-transactional-inbox-poller')
+    // Batch 5
+    api project(':modules:skill-msg-hierarchical-statechart')
+    api project(':modules:skill-msg-saga-choreography-tracker')
+    api project(':modules:skill-msg-approval-workflow-chain')
+    api project(':modules:skill-msg-long-running-process-manager')
+    api project(':modules:skill-msg-delay-queue-tiered-scheduler')
 }

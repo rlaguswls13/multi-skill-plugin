@@ -1,0 +1,4 @@
+plugins {
+    id 'java-library'
+}
+description = 'Pure Java 21 Hierarchical Statechart (Parent-Child State Inheritance) Engine'

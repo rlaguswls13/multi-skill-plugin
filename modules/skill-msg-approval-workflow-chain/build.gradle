@@ -1,0 +1,4 @@
+plugins {
+    id 'java-library'
+}
+description = 'Pure Java 21 Multi-Stage Sequential & Quorum Approval Workflow Chain Engine'

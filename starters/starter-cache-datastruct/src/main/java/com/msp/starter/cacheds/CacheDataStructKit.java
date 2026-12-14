@@ -300,4 +300,34 @@ public final class CacheDataStructKit {
     public static <K, V> TtlJitterCache<K, V> newTtlJitterCache(Duration baseTtl, double jitterRatio) {
         return new TtlJitterCache<>(baseTtl, jitterRatio);
     }
+
+    // --- 21. Timing Wheel Expiring Map (Batch 5) ---
+
+    public static <K, V> com.msp.cache.timingwheel.TimingWheelExpiringMap<K, V> newTimingWheelMap(int wheelSize) {
+        return new com.msp.cache.timingwheel.TimingWheelExpiringMap<>(wheelSize);
+    }
+
+    // --- 22. Soft/Weak Reference Cache (Batch 5) ---
+
+    public static <K, V> com.msp.cache.refpool.SoftWeakReferenceCache<K, V> newSoftReferenceCache() {
+        return new com.msp.cache.refpool.SoftWeakReferenceCache<>(com.msp.cache.refpool.SoftWeakReferenceCache.Strength.SOFT);
+    }
+
+    // --- 23. In-Memory B+Tree (Batch 5) ---
+
+    public static <K extends Comparable<K>, V> com.msp.ds.bplustree.InMemoryBPlusTree<K, V> newBPlusTree(int order) {
+        return new com.msp.ds.bplustree.InMemoryBPlusTree<>(order);
+    }
+
+    // --- 24. Ordered SkipList (Batch 5) ---
+
+    public static <K extends Comparable<K>, V> com.msp.ds.skiplist.OrderedSkipList<K, V> newOrderedSkipList(java.util.Random rng) {
+        return new com.msp.ds.skiplist.OrderedSkipList<>(rng);
+    }
+
+    // --- 25. Randomized Treap (Batch 5) ---
+
+    public static <K extends Comparable<K>> com.msp.ds.treap.RandomizedTreap<K> newRandomizedTreap(java.util.Random rng) {
+        return new com.msp.ds.treap.RandomizedTreap<>(rng);
+    }
 }

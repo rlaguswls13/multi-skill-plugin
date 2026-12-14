@@ -221,3 +221,16 @@ Optional<String> user = neg.get("user:999999", key -> findUserInDb(key));
 | 18 | `skill-cache-prefix-trie-invalidation` | `PrefixTrieInvalidationCache` | Prefix-trie indexed cache for hierarchical namespace prefix invalidation |
 | 19 | `skill-cache-weight-byte-bounded` | `WeightBoundedCache` | Byte/weight-bounded LRU cache enforcing strict memory budgets |
 | 20 | `skill-cache-ttl-jitter-avalanche-guard` | `TtlJitterCache` | Cache avalanche guard with randomized bounded TTL jitter |
+
+
+---
+
+## Batch 5 확장 모듈 (+5개 → 총 25모듈 통합)
+
+| # | 모듈명 | 핵심 클래스 | 주요 기능 |
+| :---: | --- | --- | --- |
+| 21 | `skill-cache-expiring-map-timing-wheel` | `TimingWheelExpiringMap` | 해시드 타이밍 휠 기반 O(1) 만료 맵 |
+| 22 | `skill-cache-soft-weak-reference-pool` | `SoftWeakReferenceCache` | GC 반응형 Soft/Weak Reference + ReferenceQueue 캐시 |
+| 23 | `skill-ds-bplus-tree-in-memory` | `InMemoryBPlusTree` | 리프 연결 범위 검색 지원 인메모리 B+Tree |
+| 24 | `skill-ds-skiplist-concurrent-ordered` | `OrderedSkipList` | 확률적 레벨 정렬 SkipList |
+| 25 | `skill-ds-treap-randomized-bst` | `RandomizedTreap` | 랜덤 우선순위 균형 이진 탐색 트리(Treap, k-th 순서통계) |

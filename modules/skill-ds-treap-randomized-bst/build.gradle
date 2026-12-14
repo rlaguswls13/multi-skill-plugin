@@ -1,0 +1,4 @@
+plugins {
+    id 'java-library'
+}
+description = 'Pure Java 21 Randomized Treap (BST + Heap) with Split, Merge & Kth-Order Statistics'

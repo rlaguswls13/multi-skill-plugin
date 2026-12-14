@@ -268,4 +268,36 @@ public final class EventMessagingKit {
     public static TransactionalInboxPoller newTransactionalInbox(int maxAttempts, Duration retryBackoff) {
         return new TransactionalInboxPoller(maxAttempts, retryBackoff);
     }
+
+    // --- 21. Hierarchical Statechart (Batch 5) ---
+
+    public static com.msp.msg.statechart.HierarchicalStatechart newStatechart(String initialState) {
+        return new com.msp.msg.statechart.HierarchicalStatechart(initialState);
+    }
+
+    // --- 22. Saga Choreography Tracker (Batch 5) ---
+
+    public static com.msp.msg.sagachoreo.SagaChoreographyTracker newSagaChoreographyTracker() {
+        return new com.msp.msg.sagachoreo.SagaChoreographyTracker();
+    }
+
+    // --- 23. Approval Workflow Chain (Batch 5) ---
+
+    public static com.msp.msg.approval.ApprovalWorkflowChain newApprovalWorkflow(
+            List<com.msp.msg.approval.ApprovalWorkflowChain.Stage> stages) {
+        return new com.msp.msg.approval.ApprovalWorkflowChain(stages);
+    }
+
+    // --- 24. Long-Running Process Manager (Batch 5) ---
+
+    public static <S, E, C> com.msp.msg.procmanager.ProcessManagerEngine<S, E, C> newProcessManager(
+            java.util.function.BiFunction<S, E, com.msp.msg.procmanager.ProcessManagerEngine.TransitionResult<S, C>> handler) {
+        return new com.msp.msg.procmanager.ProcessManagerEngine<>(handler);
+    }
+
+    // --- 25. Tiered Delay Scheduler (Batch 5) ---
+
+    public static <T> com.msp.msg.delaysched.TieredDelayScheduler<T> newTieredDelayScheduler(List<Duration> tiers) {
+        return new com.msp.msg.delaysched.TieredDelayScheduler<>(tiers);
+    }
 }

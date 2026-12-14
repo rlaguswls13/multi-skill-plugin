@@ -25,4 +25,10 @@ dependencies {
     api project(':modules:skill-cache-prefix-trie-invalidation')
     api project(':modules:skill-cache-weight-byte-bounded')
     api project(':modules:skill-cache-ttl-jitter-avalanche-guard')
+    // Batch 5
+    api project(':modules:skill-cache-expiring-map-timing-wheel')
+    api project(':modules:skill-cache-soft-weak-reference-pool')
+    api project(':modules:skill-ds-bplus-tree-in-memory')
+    api project(':modules:skill-ds-skiplist-concurrent-ordered')
+    api project(':modules:skill-ds-treap-randomized-bst')
 }

@@ -258,3 +258,16 @@ Built JAR artifacts are placed under `modules/<skill-name>/build/libs/<skill-nam
 | 18 | `skill-msg-partition-key-hash-assigner` | `PartitionKeyHashAssigner` | Deterministic Kafka-compatible Murmur2 partition key assigner & pinning |
 | 19 | `skill-msg-consumer-group-rebalancer` | `ConsumerGroupRebalancer` | Range, Round-Robin, and Cooperative Sticky partition rebalancer |
 | 20 | `skill-msg-transactional-inbox-poller` | `TransactionalInboxPoller` | Idempotent transactional inbox ingestion, batch polling, and retry backoff |
+
+
+---
+
+## Batch 5 확장 모듈 (+5개 → 총 25모듈 통합)
+
+| # | 모듈명 | 핵심 클래스 | 주요 기능 |
+| :---: | --- | --- | --- |
+| 21 | `skill-msg-hierarchical-statechart` | `HierarchicalStatechart` | 부모-자식 상태 상속 전이 계층적 상태 차트 엔진 |
+| 22 | `skill-msg-saga-choreography-tracker` | `SagaChoreographyTracker` | 이벤트 기반 분산 Saga Choreography 상태·타임아웃 추적기 |
+| 23 | `skill-msg-approval-workflow-chain` | `ApprovalWorkflowChain` | 다단계 정족수(M-of-N) 결재 승인 워크플로우 엔진 |
+| 24 | `skill-msg-long-running-process-manager` | `ProcessManagerEngine` | 코릴레이션 ID 기반 장기 실행 프로세스 매니저(EIP) |
+| 25 | `skill-msg-delay-queue-tiered-scheduler` | `TieredDelayScheduler` | 다단계 지연 티어 기반 지연 메시지 스케줄러 |
