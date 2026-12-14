@@ -304,4 +304,25 @@ class CloudConfigKitTest {
         }
         assertEquals(0, enforcer.usageSnapshot("acme").activeRequests());
     }
+
+    @Test
+    void batch4CloudDeploymentSkillsViaFacade() throws Exception {
+        var bg = CloudConfigKit.newBlueGreenRouter("b", "g",
+                com.msp.cloud.bluegreen.BlueGreenTrafficRouter.Slot.BLUE);
+        assertEquals("g", bg.switchover() == com.msp.cloud.bluegreen.BlueGreenTrafficRouter.Slot.GREEN ? "g" : "b");
+
+        var mirror = CloudConfigKit.<String, String>newDarkLaunchGate(100, s -> s, s -> s, java.util.Objects::equals);
+        assertEquals("ok", mirror.execute("r1", "ok"));
+
+        var preStop = CloudConfigKit.newPreStopCoordinator();
+        assertTrue(preStop.beginPreStopAndDrain(100));
+
+        var zr = CloudConfigKit.newTopologyZoneRouter(List.of(
+                new com.msp.cloud.zonerouter.TopologyZoneRouter.Endpoint("e1", "z1", "10.0.0.1", true)));
+        assertTrue(zr.select("z1").orElseThrow().localZone());
+
+        String url = CloudConfigKit.presignS3V4(new com.msp.cloud.s3sigv4.S3PresignedV4Signer.PresignRequest(
+                "GET", "bkt", "a.txt", "ap-northeast-2", "AK", "SK", Instant.parse("2026-06-01T00:00:00Z"), 60));
+        assertTrue(url.contains("X-Amz-Signature="));
+    }
 }

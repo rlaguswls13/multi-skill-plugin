@@ -2,7 +2,7 @@ plugins {
     id 'java-library'
 }
 
-description = 'Testing, Chaos & QA Engineering Starter Bundle (15 modules): Time-Travel Clock, Soft Assertions, Pairwise Combinatorial, Chaos Monkey, Ephemeral Port Allocator, Property-Based Shrinking, Byte Fuzz Mutator, Korean Realistic Faker, Deterministic Seeded Faker, JSON Snapshot Verifier, HTTP VCR Recorder, Mock HTTP Server, Mock SMTP Sink, Mock DNS Stub, and Awaitility Polling Guard'
+description = 'Testing, Chaos, Benchmarking, Concurrency & QA Engineering Starter Bundle (20 modules)'
 
 dependencies {
     api project(':modules:skill-test-clock-time-travel-driver')
@@ -20,4 +20,9 @@ dependencies {
     api project(':modules:skill-test-mock-smtp-inbox-sink')
     api project(':modules:skill-test-mock-dns-resolver-stub')
     api project(':modules:skill-test-awaitility-polling-guard')
+    api project(':modules:skill-test-concurrency-stress-runner')
+    api project(':modules:skill-test-linearizability-checker')
+    api project(':modules:skill-test-micro-benchmark-harness')
+    api project(':modules:skill-test-load-generator-open-loop')
+    api project(':modules:skill-test-memory-allocation-asserter')
 }

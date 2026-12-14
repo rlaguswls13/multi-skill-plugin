@@ -303,6 +303,17 @@ class TestingChaosKitTest {
         assertEquals(3, ticks.get());
     }
 
+    @Test
+    void batch4TestingSkillsViaFacade() {
+        assertTrue(TestingChaosKit.runStress(2, 10, 2000, i -> {}).succeeded());
+        assertTrue(TestingChaosKit.checkLinearizability(List.of(), 0, (s, i) ->
+                new com.msp.test.linearize.LinearizabilityChecker.Transition<>(s, s)).linearizable());
+        assertEquals(10, TestingChaosKit.benchmark("noop", 2, 10, () -> 1 + 1).measuredIterations());
+        java.util.concurrent.atomic.AtomicLong clk = new java.util.concurrent.atomic.AtomicLong();
+        assertEquals(3, TestingChaosKit.runOpenLoopLoad(3, 1_000, clk::get, () -> clk.addAndGet(500)).totalRequests());
+        assertNotNull(TestingChaosKit.assertAllocatedAtMost(8192, () -> {}));
+    }
+
     private static boolean runSafely(ChaosMonkey monkey) {
         try {
             monkey.maybeFault();

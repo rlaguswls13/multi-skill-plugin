@@ -146,3 +146,15 @@ Each skill can also be built and dropped into any Java 21 project as a standalon
 .\gradlew.bat :modules:skill-cloud-secret-placeholder-resolver:jar
 ```
 Built JAR artifacts are placed under `modules/<skill-name>/build/libs/<skill-name>-2.0.0.jar`.
+
+---
+
+## Batch 4 Expansion (20 Modules Total)
+
+| # | Module | Key Class | Capability |
+|---|---|---|---|
+| 16 | `skill-cloud-blue-green-traffic-router` | `BlueGreenTrafficRouter` | Atomic Blue/Green traffic router with switchover, rollback & preview override |
+| 17 | `skill-cloud-dark-launch-mirror-gate` | `DarkLaunchMirrorGate` | Deterministic shadow/dark-launch traffic mirroring gate with error isolation |
+| 18 | `skill-cloud-graceful-k8s-prestop` | `GracefulPreStopCoordinator` | Kubernetes PreStop readiness/drain lifecycle coordinator |
+| 19 | `skill-cloud-pod-topology-zone-router` | `TopologyZoneRouter` | Kubernetes Topology-Aware zone-local endpoint router with fallback |
+| 20 | `skill-cloud-s3-presigned-v4-signer` | `S3PresignedV4Signer` | Pure Java 21 AWS Signature V4 (HMAC-SHA256) S3 presigned URL signer |

@@ -18,7 +18,12 @@ import com.msp.cloud.secretresolver.SecretPlaceholderResolver;
 import com.msp.cloud.serviceregistry.InMemoryServiceRegistry;
 import com.msp.cloud.swim.SwimClusterMembership;
 import com.msp.cloud.tenantcontext.TenantContextResolver;
+import com.msp.cloud.bluegreen.BlueGreenTrafficRouter;
+import com.msp.cloud.darklaunch.DarkLaunchMirrorGate;
+import com.msp.cloud.prestop.GracefulPreStopCoordinator;
+import com.msp.cloud.s3sigv4.S3PresignedV4Signer;
 import com.msp.cloud.tenantquota.TenantQuotaEnforcer;
+import com.msp.cloud.zonerouter.TopologyZoneRouter;
 
 import java.time.Clock;
 import java.time.Duration;
@@ -26,6 +31,8 @@ import java.util.Arrays;
 import java.util.Collection;
 import java.util.List;
 import java.util.Map;
+import java.util.function.BiPredicate;
+import java.util.function.Function;
 
 /**
  * Unified Facade Kit for {@code starter-cloud-config} (Group G20 — Cloud Native,
@@ -252,5 +259,31 @@ public final class CloudConfigKit {
 
     public static TenantQuotaEnforcer newTenantQuotaEnforcer(TenantQuotaEnforcer.QuotaPolicy defaultPolicy, Clock clock) {
         return new TenantQuotaEnforcer(defaultPolicy, clock);
+    }
+
+    // 16. Blue/Green Traffic Router (Batch 4)
+    public static <T> BlueGreenTrafficRouter<T> newBlueGreenRouter(T blue, T green, BlueGreenTrafficRouter.Slot initial) {
+        return new BlueGreenTrafficRouter<>(blue, green, initial);
+    }
+
+    // 17. Dark Launch Mirror Gate
+    public static <Req, Resp> DarkLaunchMirrorGate<Req, Resp> newDarkLaunchGate(
+            int mirrorPercent, Function<Req, Resp> primary, Function<Req, Resp> shadow, BiPredicate<Resp, Resp> comparator) {
+        return new DarkLaunchMirrorGate<>(mirrorPercent, primary, shadow, comparator);
+    }
+
+    // 18. Graceful K8s PreStop Coordinator
+    public static GracefulPreStopCoordinator newPreStopCoordinator() {
+        return new GracefulPreStopCoordinator();
+    }
+
+    // 19. Topology-Aware Zone Router
+    public static TopologyZoneRouter newTopologyZoneRouter(List<TopologyZoneRouter.Endpoint> endpoints) {
+        return new TopologyZoneRouter(endpoints);
+    }
+
+    // 20. S3 Presigned V4 URL Signer
+    public static String presignS3V4(S3PresignedV4Signer.PresignRequest request) {
+        return S3PresignedV4Signer.presignUrl(request);
     }
 }
