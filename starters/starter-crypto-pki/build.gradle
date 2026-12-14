@@ -20,4 +20,10 @@ dependencies {
     api project(':modules:skill-crypto-x509-chain-verifier')
     api project(':modules:skill-crypto-x509-san-extractor')
     api project(':modules:skill-crypto-ssh-authorized-key-parser')
+    // Batch 4
+    api project(':modules:skill-crypto-ed25519-signature-lite')
+    api project(':modules:skill-crypto-ecdsa-der-p1363-converter')
+    api project(':modules:skill-crypto-hmac-request-signer')
+    api project(':modules:skill-crypto-timing-safe-comparator')
+    api project(':modules:skill-crypto-blake2b-digest-lite')
 }

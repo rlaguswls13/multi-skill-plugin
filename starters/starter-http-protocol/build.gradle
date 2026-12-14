@@ -23,4 +23,10 @@ dependencies {
     api project(':modules:skill-http-rate-limit-ietf-headers')
     api project(':modules:skill-http-webhook-replay-window-guard')
     api project(':modules:skill-http-graphql-query-lite-parser')
+    // Batch 4
+    api project(':modules:skill-http-jsonrpc2-envelope-codec')
+    api project(':modules:skill-http-ndjson-stream-reader-writer')
+    api project(':modules:skill-http-hal-hateoas-link-builder')
+    api project(':modules:skill-http-jsonapi-document-formatter')
+    api project(':modules:skill-http-odata-filter-query-parser')
 }

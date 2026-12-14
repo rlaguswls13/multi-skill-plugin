@@ -140,3 +140,13 @@ Need only one skill without the entire starter bundle? Build and copy its standa
 .\gradlew.bat :modules:skill-http-webhook-signature-verifier:jar
 # Output: modules/skill-http-webhook-signature-verifier/build/libs/skill-http-webhook-signature-verifier-2.0.0.jar
 ```
+
+
+---
+
+## Batch 4 Extended Modules (16–20 — Total 20 Modules)
+- `skill-http-jsonrpc2-envelope-codec` (`com.msp.http.jsonrpc2`) — JSON-RPC 2.0 request/notification/success/error envelope codec
+- `skill-http-ndjson-stream-reader-writer` (`com.msp.http.ndjson`) — NDJSON streaming reader & writer codec
+- `skill-http-hal-hateoas-link-builder` (`com.msp.http.hal`) — HAL (`application/hal+json`) `_links`/`_embedded` builder
+- `skill-http-jsonapi-document-formatter` (`com.msp.http.jsonapi`) — JSON:API 1.1 resource/collection/relationships/errors formatter
+- `skill-http-odata-filter-query-parser` (`com.msp.http.odata`) — OData v4 `$filter` expression parser & evaluator

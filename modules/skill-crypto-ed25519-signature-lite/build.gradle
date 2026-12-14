@@ -1,0 +1,1 @@
+description = 'Pure Java 21 Ed25519 keypair generation, Base64URL/Hex serialization, signing and verification utility'

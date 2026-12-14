@@ -354,4 +354,24 @@ class HttpProtocolKitTest {
                 .toHttpHeaders();
         assertEquals(OptionalLong.of(30L), HttpProtocolKit.parseApiLifecycle(lifecycleHeaders).daysUntilSunset(clock));
     }
+
+    @Test
+    void batch4HttpSkillsThroughFacade() {
+        String rpc = HttpProtocolKit.encodeJsonRpc2Request("1", "ping", "[]");
+        assertEquals("ping", HttpProtocolKit.parseJsonRpc2Request(rpc).method());
+
+        String nd = HttpProtocolKit.writeNdjson(List.of("{\"a\":1}", "{\"a\":2}"));
+        assertEquals(2, HttpProtocolKit.readNdjson(nd).size());
+
+        String hal = HttpProtocolKit.halDocument().property("id", 1).self("/items/1").toJson();
+        assertTrue(hal.contains("\"_links\""));
+
+        String jsonApi = HttpProtocolKit.formatJsonApiSingle(
+                com.msp.http.jsonapi.JsonApiFormatter.ResourceObject.of("items", "1", Map.of("name", "Pen")),
+                Map.of("v", 1));
+        assertTrue(jsonApi.contains("\"jsonapi\":{\"version\":\"1.1\"}"));
+
+        assertTrue(HttpProtocolKit.matchesODataFilter("price ge 100 and startswith(name, 'Pro')",
+                Map.of("price", 150, "name", "ProMax")));
+    }
 }

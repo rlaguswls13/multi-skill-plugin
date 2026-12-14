@@ -158,3 +158,13 @@ Each skill can also be built and dropped into any Java 21 project as a standalon
 .\gradlew.bat :modules:skill-crypto-ssh-authorized-key-parser:jar
 ```
 Built JAR artifacts are placed under `modules/<skill-name>/build/libs/<skill-name>-2.0.0.jar`.
+
+
+---
+
+## Batch 4 Extended Modules (16–20 — Total 20 Modules)
+- `skill-crypto-ed25519-signature-lite` (`com.msp.crypto.ed25519`) — RFC 8032 Ed25519 keypair, Base64URL/DER serialization, sign/verify
+- `skill-crypto-ecdsa-der-p1363-converter` (`com.msp.crypto.ecdsaconv`) — ASN.1 DER ↔ IEEE P1363 (`r||s`) ECDSA converter (P-256/P-384/P-521)
+- `skill-crypto-hmac-request-signer` (`com.msp.crypto.hmacreq`) — Canonical HTTP request HMAC-SHA256 signer & skew-guarded verifier
+- `skill-crypto-timing-safe-comparator` (`com.msp.crypto.timingsafe`) — Constant-time `byte[]`/`char[]`/UTF-8/Hex equality & memory wipe
+- `skill-crypto-blake2b-digest-lite` (`com.msp.crypto.blake2b`) — RFC 7693 pure Java BLAKE2b variable-length hash & keyed MAC
