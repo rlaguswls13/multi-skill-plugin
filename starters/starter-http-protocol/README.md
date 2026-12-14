@@ -150,3 +150,23 @@ Need only one skill without the entire starter bundle? Build and copy its standa
 - `skill-http-hal-hateoas-link-builder` (`com.msp.http.hal`) — HAL (`application/hal+json`) `_links`/`_embedded` builder
 - `skill-http-jsonapi-document-formatter` (`com.msp.http.jsonapi`) — JSON:API 1.1 resource/collection/relationships/errors formatter
 - `skill-http-odata-filter-query-parser` (`com.msp.http.odata`) — OData v4 `$filter` expression parser & evaluator
+
+
+---
+
+## Batch 5 확장 모듈 (+5개 → 총 25모듈 통합)
+
+| # | 모듈명 | 핵심 클래스 | 주요 기능 |
+| :---: | --- | --- | --- |
+| 21 | `skill-http-rsql-fiql-query-parser` | `RsqlFiqlQueryParser` | RSQL/FIQL REST 필터 쿼리 AST 파서 및 평가기 |
+| 22 | `skill-http-uri-template-rfc6570-expander` | `UriTemplateExpander` | RFC 6570 URI Template(Levels 1~4) 확장기 |
+| 23 | `skill-http-form-urlencoded-strict-codec` | `FormUrlEncodedCodec` | `application/x-www-form-urlencoded` 엄격 인코더/디코더 |
+| 24 | `skill-http-multipart-byteranges-builder` | `MultipartByteRangesCodec` | RFC 9110 `multipart/byteranges` HTTP 206 빌더/파서 |
+| 25 | `skill-http-chunked-transfer-codec` | `ChunkedTransferCodec` | HTTP/1.1 `Transfer-Encoding: chunked` + 트레일러 코덱 |
+
+```java
+// RSQL, RFC 6570 URI Template, Chunked Transfer Facade 사용 예시
+boolean ok = HttpProtocolKit.matchesRsqlQuery("status==ACTIVE;amount=ge=100", record);
+String uri = HttpProtocolKit.expandUriTemplate("/v1/users/{id}{?lang}", Map.of("id", 7, "lang", "ko"));
+byte[] wire = HttpProtocolKit.encodeChunkedTransfer(body, 1024, Map.of("X-Checksum", "sha256"));
+```

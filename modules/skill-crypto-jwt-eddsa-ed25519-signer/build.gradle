@@ -1,0 +1,4 @@
+plugins {
+    id 'java-library'
+}
+description = 'Pure Java 21 EdDSA (Ed25519) JWT Signer & Verifier (RFC 8037)'

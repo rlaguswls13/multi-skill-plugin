@@ -457,4 +457,60 @@ public final class CryptoPkiKit {
     public static byte[] blake2bHash(byte[] data, int digestLength, byte[] key) {
         return com.msp.crypto.blake2b.Blake2bDigest.hash(data, digestLength, key);
     }
+
+    // -------------------------------------------------------------------------
+    // 21. SipHash-2-4 PRF (Batch 5)
+    // -------------------------------------------------------------------------
+
+    public static long sipHash24(byte[] key16, byte[] input) {
+        return com.msp.crypto.siphash24.SipHash24.hash(key16, input);
+    }
+
+    // -------------------------------------------------------------------------
+    // 22. ECDSA ES256/ES384 JWT Signer (Batch 5)
+    // -------------------------------------------------------------------------
+
+    public static String signJwtEcdsa(String payloadJson, PrivateKey privateKey,
+                                      com.msp.crypto.jwtecdsa.JwtEcdsaSigner.Algorithm algorithm) {
+        return com.msp.crypto.jwtecdsa.JwtEcdsaSigner.sign(payloadJson, privateKey, algorithm);
+    }
+
+    public static com.msp.crypto.jwtecdsa.JwtEcdsaSigner.VerifiedJwt verifyJwtEcdsa(
+            String jwt, PublicKey publicKey, com.msp.crypto.jwtecdsa.JwtEcdsaSigner.Algorithm algorithm) {
+        return com.msp.crypto.jwtecdsa.JwtEcdsaSigner.verify(jwt, publicKey, algorithm);
+    }
+
+    // -------------------------------------------------------------------------
+    // 23. EdDSA (Ed25519) JWT Signer (Batch 5)
+    // -------------------------------------------------------------------------
+
+    public static String signJwtEdDsa(String payloadJson, PrivateKey privateKey) {
+        return com.msp.crypto.jwteddsa.JwtEdDsaSigner.sign(payloadJson, privateKey);
+    }
+
+    public static com.msp.crypto.jwteddsa.JwtEdDsaSigner.VerifiedEdJwt verifyJwtEdDsa(String jwt, PublicKey publicKey) {
+        return com.msp.crypto.jwteddsa.JwtEdDsaSigner.verify(jwt, publicKey);
+    }
+
+    // -------------------------------------------------------------------------
+    // 24. JWT Leeway Clock Validator (Batch 5)
+    // -------------------------------------------------------------------------
+
+    public static com.msp.crypto.jwtleeway.JwtLeewayClockValidator.ValidationResult validateJwtTemporalClaims(
+            Clock clock, java.time.Duration leeway, Long exp, Long nbf, Long iat) {
+        return new com.msp.crypto.jwtleeway.JwtLeewayClockValidator(clock, leeway, null, true)
+                .validate(new com.msp.crypto.jwtleeway.JwtLeewayClockValidator.TemporalClaims(exp, nbf, iat));
+    }
+
+    // -------------------------------------------------------------------------
+    // 25. JWT Audience & Hierarchical Scope Matcher (Batch 5)
+    // -------------------------------------------------------------------------
+
+    public static boolean jwtMatchesAudience(java.util.Collection<String> tokenAudiences, String requiredAudience) {
+        return com.msp.crypto.jwtaudscope.JwtAudienceScopeMatcher.matchesAudience(tokenAudiences, requiredAudience);
+    }
+
+    public static boolean jwtHasScope(java.util.Collection<String> grantedScopes, String requiredScope) {
+        return com.msp.crypto.jwtaudscope.JwtAudienceScopeMatcher.hasScope(grantedScopes, requiredScope);
+    }
 }

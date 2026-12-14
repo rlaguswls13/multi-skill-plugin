@@ -1,0 +1,4 @@
+plugins {
+    id 'java-library'
+}
+description = 'Pure Java 21 RFC 9110 multipart/byteranges HTTP 206 Partial Content Builder & Parser'

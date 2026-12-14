@@ -1,0 +1,4 @@
+plugins {
+    id 'java-library'
+}
+description = 'Pure Java 21 SipHash-2-4 PRF (Hash-DoS resistant keyed 64-bit MAC/hash)'

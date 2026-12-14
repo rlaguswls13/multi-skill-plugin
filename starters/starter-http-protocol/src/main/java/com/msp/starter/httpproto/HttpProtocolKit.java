@@ -389,4 +389,44 @@ public final class HttpProtocolKit {
     public static boolean matchesODataFilter(String filterExpression, Map<String, ?> record) {
         return com.msp.http.odata.ODataFilterParser.matches(filterExpression, record);
     }
+
+    // ==================== 21. RSQL/FIQL Query Parser (Batch 5) ====================
+
+    public static boolean matchesRsqlQuery(String query, Map<String, Object> record) {
+        return com.msp.http.rsql.RsqlFiqlQueryParser.evaluate(
+                com.msp.http.rsql.RsqlFiqlQueryParser.parse(query), record);
+    }
+
+    // ==================== 22. RFC 6570 URI Template Expander (Batch 5) ====================
+
+    public static String expandUriTemplate(String template, Map<String, Object> variables) {
+        return com.msp.http.uritemplate.UriTemplateExpander.expand(template, variables);
+    }
+
+    // ==================== 23. Strict Form URL-Encoded Codec (Batch 5) ====================
+
+    public static String encodeFormUrlEncoded(Map<String, List<String>> params) {
+        return com.msp.http.formcodec.FormUrlEncodedCodec.encode(params);
+    }
+
+    public static Map<String, List<String>> decodeFormUrlEncoded(String body) {
+        return com.msp.http.formcodec.FormUrlEncodedCodec.decode(body);
+    }
+
+    // ==================== 24. Multipart ByteRanges Codec (Batch 5) ====================
+
+    public static byte[] encodeMultipartByteRanges(
+            String boundary, List<com.msp.http.byteranges.MultipartByteRangesCodec.ByteRangePart> parts) {
+        return com.msp.http.byteranges.MultipartByteRangesCodec.encode(boundary, parts);
+    }
+
+    // ==================== 25. HTTP/1.1 Chunked Transfer Codec (Batch 5) ====================
+
+    public static byte[] encodeChunkedTransfer(byte[] data, int maxChunkSize, Map<String, String> trailers) {
+        return com.msp.http.chunked.ChunkedTransferCodec.encode(data, maxChunkSize, trailers);
+    }
+
+    public static com.msp.http.chunked.ChunkedTransferCodec.DecodedBody decodeChunkedTransfer(byte[] chunked) {
+        return com.msp.http.chunked.ChunkedTransferCodec.decode(chunked);
+    }
 }

@@ -168,3 +168,24 @@ Built JAR artifacts are placed under `modules/<skill-name>/build/libs/<skill-nam
 - `skill-crypto-hmac-request-signer` (`com.msp.crypto.hmacreq`) — Canonical HTTP request HMAC-SHA256 signer & skew-guarded verifier
 - `skill-crypto-timing-safe-comparator` (`com.msp.crypto.timingsafe`) — Constant-time `byte[]`/`char[]`/UTF-8/Hex equality & memory wipe
 - `skill-crypto-blake2b-digest-lite` (`com.msp.crypto.blake2b`) — RFC 7693 pure Java BLAKE2b variable-length hash & keyed MAC
+
+
+---
+
+## Batch 5 확장 모듈 (+5개 → 총 25모듈 통합)
+
+| # | 모듈명 | 핵심 클래스 | 주요 기능 |
+| :---: | --- | --- | --- |
+| 21 | `skill-crypto-siphash24-prf-lite` | `SipHash24` | Hash-DoS 방어용 SipHash-2-4 64-bit 키드 해시/PRF |
+| 22 | `skill-crypto-jwt-ecdsa-es256-signer` | `JwtEcdsaSigner` | ES256/ES384 ECDSA(P1363) JWT 서명 및 검증 |
+| 23 | `skill-crypto-jwt-eddsa-ed25519-signer` | `JwtEdDsaSigner` | RFC 8037 EdDSA(Ed25519) JWT 서명 및 검증 |
+| 24 | `skill-crypto-jwt-leeway-clock-validator` | `JwtLeewayClockValidator` | 클럭 스큐(Leeway)·`exp`/`nbf`/`iat`/Max-Age 정밀 검증 |
+| 25 | `skill-crypto-jwt-audience-scope-matcher` | `JwtAudienceScopeMatcher` | JWT `aud` 및 계층적 와일드카드 `scope`/`scp` 권한 매처 |
+
+```java
+// SipHash-2-4, ES256/EdDSA JWT, Leeway & Scope Facade 사용 예시
+long prf = CryptoPkiKit.sipHash24(key16, payload);
+String jwt = CryptoPkiKit.signJwtEdDsa("{\"sub\":\"user-1\"}", edKeyPair.getPrivate());
+var verified = CryptoPkiKit.verifyJwtEdDsa(jwt, edKeyPair.getPublic());
+boolean allowed = CryptoPkiKit.jwtHasScope(List.of("orders:*"), "orders:read");
+```
