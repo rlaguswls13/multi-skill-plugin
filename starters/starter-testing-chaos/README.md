@@ -131,3 +131,15 @@ Each skill can also be built and dropped into any Java 21 project as a standalon
 .\gradlew.bat :modules:skill-test-json-snapshot-verifier:jar
 ```
 Built JAR artifacts are placed under `modules/<skill-name>/build/libs/<skill-name>-2.0.0.jar`.
+
+---
+
+## Batch 4 Expansion (20 Modules Total)
+
+| # | Module | Key Class | Capability |
+|---|---|---|---|
+| 16 | `skill-test-concurrency-stress-runner` | `ConcurrencyStressRunner` | Barrier-synchronized multi-threaded concurrency stress runner |
+| 17 | `skill-test-linearizability-checker` | `LinearizabilityChecker` | Wing-Gong concurrent history linearizability verifier |
+| 18 | `skill-test-micro-benchmark-harness` | `MicroBenchmarkHarness` | Zero-dependency micro-benchmark harness with blackhole & percentiles |
+| 19 | `skill-test-load-generator-open-loop` | `OpenLoopLoadGenerator` | Open-loop constant-rate load generator (no coordinated omission) |
+| 20 | `skill-test-memory-allocation-asserter` | `MemoryAllocationAsserter` | Thread-level JVM heap allocation budget asserter |

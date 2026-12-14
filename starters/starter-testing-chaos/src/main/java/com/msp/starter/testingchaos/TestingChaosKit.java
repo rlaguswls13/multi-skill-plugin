@@ -16,7 +16,12 @@ import com.msp.test.pairwise.ParameterFactor;
 import com.msp.test.pairwise.TestCase;
 import com.msp.test.propcheck.PropertyTester;
 import com.msp.test.seededfaker.SeededFaker;
+import com.msp.test.bench.MicroBenchmarkHarness;
+import com.msp.test.linearize.LinearizabilityChecker;
+import com.msp.test.loadgen.OpenLoopLoadGenerator;
+import com.msp.test.memassert.MemoryAllocationAsserter;
 import com.msp.test.softassert.SoftAssertions;
+import com.msp.test.stress.ConcurrencyStressRunner;
 
 import java.io.IOException;
 import java.time.Instant;
@@ -25,6 +30,9 @@ import java.util.List;
 import java.util.Map;
 import java.util.function.Consumer;
 import java.util.function.Function;
+import java.util.function.IntConsumer;
+import java.util.function.LongSupplier;
+import java.util.function.Supplier;
 
 /**
  * Unified Facade Kit for {@code starter-testing-chaos} (Group G19 — Testing, Chaos &amp; QA Engineering).
@@ -225,5 +233,32 @@ public final class TestingChaosKit {
 
     public static AwaitilityGuard awaitCondition(String alias) {
         return AwaitilityGuard.await(alias);
+    }
+
+    // --- 16. Concurrency Stress Runner (Batch 4) ---
+    public static ConcurrencyStressRunner.StressReport runStress(int threads, int iterationsPerThread, long timeoutMillis, IntConsumer task) {
+        return ConcurrencyStressRunner.run(threads, iterationsPerThread, timeoutMillis, task);
+    }
+
+    // --- 17. Linearizability Checker ---
+    public static <S, I, O> LinearizabilityChecker.CheckResult checkLinearizability(
+            List<LinearizabilityChecker.HistoryOp<I, O>> history, S initialState,
+            LinearizabilityChecker.ReferenceModel<S, I, O> model) {
+        return LinearizabilityChecker.check(history, initialState, model);
+    }
+
+    // --- 18. Micro-Benchmark Harness ---
+    public static MicroBenchmarkHarness.BenchmarkResult benchmark(String name, int warmup, int measured, Supplier<?> op) {
+        return MicroBenchmarkHarness.measure(name, warmup, measured, op);
+    }
+
+    // --- 19. Open-Loop Load Generator ---
+    public static OpenLoopLoadGenerator.LoadReport runOpenLoopLoad(int requests, long intervalNanos, LongSupplier clock, Runnable target) {
+        return OpenLoopLoadGenerator.run(requests, intervalNanos, clock, target);
+    }
+
+    // --- 20. Memory Allocation Asserter ---
+    public static MemoryAllocationAsserter.AllocationResult assertAllocatedAtMost(long maxBytes, Runnable action) {
+        return MemoryAllocationAsserter.assertAllocatedAtMost(maxBytes, action);
     }
 }
