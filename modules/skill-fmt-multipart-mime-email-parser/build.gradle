@@ -1,0 +1,4 @@
+plugins {
+    id 'java-library'
+}
+description = 'Pure Java 21 RFC 2046 Multipart MIME Email Headers & Parts Lite Parser'

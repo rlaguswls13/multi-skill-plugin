@@ -29,4 +29,10 @@ dependencies {
     api project(':modules:skill-fmt-xml-xxe-safe-factory')
     api project(':modules:skill-fmt-xml-to-json-converter')
     api project(':modules:skill-fmt-properties-unicode-escaped')
+    // Batch 5
+    api project(':modules:skill-fmt-csv-to-json-ndjson-mapper')
+    api project(':modules:skill-fmt-tsv-parquet-schema-lite')
+    api project(':modules:skill-fmt-vcard-rfc6350-codec')
+    api project(':modules:skill-fmt-ldif-ldap-entry-codec')
+    api project(':modules:skill-fmt-multipart-mime-email-parser')
 }

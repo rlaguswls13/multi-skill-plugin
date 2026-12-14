@@ -1,0 +1,4 @@
+plugins {
+    id 'java-library'
+}
+description = 'Pure Java 21 RFC 4180 CSV to JSON Array / NDJSON Type-Inferring Mapper'

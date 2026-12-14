@@ -318,4 +318,38 @@ public final class DataFormatDiffKit {
     public static Map<String, String> decodeUnicodeProperties(String propertiesText) {
         return com.msp.fmt.propsunicode.UnicodePropertiesCodec.decode(propertiesText);
     }
+
+    // --- 21. CSV to JSON/NDJSON Mapper (Batch 5) ---
+
+    public static String csvToNdjson(String csv, boolean inferTypes) {
+        return com.msp.fmt.csvjson.CsvToNdjsonMapper.toNdjson(csv, inferTypes);
+    }
+
+    // --- 22. TSV Parquet Schema Inferrer (Batch 5) ---
+
+    public static List<com.msp.fmt.tsvschema.TsvParquetSchemaInfer.ColumnSchema> inferTsvSchema(String tsv) {
+        return com.msp.fmt.tsvschema.TsvParquetSchemaInfer.infer(tsv);
+    }
+
+    // --- 23. RFC 6350 vCard 4.0 Codec (Batch 5) ---
+
+    public static String encodeVCard(com.msp.fmt.vcard.VCardRfc6350Codec.VCard card) {
+        return com.msp.fmt.vcard.VCardRfc6350Codec.encode(card);
+    }
+
+    public static com.msp.fmt.vcard.VCardRfc6350Codec.VCard decodeVCard(String text) {
+        return com.msp.fmt.vcard.VCardRfc6350Codec.decode(text);
+    }
+
+    // --- 24. RFC 2849 LDIF Codec (Batch 5) ---
+
+    public static List<com.msp.fmt.ldif.LdifEntryCodec.LdifEntry> parseLdif(String ldif) {
+        return com.msp.fmt.ldif.LdifEntryCodec.parse(ldif);
+    }
+
+    // --- 25. Multipart MIME Email Parser (Batch 5) ---
+
+    public static com.msp.fmt.mimeemail.MultipartMimeEmailParser.MimeMessage parseMimeEmail(String rawEmail) {
+        return com.msp.fmt.mimeemail.MultipartMimeEmailParser.parse(rawEmail);
+    }
 }
