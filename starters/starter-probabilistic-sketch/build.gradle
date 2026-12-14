@@ -26,4 +26,10 @@ dependencies {
     api project(':modules:skill-prob-kmv-cardinality-estimator')
     api project(':modules:skill-prob-linear-counting-bitmap')
     api project(':modules:skill-prob-hyperloglog-sparse-dense')
+    // Batch 5
+    api project(':modules:skill-prob-weighted-reservoir-a-res')
+    api project(':modules:skill-prob-stratified-stream-sampler')
+    api project(':modules:skill-prob-bernoulli-poisson-sampler')
+    api project(':modules:skill-prob-zipfian-distribution-gen')
+    api project(':modules:skill-prob-online-covariance-pearson')
 }

@@ -1,0 +1,4 @@
+plugins {
+    id 'java-library'
+}
+description = 'Pure Java 21 Single-Pass Online Covariance & Pearson Correlation Calculator'

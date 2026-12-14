@@ -364,4 +364,29 @@ class ProbabilisticSketchKitTest {
         hll.add("z");
         assertEquals(1.0, hll.estimate(), 1e-9);
     }
+
+    @Test
+    void batch5ProbabilisticSkillsThroughFacade() {
+        var rng = new java.util.Random(42L);
+        var wr = ProbabilisticSketchKit.<String>weightedReservoir(2, rng);
+        wr.offer("a", 1.0);
+        wr.offer("b", 5.0);
+        assertEquals(2, wr.sample().size());
+
+        var strat = ProbabilisticSketchKit.<String, Integer>stratifiedSampler(2, rng);
+        strat.offer("KR", 1);
+        assertEquals(1, strat.samplesByStratum().get("KR").size());
+
+        var bp = ProbabilisticSketchKit.bernoulliPoissonSampler(rng);
+        assertTrue(bp.sampleBernoulli(1.0));
+        assertTrue(bp.samplePoisson(3.0) >= 0);
+
+        var zipf = ProbabilisticSketchKit.zipfianGenerator(10, 1.0, rng);
+        assertTrue(zipf.nextIndex() >= 0);
+
+        var pearson = ProbabilisticSketchKit.onlinePearson();
+        pearson.add(1, 2);
+        pearson.add(2, 4);
+        assertEquals(1.0, pearson.pearsonCorrelation(), 1e-9);
+    }
 }

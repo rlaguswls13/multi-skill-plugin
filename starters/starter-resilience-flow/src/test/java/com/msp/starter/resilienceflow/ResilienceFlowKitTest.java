@@ -428,4 +428,25 @@ class ResilienceFlowKitTest {
         scb.recordDuration(Duration.ofMillis(60));
         assertEquals(com.msp.conc.cbslow.SlowCallCircuitBreaker.State.OPEN, scb.state());
     }
+
+    @Test
+    void batch5ResilienceSkillsThroughFacade() throws Exception {
+        var reg = ResilienceFlowKit.circuitBreakerRegistry(
+                new com.msp.conc.cbregistry.CircuitBreakerRegistry.Config(2, 1, Duration.ofSeconds(5)),
+                java.time.Clock.systemUTC());
+        assertEquals("ok", reg.getOrCreate("orders").execute(() -> "ok"));
+
+        var sb = ResilienceFlowKit.semaphoreBulkhead(2, Duration.ZERO);
+        assertEquals(42, sb.execute(() -> 42));
+
+        try (var tpb = ResilienceFlowKit.threadPoolBulkhead("t1", 1, 2)) {
+            assertEquals("done", tpb.submit(() -> "done").get(2, TimeUnit.SECONDS));
+        }
+
+        var rb = ResilienceFlowKit.retryBudget(0.2, 2);
+        assertTrue(rb.tryAcquireRetry());
+
+        String val = ResilienceFlowKit.runWithDeadline(java.time.Instant.now().plusSeconds(10), () -> "in-time");
+        assertEquals("in-time", val);
+    }
 }

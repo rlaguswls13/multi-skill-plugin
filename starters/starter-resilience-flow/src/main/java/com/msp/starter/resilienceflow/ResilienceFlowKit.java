@@ -318,4 +318,37 @@ public final class ResilienceFlowKit {
         return new com.msp.conc.cbslow.SlowCallCircuitBreaker(
                 windowSize, minimumCalls, slowCallThreshold, slowCallRateThreshold, openWaitDuration, nanoClock);
     }
+
+    // --- 21. Circuit Breaker Registry (Batch 5) ---
+
+    public static com.msp.conc.cbregistry.CircuitBreakerRegistry circuitBreakerRegistry(
+            com.msp.conc.cbregistry.CircuitBreakerRegistry.Config config, java.time.Clock clock) {
+        return new com.msp.conc.cbregistry.CircuitBreakerRegistry(config, clock);
+    }
+
+    // --- 22. Semaphore Bulkhead (Batch 5) ---
+
+    public static com.msp.conc.semabulkhead.SemaphoreBulkhead semaphoreBulkhead(
+            int maxConcurrentCalls, Duration maxWaitDuration) {
+        return new com.msp.conc.semabulkhead.SemaphoreBulkhead(maxConcurrentCalls, maxWaitDuration);
+    }
+
+    // --- 23. ThreadPool Bulkhead (Batch 5) ---
+
+    public static com.msp.conc.tpbulkhead.ThreadPoolBulkhead threadPoolBulkhead(
+            String name, int maxThreads, int queueCapacity) {
+        return new com.msp.conc.tpbulkhead.ThreadPoolBulkhead(name, maxThreads, queueCapacity);
+    }
+
+    // --- 24. Retry Budget Guard (Batch 5) ---
+
+    public static com.msp.conc.retrybudget.RetryBudgetGuard retryBudget(double maxRetryRatio, long burstCapacity) {
+        return com.msp.conc.retrybudget.RetryBudgetGuard.withMaxRetryRatio(maxRetryRatio, burstCapacity);
+    }
+
+    // --- 25. Deadline Propagator (Batch 5) ---
+
+    public static <T> T runWithDeadline(java.time.Instant deadline, java.util.function.Supplier<T> action) {
+        return com.msp.conc.deadline.DeadlinePropagator.runWithDeadline(deadline, action);
+    }
 }

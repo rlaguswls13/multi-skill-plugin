@@ -340,4 +340,44 @@ public final class ProbabilisticSketchKit {
     public static com.msp.prob.hllhybrid.HybridHyperLogLog hybridHyperLogLog(int precision) {
         return new com.msp.prob.hllhybrid.HybridHyperLogLog(precision);
     }
+
+    // -------------------------------------------------------------------------
+    // 21. Weighted Reservoir A-Res Sampler (Batch 5)
+    // -------------------------------------------------------------------------
+
+    public static <T> com.msp.prob.wreservoir.WeightedReservoirSampler<T> weightedReservoir(int capacity, java.util.Random rng) {
+        return new com.msp.prob.wreservoir.WeightedReservoirSampler<>(capacity, rng);
+    }
+
+    // -------------------------------------------------------------------------
+    // 22. Stratified Stream Sampler (Batch 5)
+    // -------------------------------------------------------------------------
+
+    public static <K, V> com.msp.prob.stratified.StratifiedStreamSampler<K, V> stratifiedSampler(int perStratumCap, java.util.Random rng) {
+        return new com.msp.prob.stratified.StratifiedStreamSampler<>(perStratumCap, rng);
+    }
+
+    // -------------------------------------------------------------------------
+    // 23. Bernoulli & Poisson Sampler (Batch 5)
+    // -------------------------------------------------------------------------
+
+    public static com.msp.prob.bernoulli.BernoulliPoissonSampler bernoulliPoissonSampler(java.util.Random rng) {
+        return new com.msp.prob.bernoulli.BernoulliPoissonSampler(rng);
+    }
+
+    // -------------------------------------------------------------------------
+    // 24. Zipfian Power-Law Generator (Batch 5)
+    // -------------------------------------------------------------------------
+
+    public static com.msp.prob.zipf.ZipfianGenerator zipfianGenerator(int itemCount, double exponent, java.util.Random rng) {
+        return new com.msp.prob.zipf.ZipfianGenerator(itemCount, exponent, rng);
+    }
+
+    // -------------------------------------------------------------------------
+    // 25. Online Covariance & Pearson Correlation (Batch 5)
+    // -------------------------------------------------------------------------
+
+    public static com.msp.prob.pearson.OnlinePearsonCovariance onlinePearson() {
+        return new com.msp.prob.pearson.OnlinePearsonCovariance();
+    }
 }
