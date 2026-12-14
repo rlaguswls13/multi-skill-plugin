@@ -346,4 +346,21 @@ class NetworkGeoKitTest {
                 2, com.msp.net.proxyproto.ProxyProtocolCodec.Protocol.TCP4, "10.0.0.1", "10.0.0.2", 50000, 443);
         assertEquals(ph, NetworkGeoKit.decodeProxyV2(NetworkGeoKit.encodeProxyV2(ph)));
     }
+
+    @Test
+    void batch5NetworkSkillsThroughFacade() {
+        var socks = NetworkGeoKit.decodeSocks5Connect(NetworkGeoKit.encodeSocks5Connect("db.local", 5432));
+        assertEquals(5432, socks.port());
+
+        var stomp = new com.msp.net.stomp.StompFrameCodec.StompFrame("SEND", java.util.Map.of("destination", "/q/a"), "ok");
+        assertEquals("ok", NetworkGeoKit.decodeStompFrame(NetworkGeoKit.encodeStompFrame(stomp)).body());
+
+        var resp = NetworkGeoKit.decodeResp3(NetworkGeoKit.encodeResp3Command("PING"));
+        assertInstanceOf(com.msp.net.resp3.Resp3WireCodec.RespArray.class, resp);
+
+        assertTrue(new String(NetworkGeoKit.encodeMemcachedSet("k", 0, 10, "v".getBytes())).startsWith("set k "));
+
+        var mqtt = NetworkGeoKit.decodeMqttPublish(NetworkGeoKit.encodeMqttPublish("t/1", 1, false, 7, "hi".getBytes()));
+        assertEquals("t/1", mqtt.topic());
+    }
 }

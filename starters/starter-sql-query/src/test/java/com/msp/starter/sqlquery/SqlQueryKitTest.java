@@ -390,4 +390,23 @@ class SqlQueryKitTest {
         assertEquals(9L, u.userId());
         assertEquals("Park", u.fullName());
     }
+
+    @Test
+    void batch5SqlSkillsThroughFacade() {
+        var tracker = SqlQueryKit.newConnectionLeakTracker(java.time.Clock.systemUTC(), java.time.Duration.ofSeconds(10));
+        tracker.onBorrow("c1");
+        assertTrue(tracker.onReturn("c1"));
+
+        var router = SqlQueryKit.newReadWriteRouter("primary", List.of("ro-1"));
+        assertEquals("ro-1", router.route("SELECT 1", false, false).datasourceName());
+
+        var parsed = SqlQueryKit.parseJdbcUrl("jdbc:postgresql://localhost:5432/mydb");
+        assertEquals("mydb", parsed.database());
+
+        assertEquals("1\ta\n", SqlQueryKit.formatPostgresCopyRow(List.of(1, "a")));
+
+        String pivot = SqlQueryKit.buildPivotCrosstabSql("sales", List.of("region"), "q", List.of("Q1"),
+                com.msp.sql.pivot.PivotCrosstabQueryBuilder.Aggregate.SUM, "amt");
+        assertTrue(pivot.contains("SUM(CASE WHEN q = 'Q1'"));
+    }
 }

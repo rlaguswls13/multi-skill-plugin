@@ -154,3 +154,16 @@ Built JAR artifacts are placed under `modules/<skill-name>/build/libs/<skill-nam
 - `skill-net-dns-srv-weighted-selector` (`com.msp.net.srv`) — RFC 2782 DNS SRV priority/weight target selector
 - `skill-net-email-mx-syntax-validator` (`com.msp.net.emailsyntax`) — RFC 5321/5322 email syntax validator, disposable filter & MX sorter
 - `skill-net-proxy-protocol-v1-v2-codec` (`com.msp.net.proxyproto`) — HAProxy PROXY Protocol v1 (text) & v2 (binary) codec
+
+
+---
+
+## Batch 5 확장 모듈 (+5개 → 총 25모듈 통합)
+
+| # | 모듈명 | 핵심 클래스 | 주요 기능 |
+| :---: | --- | --- | --- |
+| 21 | `skill-net-socks5-handshake-codec` | `Socks5HandshakeCodec` | RFC 1928 SOCKS5 메서드 협상 및 CONNECT 요청/응답 코덱 |
+| 22 | `skill-net-stomp-frame-codec` | `StompFrameCodec` | STOMP 1.2 메시징 프레임 인코더/디코더 |
+| 23 | `skill-net-redis-resp3-wire-codec` | `Resp3WireCodec` | Redis RESP2/RESP3 와이어 프로토콜 코덱 |
+| 24 | `skill-net-memcached-text-protocol-codec` | `MemcachedTextCodec` | Memcached ASCII 텍스트 프로토콜 명령/응답 코덱 |
+| 25 | `skill-net-mqtt-v311-packet-codec` | `MqttV311PacketCodec` | MQTT v3.1.1 CONNECT/PUBLISH/PINGREQ 패킷 코덱 |

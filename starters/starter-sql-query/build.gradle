@@ -26,4 +26,10 @@ dependencies {
     api project(':modules:skill-sql-outbox-pattern-dispatcher')
     api project(':modules:skill-sql-saga-compensation-ledger')
     api project(':modules:skill-sql-jdbc-resultset-record-mapper')
+    // Batch 5
+    api project(':modules:skill-sql-jdbc-connection-leak-tracker')
+    api project(':modules:skill-sql-jdbc-read-write-router')
+    api project(':modules:skill-sql-connection-url-parser')
+    api project(':modules:skill-sql-csv-copy-stream-generator')
+    api project(':modules:skill-sql-pivot-crosstab-query-builder')
 }

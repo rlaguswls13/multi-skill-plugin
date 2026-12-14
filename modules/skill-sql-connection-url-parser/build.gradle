@@ -1,0 +1,4 @@
+plugins {
+    id 'java-library'
+}
+description = 'Pure Java 21 Multi-Vendor JDBC Connection URL Parser (PostgreSQL/MySQL/H2/SQLite)'

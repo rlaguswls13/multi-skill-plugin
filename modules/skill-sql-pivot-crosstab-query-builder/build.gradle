@@ -1,0 +1,4 @@
+plugins {
+    id 'java-library'
+}
+description = 'Pure Java 21 Cross-Dialect SQL PIVOT / Crosstab Conditional Aggregation Builder'

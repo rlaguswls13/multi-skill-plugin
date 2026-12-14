@@ -1,0 +1,4 @@
+plugins {
+    id 'java-library'
+}
+description = 'Pure Java 21 STOMP 1.2 Messaging Frame Encoder & Decoder'

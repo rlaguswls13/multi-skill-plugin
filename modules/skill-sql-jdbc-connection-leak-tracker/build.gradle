@@ -1,0 +1,4 @@
+plugins {
+    id 'java-library'
+}
+description = 'Pure Java 21 JDBC Connection Lease & StackTrace Leak Tracker'

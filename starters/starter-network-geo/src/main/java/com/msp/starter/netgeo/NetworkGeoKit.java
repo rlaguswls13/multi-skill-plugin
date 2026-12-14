@@ -351,4 +351,50 @@ public final class NetworkGeoKit {
     public static com.msp.net.proxyproto.ProxyProtocolCodec.ProxyHeader decodeProxyV2(byte[] raw) {
         return com.msp.net.proxyproto.ProxyProtocolCodec.decodeV2(raw);
     }
+
+    // --- 21. RFC 1928 SOCKS5 Handshake Codec (Batch 5) ---
+
+    public static byte[] encodeSocks5Connect(String host, int port) {
+        return com.msp.net.socks5.Socks5HandshakeCodec.encodeConnectRequest(host, port);
+    }
+
+    public static com.msp.net.socks5.Socks5HandshakeCodec.ConnectRequest decodeSocks5Connect(byte[] frame) {
+        return com.msp.net.socks5.Socks5HandshakeCodec.decodeConnectRequest(frame);
+    }
+
+    // --- 22. STOMP 1.2 Frame Codec (Batch 5) ---
+
+    public static byte[] encodeStompFrame(com.msp.net.stomp.StompFrameCodec.StompFrame frame) {
+        return com.msp.net.stomp.StompFrameCodec.encode(frame);
+    }
+
+    public static com.msp.net.stomp.StompFrameCodec.StompFrame decodeStompFrame(byte[] raw) {
+        return com.msp.net.stomp.StompFrameCodec.decode(raw);
+    }
+
+    // --- 23. Redis RESP3 Wire Codec (Batch 5) ---
+
+    public static byte[] encodeResp3Command(String... args) {
+        return com.msp.net.resp3.Resp3WireCodec.encodeCommand(args);
+    }
+
+    public static com.msp.net.resp3.Resp3WireCodec.RespValue decodeResp3(byte[] raw) {
+        return com.msp.net.resp3.Resp3WireCodec.decode(raw);
+    }
+
+    // --- 24. Memcached Text Protocol Codec (Batch 5) ---
+
+    public static byte[] encodeMemcachedSet(String key, int flags, long exptimeSec, byte[] value) {
+        return com.msp.net.memcached.MemcachedTextCodec.encodeSet(key, flags, exptimeSec, value);
+    }
+
+    // --- 25. MQTT v3.1.1 Packet Codec (Batch 5) ---
+
+    public static byte[] encodeMqttPublish(String topic, int qos, boolean retain, int packetId, byte[] payload) {
+        return com.msp.net.mqtt.MqttV311PacketCodec.encodePublish(topic, qos, retain, packetId, payload);
+    }
+
+    public static com.msp.net.mqtt.MqttV311PacketCodec.PublishPacket decodeMqttPublish(byte[] packet) {
+        return com.msp.net.mqtt.MqttV311PacketCodec.decodePublish(packet);
+    }
 }

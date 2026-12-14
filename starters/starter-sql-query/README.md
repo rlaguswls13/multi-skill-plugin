@@ -182,3 +182,16 @@ Built JAR artifacts are placed under `modules/<skill-name>/build/libs/<skill-nam
 - `skill-sql-outbox-pattern-dispatcher` (`com.msp.sql.outbox`) — Transactional Outbox state machine & batch dispatcher
 - `skill-sql-saga-compensation-ledger` (`com.msp.sql.saga`) — Distributed Saga ledger & reverse-order compensation orchestrator
 - `skill-sql-jdbc-resultset-record-mapper` (`com.msp.sql.recordmapper`) — Java 21 Record mapper from snake_case/camelCase JDBC rows
+
+
+---
+
+## Batch 5 확장 모듈 (+5개 → 총 25모듈 통합)
+
+| # | 모듈명 | 핵심 클래스 | 주요 기능 |
+| :---: | --- | --- | --- |
+| 21 | `skill-sql-jdbc-connection-leak-tracker` | `ConnectionLeakTracker` | JDBC 커넥션 대여/반납 스택트레이스 누수 감지기 |
+| 22 | `skill-sql-jdbc-read-write-router` | `ReadWriteSqlRouter` | SQL Read/Write Primary-Replica 자동 라우터 |
+| 23 | `skill-sql-connection-url-parser` | `JdbcUrlParser` | 다중 벤더 JDBC 커넥션 URL 파서 |
+| 24 | `skill-sql-csv-copy-stream-generator` | `CsvCopyStreamGenerator` | PostgreSQL COPY / RFC 4180 CSV 대량 적재 스트림 생성기 |
+| 25 | `skill-sql-pivot-crosstab-query-builder` | `PivotCrosstabQueryBuilder` | ANSI SQL 조건부 집계 PIVOT/Crosstab 쿼리 빌더 |
