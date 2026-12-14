@@ -1,0 +1,1 @@
+description = 'Constant-time byte[], char[], String, and Hex equality comparator with secure array zeroization in pure Java 21'

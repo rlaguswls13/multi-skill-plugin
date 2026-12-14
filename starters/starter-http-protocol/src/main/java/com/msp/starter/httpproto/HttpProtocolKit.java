@@ -349,4 +349,44 @@ public final class HttpProtocolKit {
     public static GraphQlGuardPolicy.Builder graphQlGuardPolicyBuilder() {
         return GraphQlGuardPolicy.builder();
     }
+
+    // ==================== 16. JSON-RPC 2.0 Envelope Codec (Batch 4) ====================
+
+    public static String encodeJsonRpc2Request(String id, String method, String paramsJson) {
+        return com.msp.http.jsonrpc2.JsonRpc2Codec.encodeRequest(
+                new com.msp.http.jsonrpc2.JsonRpc2Codec.RpcRequest(id, method, paramsJson));
+    }
+
+    public static com.msp.http.jsonrpc2.JsonRpc2Codec.RpcRequest parseJsonRpc2Request(String json) {
+        return com.msp.http.jsonrpc2.JsonRpc2Codec.parseRequest(json);
+    }
+
+    // ==================== 17. NDJSON Stream Codec (Batch 4) ====================
+
+    public static String writeNdjson(Iterable<String> jsonItems) {
+        return com.msp.http.ndjson.NdjsonStreamCodec.writeToString(jsonItems);
+    }
+
+    public static List<String> readNdjson(String ndjson) {
+        return com.msp.http.ndjson.NdjsonStreamCodec.readAll(ndjson);
+    }
+
+    // ==================== 18. HAL HATEOAS Document Builder (Batch 4) ====================
+
+    public static com.msp.http.hal.HalDocumentBuilder halDocument() {
+        return com.msp.http.hal.HalDocumentBuilder.create();
+    }
+
+    // ==================== 19. JSON:API 1.1 Document Formatter (Batch 4) ====================
+
+    public static String formatJsonApiSingle(com.msp.http.jsonapi.JsonApiFormatter.ResourceObject resource,
+                                             Map<String, Object> meta) {
+        return com.msp.http.jsonapi.JsonApiFormatter.formatSingle(resource, meta);
+    }
+
+    // ==================== 20. OData $filter Parser (Batch 4) ====================
+
+    public static boolean matchesODataFilter(String filterExpression, Map<String, ?> record) {
+        return com.msp.http.odata.ODataFilterParser.matches(filterExpression, record);
+    }
 }

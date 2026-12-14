@@ -397,4 +397,64 @@ public final class CryptoPkiKit {
     public static String formatSshPublicKey(PublicKey publicKey, String comment) {
         return SshAuthorizedKeyParser.formatPublicKey(publicKey, comment);
     }
+
+    // -------------------------------------------------------------------------
+    // 16. Ed25519 Signature Lite (Batch 4)
+    // -------------------------------------------------------------------------
+
+    public static java.security.KeyPair generateEd25519KeyPair() {
+        return com.msp.crypto.ed25519.Ed25519SignatureLite.generateKeyPair();
+    }
+
+    public static String signEd25519Base64Url(String message, PrivateKey privateKey) {
+        return com.msp.crypto.ed25519.Ed25519SignatureLite.signBase64Url(message, privateKey);
+    }
+
+    public static boolean verifyEd25519Base64Url(String message, String signature, PublicKey publicKey) {
+        return com.msp.crypto.ed25519.Ed25519SignatureLite.verifyBase64Url(message, signature, publicKey);
+    }
+
+    // -------------------------------------------------------------------------
+    // 17. ECDSA DER <-> IEEE P1363 Converter (Batch 4)
+    // -------------------------------------------------------------------------
+
+    public static byte[] ecdsaDerToP1363(byte[] der, com.msp.crypto.ecdsaconv.EcdsaSignatureConverter.Curve curve) {
+        return com.msp.crypto.ecdsaconv.EcdsaSignatureConverter.derToP1363(der, curve);
+    }
+
+    public static byte[] ecdsaP1363ToDer(byte[] p1363) {
+        return com.msp.crypto.ecdsaconv.EcdsaSignatureConverter.p1363ToDer(p1363);
+    }
+
+    // -------------------------------------------------------------------------
+    // 18. HMAC Canonical HTTP Request Signer (Batch 4)
+    // -------------------------------------------------------------------------
+
+    public static com.msp.crypto.hmacreq.HmacRequestSigner newHmacRequestSigner(String secretKey) {
+        return new com.msp.crypto.hmacreq.HmacRequestSigner(secretKey);
+    }
+
+    // -------------------------------------------------------------------------
+    // 19. Timing-Safe Comparator (Batch 4)
+    // -------------------------------------------------------------------------
+
+    public static boolean timingSafeEquals(byte[] a, byte[] b) {
+        return com.msp.crypto.timingsafe.TimingSafeComparator.equals(a, b);
+    }
+
+    public static boolean timingSafeEqualsUtf8(String a, String b) {
+        return com.msp.crypto.timingsafe.TimingSafeComparator.equalsUtf8(a, b);
+    }
+
+    // -------------------------------------------------------------------------
+    // 20. RFC 7693 BLAKE2b Digest (Batch 4)
+    // -------------------------------------------------------------------------
+
+    public static String blake2b512Hex(String utf8) {
+        return com.msp.crypto.blake2b.Blake2bDigest.hash512Hex(utf8);
+    }
+
+    public static byte[] blake2bHash(byte[] data, int digestLength, byte[] key) {
+        return com.msp.crypto.blake2b.Blake2bDigest.hash(data, digestLength, key);
+    }
 }

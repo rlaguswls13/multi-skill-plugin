@@ -1,0 +1,1 @@
+description = 'ECDSA ASN.1 DER to IEEE P1363 (JWS r||s) signature format converter for P-256/P-384/P-521 in pure Java 21'

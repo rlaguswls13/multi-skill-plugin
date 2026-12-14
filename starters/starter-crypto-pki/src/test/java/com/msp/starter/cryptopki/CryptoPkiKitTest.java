@@ -407,4 +407,26 @@ class CryptoPkiKitTest {
         out.writeBytes(content);
         return out.toByteArray();
     }
+
+    @Test
+    void batch4CryptoSkillsThroughFacade() {
+        var kp = CryptoPkiKit.generateEd25519KeyPair();
+        String sig = CryptoPkiKit.signEd25519Base64Url("hello-b4", kp.getPrivate());
+        assertTrue(CryptoPkiKit.verifyEd25519Base64Url("hello-b4", sig, kp.getPublic()));
+
+        byte[] p1363 = new byte[64];
+        p1363[0] = 0x7F;
+        p1363[63] = 0x05;
+        byte[] der = CryptoPkiKit.ecdsaP1363ToDer(p1363);
+        assertArrayEquals(p1363, CryptoPkiKit.ecdsaDerToP1363(der, com.msp.crypto.ecdsaconv.EcdsaSignatureConverter.Curve.P256));
+
+        var signer = CryptoPkiKit.newHmacRequestSigner("secret");
+        Instant ts = Instant.parse("2026-12-15T00:00:00Z");
+        var req = new com.msp.crypto.hmacreq.HmacRequestSigner.RequestSpec("GET", "/v4", java.util.Map.of(), null, ts);
+        String hmac = signer.sign(req);
+        assertTrue(signer.verify(req, hmac, ts, java.time.Duration.ofMinutes(1)));
+
+        assertTrue(CryptoPkiKit.timingSafeEqualsUtf8(hmac, hmac));
+        assertTrue(CryptoPkiKit.blake2b512Hex("abc").startsWith("ba80a53f981c4d0d"));
+    }
 }
