@@ -191,3 +191,13 @@ Each skill can also be built and dropped into any Java 21 project as a standalon
 .\gradlew.bat :modules:skill-conc-actor-mailbox-virtual-thread:jar
 ```
 Built JAR artifacts are placed under `modules/<skill-name>/build/libs/<skill-name>-2.0.0.jar`.
+
+
+---
+
+## Batch 4 Extended Modules (16–20 — Total 20 Modules)
+- `skill-conc-structured-scope-coordinator` (`com.msp.conc.scope`) — Virtual-Thread structured concurrency (`invokeAllFailFast`, `invokeAnyFirstSuccess`)
+- `skill-conc-scatter-gather-quorum-runner` (`com.msp.conc.quorum`) — Scatter-Gather K-of-N quorum parallel runner
+- `skill-conc-speculative-backup-requester` (`com.msp.conc.speculative`) — Hedged speculative backup request runner
+- `skill-conc-circuit-breaker-count-window` (`com.msp.conc.cbcount`) — Count-window ring-buffer Circuit Breaker (`CLOSED`/`OPEN`/`HALF_OPEN`)
+- `skill-conc-circuit-breaker-slow-call` (`com.msp.conc.cbslow`) — Slow-call duration threshold ratio Circuit Breaker

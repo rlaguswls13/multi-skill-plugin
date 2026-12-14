@@ -1,0 +1,1 @@
+description = 'Virtual-Thread structured concurrency coordinator (shutdownOnFailure and shutdownOnSuccess) in pure Java 21'

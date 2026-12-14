@@ -404,4 +404,28 @@ class ResilienceFlowKitTest {
             assertTrue(system.shutdownAll(Duration.ofSeconds(2)));
         }
     }
+
+    @Test
+    void batch4ResilienceSkillsThroughFacade() throws Exception {
+        var all = ResilienceFlowKit.invokeAllFailFast(List.of(() -> "x", () -> "y"), Duration.ofSeconds(2));
+        assertEquals(List.of("x", "y"), all);
+
+        var q = ResilienceFlowKit.runQuorum(List.of(() -> 1, () -> 2), 2, Duration.ofSeconds(2));
+        assertTrue(q.quorumMet());
+
+        var spec = ResilienceFlowKit.executeSpeculative(() -> "fast", () -> "bak",
+                Duration.ofMillis(100), Duration.ofSeconds(1));
+        assertEquals("fast", spec.value());
+
+        var cb = ResilienceFlowKit.countCircuitBreaker(2, 2, 0.5, Duration.ofSeconds(5), 1, java.time.Clock.systemUTC());
+        cb.recordFailure();
+        cb.recordFailure();
+        assertEquals(com.msp.conc.cbcount.CountWindowCircuitBreaker.State.OPEN, cb.state());
+
+        var scb = ResilienceFlowKit.slowCallCircuitBreaker(2, 2, Duration.ofMillis(50), 0.5,
+                Duration.ofSeconds(5), System::nanoTime);
+        scb.recordDuration(Duration.ofMillis(60));
+        scb.recordDuration(Duration.ofMillis(60));
+        assertEquals(com.msp.conc.cbslow.SlowCallCircuitBreaker.State.OPEN, scb.state());
+    }
 }

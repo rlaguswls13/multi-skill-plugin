@@ -278,4 +278,44 @@ public final class ResilienceFlowKit {
     public static VirtualActorSystem virtualActorSystem() {
         return new VirtualActorSystem();
     }
+
+    // --- 16. Structured Scope Coordinator (Batch 4) ---
+
+    public static <T> java.util.List<T> invokeAllFailFast(
+            java.util.List<java.util.concurrent.Callable<T>> tasks, Duration timeout) throws Exception {
+        return com.msp.conc.scope.StructuredScopeCoordinator.invokeAllFailFast(tasks, timeout);
+    }
+
+    // --- 17. Scatter-Gather Quorum Runner (Batch 4) ---
+
+    public static <T> com.msp.conc.quorum.ScatterGatherQuorumRunner.QuorumResult<T> runQuorum(
+            java.util.List<java.util.concurrent.Callable<T>> tasks, int requiredQuorum, Duration timeout) {
+        return com.msp.conc.quorum.ScatterGatherQuorumRunner.run(tasks, requiredQuorum, timeout);
+    }
+
+    // --- 18. Speculative Backup Requester (Batch 4) ---
+
+    public static <T> com.msp.conc.speculative.SpeculativeBackupRequester.SpeculativeResult<T> executeSpeculative(
+            java.util.concurrent.Callable<T> primary, java.util.concurrent.Callable<T> backup,
+            Duration hedgeDelay, Duration totalTimeout) throws Exception {
+        return com.msp.conc.speculative.SpeculativeBackupRequester.execute(primary, backup, hedgeDelay, totalTimeout);
+    }
+
+    // --- 19. Count-Window Circuit Breaker (Batch 4) ---
+
+    public static com.msp.conc.cbcount.CountWindowCircuitBreaker countCircuitBreaker(
+            int windowSize, int minimumCalls, double failureRateThreshold,
+            Duration openWaitDuration, int halfOpenPermits, java.time.Clock clock) {
+        return new com.msp.conc.cbcount.CountWindowCircuitBreaker(
+                windowSize, minimumCalls, failureRateThreshold, openWaitDuration, halfOpenPermits, clock);
+    }
+
+    // --- 20. Slow-Call Circuit Breaker (Batch 4) ---
+
+    public static com.msp.conc.cbslow.SlowCallCircuitBreaker slowCallCircuitBreaker(
+            int windowSize, int minimumCalls, Duration slowCallThreshold,
+            double slowCallRateThreshold, Duration openWaitDuration, LongSupplier nanoClock) {
+        return new com.msp.conc.cbslow.SlowCallCircuitBreaker(
+                windowSize, minimumCalls, slowCallThreshold, slowCallRateThreshold, openWaitDuration, nanoClock);
+    }
 }
