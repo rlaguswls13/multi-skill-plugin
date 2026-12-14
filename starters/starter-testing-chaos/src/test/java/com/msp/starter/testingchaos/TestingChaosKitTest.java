@@ -314,6 +314,21 @@ class TestingChaosKitTest {
         assertNotNull(TestingChaosKit.assertAllocatedAtMost(8192, () -> {}));
     }
 
+    @Test
+    void batch5TestingSkillsViaFacade() throws Exception {
+        try (var proxy = TestingChaosKit.startChaosProxy("127.0.0.1", 1)) {
+            assertTrue(proxy.listenPort() > 0);
+        }
+        var flaky = TestingChaosKit.newFlakyTracker(0.5, 2);
+        flaky.recordOutcome("t1", true);
+        flaky.recordOutcome("t1", false);
+        assertTrue(flaky.evaluate("t1").quarantined());
+
+        assertFalse(TestingChaosKit.generateMutants("a == b").isEmpty());
+        assertTrue(TestingChaosKit.longBoundaries(0, 10).contains(11L));
+        assertTrue(TestingChaosKit.modelCheck(0, s -> s < 2 ? List.of(s + 1) : List.of(), s -> s < 5, 10).invariantHeld());
+    }
+
     private static boolean runSafely(ChaosMonkey monkey) {
         try {
             monkey.maybeFault();

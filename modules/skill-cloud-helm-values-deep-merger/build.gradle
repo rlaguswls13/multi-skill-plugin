@@ -1,0 +1,4 @@
+plugins {
+    id 'java-library'
+}
+description = 'Pure Java 21 Helm values.yaml Hierarchical Deep Merger with Null Key Deletion'

@@ -1,0 +1,4 @@
+plugins {
+    id 'java-library'
+}
+description = 'Pure Java 21 Multi-Profile Activation Boolean Expression Evaluator (!local & (prod | stage))'

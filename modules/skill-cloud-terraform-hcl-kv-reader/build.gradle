@@ -1,0 +1,4 @@
+plugins {
+    id 'java-library'
+}
+description = 'Pure Java 21 Terraform .tfvars / HCL Key-Value, List & Map Lite Reader'

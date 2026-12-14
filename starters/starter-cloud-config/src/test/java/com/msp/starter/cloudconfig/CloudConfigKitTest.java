@@ -325,4 +325,13 @@ class CloudConfigKitTest {
                 "GET", "bkt", "a.txt", "ap-northeast-2", "AK", "SK", Instant.parse("2026-06-01T00:00:00Z"), 60));
         assertTrue(url.contains("X-Amz-Signature="));
     }
+
+    @Test
+    void batch5CloudSkillsViaFacade() {
+        assertEquals("my-bkt", CloudConfigKit.parseGcsUri("gs://my-bkt/a/b").bucket());
+        assertEquals("docker.io/library/redis:latest", CloudConfigKit.parseDockerImageRef("redis").canonicalName());
+        assertEquals(2, CloudConfigKit.mergeHelmValues(Map.of("a", 1), Map.of("a", 2)).get("a"));
+        assertEquals("kr", CloudConfigKit.parseHclTfvars("region = \"kr\"").get("region"));
+        assertTrue(CloudConfigKit.matchesEnvProfile("!local & prod", java.util.Set.of("prod")));
+    }
 }

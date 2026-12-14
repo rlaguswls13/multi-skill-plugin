@@ -25,4 +25,10 @@ dependencies {
     api project(':modules:skill-cloud-graceful-k8s-prestop')
     api project(':modules:skill-cloud-pod-topology-zone-router')
     api project(':modules:skill-cloud-s3-presigned-v4-signer')
+    // Batch 5
+    api project(':modules:skill-cloud-gcp-gcs-uri-parser')
+    api project(':modules:skill-cloud-docker-image-ref-parser')
+    api project(':modules:skill-cloud-helm-values-deep-merger')
+    api project(':modules:skill-cloud-terraform-hcl-kv-reader')
+    api project(':modules:skill-cloud-env-profile-activator')
 }

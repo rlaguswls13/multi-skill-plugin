@@ -143,3 +143,16 @@ Built JAR artifacts are placed under `modules/<skill-name>/build/libs/<skill-nam
 | 18 | `skill-test-micro-benchmark-harness` | `MicroBenchmarkHarness` | Zero-dependency micro-benchmark harness with blackhole & percentiles |
 | 19 | `skill-test-load-generator-open-loop` | `OpenLoopLoadGenerator` | Open-loop constant-rate load generator (no coordinated omission) |
 | 20 | `skill-test-memory-allocation-asserter` | `MemoryAllocationAsserter` | Thread-level JVM heap allocation budget asserter |
+
+
+---
+
+## Batch 5 확장 모듈 (+5개 → 총 25모듈 통합)
+
+| # | 모듈명 | 핵심 클래스 | 주요 기능 |
+| :---: | --- | --- | --- |
+| 21 | `skill-test-chaos-network-proxy-lite` | `ChaosNetworkProxyLite` | 지연/연결절단 주입 루프백 TCP 카오스 프록시 |
+| 22 | `skill-test-flaky-test-quarantine-log` | `FlakyTestQuarantineTracker` | 테스트 이력 기반 Flaky 판별 및 자동 격리 추적기 |
+| 23 | `skill-test-mutation-operator-lite` | `MutationOperatorLite` | 연산자 변이(Mutation) 생성 및 킬 스코어 평가기 |
+| 24 | `skill-test-boundary-value-generator` | `BoundaryValueGenerator` | 수치/문자열 길이 경계값 분석(BVA) 테스트 벡터 생성기 |
+| 25 | `skill-test-state-machine-model-check` | `StateMachineModelChecker` | BFS 상태 공간 불변식 검증 및 데드락 모델 체커 |

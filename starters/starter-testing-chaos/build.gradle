@@ -25,4 +25,10 @@ dependencies {
     api project(':modules:skill-test-micro-benchmark-harness')
     api project(':modules:skill-test-load-generator-open-loop')
     api project(':modules:skill-test-memory-allocation-asserter')
+    // Batch 5
+    api project(':modules:skill-test-chaos-network-proxy-lite')
+    api project(':modules:skill-test-flaky-test-quarantine-log')
+    api project(':modules:skill-test-mutation-operator-lite')
+    api project(':modules:skill-test-boundary-value-generator')
+    api project(':modules:skill-test-state-machine-model-check')
 }
