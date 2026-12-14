@@ -414,4 +414,36 @@ public final class CronSchedulingKit {
         return ShiftRotationScheduler.generateOnCallRotation(
                 startDate, endDate, members, rotationDays, ptoDatesByMember, onCallShift);
     }
+
+    // --- 16. Escalation Policy Timer (Batch 4) ---
+
+    public static com.msp.time.escalation.EscalationPolicyTimer escalationTimer(
+            List<com.msp.time.escalation.EscalationPolicyTimer.EscalationTier> tiers) {
+        return new com.msp.time.escalation.EscalationPolicyTimer(tiers);
+    }
+
+    // --- 17. Global Holiday Rule Engine (Batch 4) ---
+
+    public static com.msp.time.globalholiday.GlobalHolidayRuleEngine usFederalHolidays() {
+        return com.msp.time.globalholiday.GlobalHolidayRuleEngine.usFederalPreset();
+    }
+
+    // --- 18. Korean 60-Year Sexagenary Ganji Calculator (Batch 4) ---
+
+    public static com.msp.time.ganji.SexagenaryGanjiCalculator.GanjiYear ganjiOfYear(int year) {
+        return com.msp.time.ganji.SexagenaryGanjiCalculator.ofYear(year);
+    }
+
+    // --- 19. Korean Statutory Man-Age Calculator (Batch 4) ---
+
+    public static com.msp.time.krage.KoreanAgeCalculator.AgeBreakdown koreanAge(LocalDate birthDate, LocalDate refDate) {
+        return com.msp.time.krage.KoreanAgeCalculator.calculate(birthDate, refDate);
+    }
+
+    // --- 20. SaaS Trial & Grace Period Tracker (Batch 4) ---
+
+    public static com.msp.time.trialgrace.TrialGracePeriodTracker trialGraceTracker(
+            Duration trialDuration, Duration graceDuration) {
+        return new com.msp.time.trialgrace.TrialGracePeriodTracker(trialDuration, graceDuration);
+    }
 }

@@ -186,3 +186,13 @@ Each skill can also be built and dropped into any Java 21 project as a standalon
 .\gradlew.bat :modules:skill-time-shift-rotation-roster:jar
 ```
 Built JAR artifacts are placed under `modules/<skill-name>/build/libs/<skill-name>-2.0.0.jar`.
+
+
+---
+
+## Batch 4 Extended Modules (16–20 — Total 20 Modules)
+- `skill-time-escalation-policy-timer` (`com.msp.time.escalation`) — Multi-tier incident escalation timer (`L1 -> L2 -> L3`)
+- `skill-time-holiday-global-rule-engine` (`com.msp.time.globalholiday`) — Rule-based global holiday engine (fixed/Nth-weekday/observed shifts)
+- `skill-time-kr-sexagenary-ganji-calc` (`com.msp.time.ganji`) — Korean 60-year Sexagenary cycle (간지/띠/오행) calculator
+- `skill-time-age-kr-man-age-calculator` (`com.msp.time.krage`) — Korean statutory Man-Age (만 나이), Year-Age & Next Birthday D-Day
+- `skill-time-trial-grace-period-tracker` (`com.msp.time.trialgrace`) — SaaS trial, grace-period & expiration lifecycle tracker

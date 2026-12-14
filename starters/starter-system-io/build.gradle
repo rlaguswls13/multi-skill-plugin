@@ -23,4 +23,10 @@ dependencies {
     api project(':modules:skill-sys-external-merge-sorter')
     api project(':modules:skill-sys-directory-tree-diff-sync')
     api project(':modules:skill-sys-duplicate-file-finder')
+    // Batch 4
+    api project(':modules:skill-sys-gitignore-path-filter')
+    api project(':modules:skill-sys-file-glob-walker-parallel')
+    api project(':modules:skill-sys-filename-cross-os-sanitizer')
+    api project(':modules:skill-sys-disk-quota-watcher')
+    api project(':modules:skill-sys-temp-workspace-reaper')
 }

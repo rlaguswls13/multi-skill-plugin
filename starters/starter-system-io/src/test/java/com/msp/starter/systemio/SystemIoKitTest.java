@@ -386,4 +386,16 @@ class SystemIoKitTest {
         assertEquals(2, dedupReport.duplicateGroups().size());
         assertEquals(2, dedupReport.totalDuplicateFiles());
     }
+
+    @Test
+    void batch4SystemIoSkillsThroughFacade(@TempDir Path tempDir) throws IOException {
+        assertTrue(SystemIoKit.parseGitignore("*.log\n").isIgnored("a.log", false));
+        assertEquals("_CON.txt", SystemIoKit.sanitizeFilename("CON.txt"));
+
+        Files.writeString(tempDir.resolve("a.txt"), "hello", StandardCharsets.UTF_8);
+        assertEquals(1, SystemIoKit.walkGlobParallel(tempDir, "*.txt").size());
+        assertEquals(com.msp.sys.diskquota.DiskQuotaWatcher.QuotaLevel.OK,
+                SystemIoKit.inspectDiskQuota(tempDir, 1024, 0.7, 0.9).level());
+        assertTrue(SystemIoKit.reapTempWorkspace(tempDir, java.time.Duration.ofHours(1), true).matchedEntries().isEmpty());
+    }
 }
