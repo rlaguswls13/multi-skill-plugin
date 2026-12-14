@@ -194,3 +194,16 @@ Built JAR artifacts are placed under `modules/<skill-name>/build/libs/<skill-nam
 | 18 | `skill-graph-betweenness-centrality` | `BetweennessCentrality` | Brandes' O(VE) exact betweenness centrality for directed/undirected graphs |
 | 19 | `skill-graph-lca-binary-lifting` | `BinaryLiftingLca` | O(log N) Lowest Common Ancestor & tree distance solver via binary lifting |
 | 20 | `skill-graph-dag-critical-path-cpm` | `CriticalPathMethodSolver` | Project scheduling Critical Path Method (ES/EF/LS/LF, slack, makespan) |
+
+
+---
+
+## Batch 5 확장 모듈 (+5개 → 총 25모듈 통합)
+
+| # | 모듈명 | 핵심 클래스 | 주요 기능 |
+| :---: | --- | --- | --- |
+| 21 | `skill-graph-tsp-2opt-heuristic` | `TspTwoOptSolver` | TSP 최근접 이웃 초기화 + 2-Opt 지역 탐색 휴리스틱 |
+| 22 | `skill-graph-knapsack-01-bounded-dp` | `Knapsack01Solver` | 0/1 배낭 문제 DP 솔버 및 선택 아이템 역추적기 |
+| 23 | `skill-graph-interval-scheduling-max` | `WeightedIntervalScheduler` | O(N log N) 가중치 최대 구간 스케줄링 최적화기 |
+| 24 | `skill-graph-simplex-linear-prog-lite` | `SimplexLpSolverLite` | 표준형 선형 계획법(LP) 단체법(Simplex) 최대화 솔버 |
+| 25 | `skill-graph-simulated-annealing-opt` | `SimulatedAnnealingOptimizer` | 범용 모의 담금질(Simulated Annealing) 메타휴리스틱 최적화기 |

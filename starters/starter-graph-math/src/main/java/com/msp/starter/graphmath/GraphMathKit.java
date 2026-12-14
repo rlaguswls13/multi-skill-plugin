@@ -339,4 +339,35 @@ public final class GraphMathKit {
     public static CriticalPathMethodSolver.CpmResult solveCriticalPath(List<CriticalPathMethodSolver.TaskSpec> tasks) {
         return CriticalPathMethodSolver.solve(tasks);
     }
+
+    // 21. TSP 2-Opt Heuristic (Batch 5)
+    public static com.msp.graph.tsp2opt.TspTwoOptSolver.TourResult solveTsp2Opt(double[][] distMatrix) {
+        return com.msp.graph.tsp2opt.TspTwoOptSolver.solve(distMatrix);
+    }
+
+    // 22. 0/1 Knapsack DP Solver (Batch 5)
+    public static com.msp.graph.knapsack.Knapsack01Solver.Solution solveKnapsack01(
+            List<com.msp.graph.knapsack.Knapsack01Solver.Item> items, int capacity) {
+        return com.msp.graph.knapsack.Knapsack01Solver.solve(items, capacity);
+    }
+
+    // 23. Weighted Interval Scheduler (Batch 5)
+    public static com.msp.graph.intervalsched.WeightedIntervalScheduler.ScheduleResult optimizeIntervals(
+            List<com.msp.graph.intervalsched.WeightedIntervalScheduler.Job> jobs) {
+        return com.msp.graph.intervalsched.WeightedIntervalScheduler.optimize(jobs);
+    }
+
+    // 24. Simplex LP Solver Lite (Batch 5)
+    public static com.msp.graph.simplex.SimplexLpSolverLite.LpSolution maximizeLp(
+            double[] c, double[][] a, double[] b) {
+        return com.msp.graph.simplex.SimplexLpSolverLite.maximize(c, a, b);
+    }
+
+    // 25. Simulated Annealing Optimizer (Batch 5)
+    public static <S> com.msp.graph.simanneal.SimulatedAnnealingOptimizer.Result<S> simulatedAnnealingMinimize(
+            S initial, java.util.function.ToDoubleFunction<S> energy, java.util.function.Function<S, S> neighbor,
+            double initTemp, double coolingRate, int maxIterations, java.util.Random rng) {
+        return com.msp.graph.simanneal.SimulatedAnnealingOptimizer.minimize(
+                initial, energy, neighbor, initTemp, coolingRate, maxIterations, rng);
+    }
 }

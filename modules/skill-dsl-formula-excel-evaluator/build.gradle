@@ -1,0 +1,4 @@
+plugins {
+    id 'java-library'
+}
+description = 'Pure Java 21 Excel Formula Evaluator (SUM, AVERAGE, MIN, MAX, IF, Cell Refs & Arithmetic)'

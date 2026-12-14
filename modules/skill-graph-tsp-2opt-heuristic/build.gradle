@@ -1,0 +1,4 @@
+plugins {
+    id 'java-library'
+}
+description = 'Pure Java 21 Traveling Salesman Problem (TSP) Nearest-Neighbor + 2-Opt Local Search Heuristic'

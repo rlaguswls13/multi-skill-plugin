@@ -25,4 +25,10 @@ dependencies {
     api project(':modules:skill-graph-betweenness-centrality')
     api project(':modules:skill-graph-lca-binary-lifting')
     api project(':modules:skill-graph-dag-critical-path-cpm')
+    // Batch 5
+    api project(':modules:skill-graph-tsp-2opt-heuristic')
+    api project(':modules:skill-graph-knapsack-01-bounded-dp')
+    api project(':modules:skill-graph-interval-scheduling-max')
+    api project(':modules:skill-graph-simplex-linear-prog-lite')
+    api project(':modules:skill-graph-simulated-annealing-opt')
 }

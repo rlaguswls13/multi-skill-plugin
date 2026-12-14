@@ -1,0 +1,4 @@
+plugins {
+    id 'java-library'
+}
+description = 'Pure Java 21 Weighted Interval Scheduling Maximum-Weight Optimizer (DP + Binary Search)'

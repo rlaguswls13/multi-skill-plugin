@@ -25,4 +25,10 @@ dependencies {
     api project(':modules:skill-dsl-ebnf-grammar-validator')
     api project(':modules:skill-dsl-boolean-search-query-ast')
     api project(':modules:skill-dsl-cron-like-dsl-builder')
+    // Batch 5
+    api project(':modules:skill-dsl-formula-excel-evaluator')
+    api project(':modules:skill-dsl-dependency-cell-recalc')
+    api project(':modules:skill-dsl-unit-price-formula-sandbox')
+    api project(':modules:skill-dsl-mustache-i18n-icu-formatter')
+    api project(':modules:skill-dsl-printf-named-formatter')
 }

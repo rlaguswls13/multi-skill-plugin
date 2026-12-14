@@ -1,0 +1,4 @@
+plugins {
+    id 'java-library'
+}
+description = 'Pure Java 21 Sandboxed Unit-Price Formula Evaluator with Operation Budget & Variable Allowlist'
