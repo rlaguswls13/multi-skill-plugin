@@ -1,0 +1,1 @@
+description = 'Count-based sliding ring-buffer Circuit Breaker (CLOSED/OPEN/HALF_OPEN) in pure Java 21'

@@ -20,4 +20,10 @@ dependencies {
     api project(':modules:skill-prob-kll-quantile-sketch')
     api project(':modules:skill-prob-ddsketch-relative-quantile')
     api project(':modules:skill-prob-hdr-histogram-latency-lite')
+    // Batch 4
+    api project(':modules:skill-prob-p2-streaming-quantile')
+    api project(':modules:skill-prob-theta-sketch-set-ops')
+    api project(':modules:skill-prob-kmv-cardinality-estimator')
+    api project(':modules:skill-prob-linear-counting-bitmap')
+    api project(':modules:skill-prob-hyperloglog-sparse-dense')
 }

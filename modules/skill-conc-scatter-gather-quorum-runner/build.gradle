@@ -1,0 +1,1 @@
+description = 'Scatter-gather K-of-N quorum parallel task runner on Virtual Threads in pure Java 21'

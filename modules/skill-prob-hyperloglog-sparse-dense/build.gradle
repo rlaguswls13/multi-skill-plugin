@@ -1,0 +1,1 @@
+description = 'Hybrid Sparse-to-Dense HyperLogLog++ cardinality estimator with automatic promotion in pure Java 21'

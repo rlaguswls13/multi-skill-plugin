@@ -300,4 +300,44 @@ public final class ProbabilisticSketchKit {
     public static HdrHistogramLite mergeHdrHistograms(HdrHistogramLite first, HdrHistogramLite second) {
         return HdrHistogramLite.combine(first, second);
     }
+
+    // -------------------------------------------------------------------------
+    // 16. P2 O(1)-Memory Streaming Quantile (Batch 4)
+    // -------------------------------------------------------------------------
+
+    public static com.msp.prob.p2quantile.P2QuantileEstimator p2Quantile(double quantile) {
+        return new com.msp.prob.p2quantile.P2QuantileEstimator(quantile);
+    }
+
+    // -------------------------------------------------------------------------
+    // 17. Theta Sketch Set Operations (Batch 4)
+    // -------------------------------------------------------------------------
+
+    public static com.msp.prob.thetasketch.ThetaSketch thetaSketch(int k) {
+        return new com.msp.prob.thetasketch.ThetaSketch(k);
+    }
+
+    // -------------------------------------------------------------------------
+    // 18. KMV Cardinality Estimator (Batch 4)
+    // -------------------------------------------------------------------------
+
+    public static com.msp.prob.kmv.KmvCardinalityEstimator kmvEstimator(int k) {
+        return new com.msp.prob.kmv.KmvCardinalityEstimator(k);
+    }
+
+    // -------------------------------------------------------------------------
+    // 19. Linear Counting Bitmap (Batch 4)
+    // -------------------------------------------------------------------------
+
+    public static com.msp.prob.linearcounting.LinearCountingSketch linearCounting(int bitSize) {
+        return new com.msp.prob.linearcounting.LinearCountingSketch(bitSize);
+    }
+
+    // -------------------------------------------------------------------------
+    // 20. Hybrid Sparse-to-Dense HyperLogLog (Batch 4)
+    // -------------------------------------------------------------------------
+
+    public static com.msp.prob.hllhybrid.HybridHyperLogLog hybridHyperLogLog(int precision) {
+        return new com.msp.prob.hllhybrid.HybridHyperLogLog(precision);
+    }
 }

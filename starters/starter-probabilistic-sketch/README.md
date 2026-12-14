@@ -162,3 +162,13 @@ Each skill can also be built and dropped into any Java 21 project as a standalon
 .\gradlew.bat :modules:skill-prob-hdr-histogram-latency-lite:jar
 ```
 Built JAR artifacts are placed under `modules/<skill-name>/build/libs/<skill-name>-2.0.0.jar`.
+
+
+---
+
+## Batch 4 Extended Modules (16–20 — Total 20 Modules)
+- `skill-prob-p2-streaming-quantile` (`com.msp.prob.p2quantile`) — Jain & Chlamtac P² O(1)-memory streaming quantile estimator
+- `skill-prob-theta-sketch-set-ops` (`com.msp.prob.thetasketch`) — Theta Sketch cardinality estimator with union/intersection/difference
+- `skill-prob-kmv-cardinality-estimator` (`com.msp.prob.kmv`) — K-Minimum Values (KMV) mergeable cardinality estimator
+- `skill-prob-linear-counting-bitmap` (`com.msp.prob.linearcounting`) — Bitmap-based Linear Counting cardinality sketch
+- `skill-prob-hyperloglog-sparse-dense` (`com.msp.prob.hllhybrid`) — Hybrid Sparse-to-Dense 64-bit HyperLogLog estimator

@@ -20,4 +20,10 @@ dependencies {
     api project(':modules:skill-conc-backpressure-bounded-channel')
     api project(':modules:skill-conc-disruptor-ring-sequencer-v2')
     api project(':modules:skill-conc-actor-mailbox-virtual-thread')
+    // Batch 4
+    api project(':modules:skill-conc-structured-scope-coordinator')
+    api project(':modules:skill-conc-scatter-gather-quorum-runner')
+    api project(':modules:skill-conc-speculative-backup-requester')
+    api project(':modules:skill-conc-circuit-breaker-count-window')
+    api project(':modules:skill-conc-circuit-breaker-slow-call')
 }

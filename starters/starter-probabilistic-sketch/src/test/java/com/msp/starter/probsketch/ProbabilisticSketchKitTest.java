@@ -340,4 +340,28 @@ class ProbabilisticSketchKitTest {
         assertTrue(merged.p50() >= 1_000L && merged.p50() <= 1_100L);
         assertTrue(merged.p99() >= 1_970L && merged.p99() <= 2_000L);
     }
+
+    @Test
+    void batch4ProbabilisticSkillsThroughFacade() {
+        var p50 = ProbabilisticSketchKit.p2Quantile(0.5);
+        for (int i = 1; i <= 100; i++) p50.add(i);
+        assertTrue(p50.estimate() > 30 && p50.estimate() < 70);
+
+        var theta = ProbabilisticSketchKit.thetaSketch(64);
+        theta.update("a");
+        theta.update("b");
+        assertEquals(2.0, theta.estimate(), 1e-9);
+
+        var kmv = ProbabilisticSketchKit.kmvEstimator(64);
+        kmv.offer("a");
+        assertEquals(1.0, kmv.estimate(), 1e-9);
+
+        var lc = ProbabilisticSketchKit.linearCounting(1024);
+        lc.add("x");
+        assertTrue(lc.estimate() > 0.5);
+
+        var hll = ProbabilisticSketchKit.hybridHyperLogLog(10);
+        hll.add("z");
+        assertEquals(1.0, hll.estimate(), 1e-9);
+    }
 }

@@ -1,0 +1,1 @@
+description = 'Slow-call duration threshold ratio Circuit Breaker with injectable nano-clock in pure Java 21'
