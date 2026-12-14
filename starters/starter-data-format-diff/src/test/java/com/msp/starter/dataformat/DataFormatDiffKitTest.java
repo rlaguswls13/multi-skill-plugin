@@ -440,4 +440,17 @@ class DataFormatDiffKitTest {
         String props = DataFormatDiffKit.encodeUnicodeProperties(Map.of("k", "한글"), true);
         assertEquals("한글", DataFormatDiffKit.decodeUnicodeProperties(props).get("k"));
     }
+
+    @Test
+    void batch5DataFormatSkillsThroughFacade() {
+        assertEquals("{\"id\":1}", DataFormatDiffKit.csvToNdjson("id\n1", true));
+        assertEquals(com.msp.fmt.tsvschema.TsvParquetSchemaInfer.ColumnType.INT64,
+                DataFormatDiffKit.inferTsvSchema("id\n10\n").get(0).type());
+
+        var card = new com.msp.fmt.vcard.VCardRfc6350Codec.VCard("Alice", "MSP", List.of(), List.of(), Map.of());
+        assertEquals("Alice", DataFormatDiffKit.decodeVCard(DataFormatDiffKit.encodeVCard(card)).fullName());
+
+        assertEquals(1, DataFormatDiffKit.parseLdif("dn: cn=a\ncn: a\n").size());
+        assertEquals("Hi", DataFormatDiffKit.parseMimeEmail("Subject: S\n\nHi").parts().get(0).body());
+    }
 }

@@ -1,0 +1,4 @@
+plugins {
+    id 'java-library'
+}
+description = 'Pure Java 21 RFC 2849 LDIF LDAP Directory Entry Encoder & Decoder'

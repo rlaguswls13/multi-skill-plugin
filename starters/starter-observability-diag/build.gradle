@@ -26,4 +26,10 @@ dependencies {
     api project(':modules:skill-obs-golden-signals-aggregator')
     api project(':modules:skill-obs-red-method-endpoint-tracker')
     api project(':modules:skill-obs-histogram-bucket-aggregator')
+    // Batch 5
+    api project(':modules:skill-obs-gauge-rate-counter-registry')
+    api project(':modules:skill-obs-alert-rule-threshold-engine')
+    api project(':modules:skill-obs-alert-flap-dampener')
+    api project(':modules:skill-obs-alert-dedup-grouping-router')
+    api project(':modules:skill-obs-incident-timeline-builder')
 }

@@ -428,4 +428,29 @@ class ObservabilityDiagKitTest {
         hist.observe(20.0);
         assertTrue(hist.toPrometheusText().contains("req_ms_count 1"));
     }
+
+    @Test
+    void batch5ObservabilitySkillsThroughFacade() {
+        var reg = ObservabilityDiagKit.newMetricsRegistry();
+        reg.incrementCounter("jobs_total");
+        assertEquals(1L, reg.counterValue("jobs_total"));
+
+        var engine = ObservabilityDiagKit.newAlertRuleEngine();
+        var rule = new com.msp.obs.alertrule.AlertRuleThresholdEngine.AlertRule(
+                "r1", com.msp.obs.alertrule.AlertRuleThresholdEngine.Op.GT, 5.0, java.time.Duration.ZERO);
+        assertEquals(com.msp.obs.alertrule.AlertRuleThresholdEngine.AlertState.FIRING,
+                engine.evaluate(rule, 10.0, Instant.now()));
+
+        var damp = ObservabilityDiagKit.newAlertFlapDampener(2, java.time.Duration.ofMinutes(1), java.time.Duration.ofMinutes(1));
+        assertFalse(damp.shouldSuppress(true, Instant.parse("2026-12-15T00:00:00Z")));
+
+        var router = ObservabilityDiagKit.newAlertRouter(List.of("svc"));
+        var ev = new com.msp.obs.alertrouter.AlertDedupGroupingRouter.AlertEvent("A", "crit", Map.of("svc", "api"), "");
+        assertEquals(1, router.deduplicateAndGroup(List.of(ev, ev)).get("svc=api").size());
+
+        var tl = ObservabilityDiagKit.newIncidentTimeline("INC-9")
+                .add(Instant.parse("2026-12-15T00:00:00Z"), com.msp.obs.timeline.IncidentTimelineBuilder.Phase.STARTED, "sys", "down")
+                .build();
+        assertTrue(tl.toMarkdown().contains("INC-9"));
+    }
 }

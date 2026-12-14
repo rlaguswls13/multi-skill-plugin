@@ -274,4 +274,30 @@ public final class ObservabilityDiagKit {
             String metricName, double... upperBounds) {
         return new com.msp.obs.histbucket.PrometheusHistogramBucket(metricName, upperBounds);
     }
+
+    // 21. Metrics Registry Lite (Batch 5)
+    public static com.msp.obs.metricsreg.MetricsRegistryLite newMetricsRegistry() {
+        return new com.msp.obs.metricsreg.MetricsRegistryLite();
+    }
+
+    // 22. Alert Rule Threshold Engine (Batch 5)
+    public static com.msp.obs.alertrule.AlertRuleThresholdEngine newAlertRuleEngine() {
+        return new com.msp.obs.alertrule.AlertRuleThresholdEngine();
+    }
+
+    // 23. Alert Flap Dampener (Batch 5)
+    public static com.msp.obs.flapdamp.AlertFlapDampener newAlertFlapDampener(
+            int maxTransitions, java.time.Duration window, java.time.Duration cooldown) {
+        return new com.msp.obs.flapdamp.AlertFlapDampener(maxTransitions, window, cooldown);
+    }
+
+    // 24. Alert Dedup & Grouping Router (Batch 5)
+    public static com.msp.obs.alertrouter.AlertDedupGroupingRouter newAlertRouter(List<String> groupByLabels) {
+        return new com.msp.obs.alertrouter.AlertDedupGroupingRouter(groupByLabels);
+    }
+
+    // 25. Incident Timeline Builder (Batch 5)
+    public static com.msp.obs.timeline.IncidentTimelineBuilder newIncidentTimeline(String incidentId) {
+        return new com.msp.obs.timeline.IncidentTimelineBuilder(incidentId);
+    }
 }

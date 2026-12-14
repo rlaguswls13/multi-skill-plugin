@@ -190,3 +190,16 @@ Built JAR artifacts are placed under `modules/<skill-name>/build/libs/<skill-nam
 - `skill-fmt-xml-xxe-safe-factory` (`com.msp.fmt.xmlxxe`) — OWASP XXE-hardened DOM/SAX/StAX/Transformer factory
 - `skill-fmt-xml-to-json-converter` (`com.msp.fmt.xmltojson`) — Deterministic XML to Map/JSON converter (`@attr`, array promotion)
 - `skill-fmt-properties-unicode-escaped` (`com.msp.fmt.propsunicode`) — Ordered `.properties` `\uXXXX` Unicode escape codec
+
+
+---
+
+## Batch 5 확장 모듈 (+5개 → 총 25모듈 통합)
+
+| # | 모듈명 | 핵심 클래스 | 주요 기능 |
+| :---: | --- | --- | --- |
+| 21 | `skill-fmt-csv-to-json-ndjson-mapper` | `CsvToNdjsonMapper` | RFC 4180 CSV → JSON 배열/NDJSON 타입 추론 매퍼 |
+| 22 | `skill-fmt-tsv-parquet-schema-lite` | `TsvParquetSchemaInfer` | TSV 컬럼 타입 및 Parquet-Lite 메시지 스키마 DDL 추론기 |
+| 23 | `skill-fmt-vcard-rfc6350-codec` | `VCardRfc6350Codec` | RFC 6350 vCard 4.0 연락처 인코더/디코더 |
+| 24 | `skill-fmt-ldif-ldap-entry-codec` | `LdifEntryCodec` | RFC 2849 LDIF LDAP 엔트리(Base64/폴딩) 코덱 |
+| 25 | `skill-fmt-multipart-mime-email-parser` | `MultipartMimeEmailParser` | RFC 2046 멀티파트 MIME 이메일 헤더·파트 파서 |

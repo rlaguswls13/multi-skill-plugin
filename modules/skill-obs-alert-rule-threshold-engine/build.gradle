@@ -1,0 +1,4 @@
+plugins {
+    id 'java-library'
+}
+description = 'Pure Java 21 Prometheus-Style Alert Rule Threshold & For-Duration State Engine'

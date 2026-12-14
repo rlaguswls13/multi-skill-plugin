@@ -1,0 +1,4 @@
+plugins {
+    id 'java-library'
+}
+description = 'Pure Java 21 Thread-Safe Counter/Gauge/Rate Metrics Registry & Prometheus Exporter'

@@ -167,3 +167,16 @@ Built JAR artifacts are placed under `modules/<skill-name>/build/libs/<skill-nam
 - `skill-obs-golden-signals-aggregator` (`com.msp.obs.goldensignals`) — SRE Four Golden Signals (Latency/Traffic/Errors/Saturation) aggregator
 - `skill-obs-red-method-endpoint-tracker` (`com.msp.obs.redtracker`) — Per-endpoint RED (Rate, Errors, Duration) tracker
 - `skill-obs-histogram-bucket-aggregator` (`com.msp.obs.histbucket`) — Prometheus cumulative histogram bucket aggregator & text formatter
+
+
+---
+
+## Batch 5 확장 모듈 (+5개 → 총 25모듈 통합)
+
+| # | 모듈명 | 핵심 클래스 | 주요 기능 |
+| :---: | --- | --- | --- |
+| 21 | `skill-obs-gauge-rate-counter-registry` | `MetricsRegistryLite` | Counter/Gauge 메트릭 레지스트리 및 Prometheus 텍스트 포맷터 |
+| 22 | `skill-obs-alert-rule-threshold-engine` | `AlertRuleThresholdEngine` | 임계치 + 지속시간(`for`) 기반 알람 상태 평가 엔진 |
+| 23 | `skill-obs-alert-flap-dampener` | `AlertFlapDampener` | 진동(Flapping) 알람 억제용 히스테리시스/쿨다운 댐프너 |
+| 24 | `skill-obs-alert-dedup-grouping-router` | `AlertDedupGroupingRouter` | 라벨 핑거프린트 알람 중복 제거 및 그룹핑 라우터 |
+| 25 | `skill-obs-incident-timeline-builder` | `IncidentTimelineBuilder` | 장애 타임라인 정렬·MTTD/MTTR 산출 및 Markdown 리포트 빌더 |

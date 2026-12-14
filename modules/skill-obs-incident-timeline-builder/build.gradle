@@ -1,0 +1,4 @@
+plugins {
+    id 'java-library'
+}
+description = 'Pure Java 21 Incident Timeline Normalizer, MTTD/MTTR Calculator & Markdown Builder'
