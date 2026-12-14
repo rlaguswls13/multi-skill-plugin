@@ -1,0 +1,1 @@
+description = 'Apache Avro binary primitive codec (ZigZag int/long, float, double, string, bytes, boolean) in pure Java 21'

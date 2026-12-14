@@ -171,3 +171,13 @@ UuXxCodec.DecodedFile xxFile = BinaryCodecKit.xxDecode(xx);
 .\gradlew.bat :modules:skill-bin-bech32-bech32m-codec:jar
 .\gradlew.bat :modules:skill-bin-uuencode-xxencode-codec:jar
 ```
+
+
+---
+
+## Batch 4 Extended Modules (16–20 — Total 20 Modules)
+- `skill-bin-quoted-printable-rfc2045` (`com.msp.bin.qp`) — RFC 2045 Quoted-Printable encoder/decoder
+- `skill-bin-protobuf-wire-raw-codec` (`com.msp.bin.pbwire`) — Schema-less Protobuf wire format encoder/decoder
+- `skill-bin-avro-zigzag-binary-lite` (`com.msp.bin.avro`) — Apache Avro ZigZag binary primitive codec
+- `skill-bin-bson-document-codec-lite` (`com.msp.bin.bson`) — BSON 1.1 binary document codec
+- `skill-bin-ubjson-binary-codec` (`com.msp.bin.ubjson`) — UBJSON Draft 12 universal binary JSON codec

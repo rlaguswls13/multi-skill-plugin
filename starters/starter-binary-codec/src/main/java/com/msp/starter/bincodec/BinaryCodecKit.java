@@ -387,4 +387,64 @@ public final class BinaryCodecKit {
     public static UuXxCodec.DecodedFile xxDecode(String encoded) {
         return UuXxCodec.decodeXx(encoded);
     }
+
+    // -------------------------------------------------------------------------
+    // 16. RFC 2045 Quoted-Printable Codec (Batch 4)
+    // -------------------------------------------------------------------------
+
+    public static String quotedPrintableEncode(String utf8) {
+        return com.msp.bin.qp.QuotedPrintableCodec.encodeUtf8(utf8);
+    }
+
+    public static String quotedPrintableDecode(String encoded) {
+        return com.msp.bin.qp.QuotedPrintableCodec.decodeUtf8(encoded);
+    }
+
+    // -------------------------------------------------------------------------
+    // 17. Schema-less Protobuf Wire Codec (Batch 4)
+    // -------------------------------------------------------------------------
+
+    public static byte[] protobufEncodeWire(java.util.List<com.msp.bin.pbwire.ProtobufWireCodec.WireField> fields) {
+        return com.msp.bin.pbwire.ProtobufWireCodec.encode(fields);
+    }
+
+    public static java.util.List<com.msp.bin.pbwire.ProtobufWireCodec.WireField> protobufDecodeWire(byte[] raw) {
+        return com.msp.bin.pbwire.ProtobufWireCodec.decode(raw);
+    }
+
+    // -------------------------------------------------------------------------
+    // 18. Avro ZigZag Binary Codec (Batch 4)
+    // -------------------------------------------------------------------------
+
+    public static com.msp.bin.avro.AvroBinaryCodec.Encoder avroEncoder() {
+        return com.msp.bin.avro.AvroBinaryCodec.encoder();
+    }
+
+    public static com.msp.bin.avro.AvroBinaryCodec.Decoder avroDecoder(byte[] data) {
+        return com.msp.bin.avro.AvroBinaryCodec.decoder(data);
+    }
+
+    // -------------------------------------------------------------------------
+    // 19. BSON 1.1 Document Codec (Batch 4)
+    // -------------------------------------------------------------------------
+
+    public static byte[] bsonEncode(java.util.Map<String, ?> document) {
+        return com.msp.bin.bson.BsonDocumentCodec.encode(document);
+    }
+
+    public static java.util.Map<String, Object> bsonDecode(byte[] bson) {
+        return com.msp.bin.bson.BsonDocumentCodec.decode(bson);
+    }
+
+    // -------------------------------------------------------------------------
+    // 20. UBJSON Binary Codec (Batch 4)
+    // -------------------------------------------------------------------------
+
+    public static byte[] ubjsonEncode(Object value) {
+        return com.msp.bin.ubjson.UbjsonCodec.encode(value);
+    }
+
+    public static Object ubjsonDecode(byte[] raw) {
+        return com.msp.bin.ubjson.UbjsonCodec.decode(raw);
+    }
 }

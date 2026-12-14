@@ -303,4 +303,24 @@ class BinaryCodecKitTest {
         assertEquals("755", xxDec.mode());
         assertArrayEquals(firmware, xxDec.data());
     }
+
+    @Test
+    void batch4BinarySkillsThroughFacade() {
+        assertEquals("a=b", BinaryCodecKit.quotedPrintableDecode(BinaryCodecKit.quotedPrintableEncode("a=b")));
+
+        byte[] pb = BinaryCodecKit.protobufEncodeWire(java.util.List.of(
+                com.msp.bin.pbwire.ProtobufWireCodec.varint(1, 150)));
+        assertEquals(150L, BinaryCodecKit.protobufDecodeWire(pb).get(0).numericValue());
+
+        byte[] avro = BinaryCodecKit.avroEncoder().writeInt(-42).writeString("ok").toByteArray();
+        var dec = BinaryCodecKit.avroDecoder(avro);
+        assertEquals(-42, dec.readInt());
+        assertEquals("ok", dec.readString());
+
+        byte[] bson = BinaryCodecKit.bsonEncode(java.util.Map.of("k", "v"));
+        assertEquals("v", BinaryCodecKit.bsonDecode(bson).get("k"));
+
+        byte[] ubj = BinaryCodecKit.ubjsonEncode(java.util.List.of(1, "x", true));
+        assertEquals(java.util.List.of(1, "x", true), BinaryCodecKit.ubjsonDecode(ubj));
+    }
 }

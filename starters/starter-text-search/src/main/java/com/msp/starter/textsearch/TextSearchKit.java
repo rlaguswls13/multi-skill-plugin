@@ -285,4 +285,29 @@ public final class TextSearchKit {
     public static AnsiStyler ansiStyle() {
         return AnsiEscapeUtils.style();
     }
+
+    // 16. ReDoS-safe Wildcard DP Matcher (Batch 4)
+    public static boolean matchesWildcard(String text, String pattern) {
+        return com.msp.text.wildcard.WildcardDpMatcher.matches(text, pattern);
+    }
+
+    // 17. Z-Algorithm Linear Pattern Search (Batch 4)
+    public static List<Integer> zSearchAll(String text, String pattern) {
+        return com.msp.text.zalgo.ZAlgorithmSearch.findAll(text, pattern);
+    }
+
+    // 18. Manacher O(N) Palindrome Finder (Batch 4)
+    public static com.msp.text.manacher.ManacherPalindromeFinder.PalindromeSpan longestPalindrome(String text) {
+        return com.msp.text.manacher.ManacherPalindromeFinder.longestPalindrome(text);
+    }
+
+    // 19. SymSpell Fast Typo Corrector (Batch 4)
+    public static com.msp.text.symspell.SymSpellCorrector newSymSpell(int maxEditDistance) {
+        return new com.msp.text.symspell.SymSpellCorrector(maxEditDistance);
+    }
+
+    // 20. Compact Double-Array Trie (Batch 4)
+    public static com.msp.text.datrie.DoubleArrayTrie buildDoubleArrayTrie(List<String> words) {
+        return com.msp.text.datrie.DoubleArrayTrie.build(words);
+    }
 }

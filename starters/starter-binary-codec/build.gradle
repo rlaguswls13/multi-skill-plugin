@@ -20,4 +20,10 @@ dependencies {
     api project(':modules:skill-bin-base85-ascii85-rfc1924')
     api project(':modules:skill-bin-bech32-bech32m-codec')
     api project(':modules:skill-bin-uuencode-xxencode-codec')
+    // Batch 4
+    api project(':modules:skill-bin-quoted-printable-rfc2045')
+    api project(':modules:skill-bin-protobuf-wire-raw-codec')
+    api project(':modules:skill-bin-avro-zigzag-binary-lite')
+    api project(':modules:skill-bin-bson-document-codec-lite')
+    api project(':modules:skill-bin-ubjson-binary-codec')
 }

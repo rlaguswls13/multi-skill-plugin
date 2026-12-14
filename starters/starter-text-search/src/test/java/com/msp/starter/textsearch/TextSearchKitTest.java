@@ -243,4 +243,18 @@ class TextSearchKitTest {
         assertEquals(TextSearchKit.displayWidth(firstLine), TextSearchKit.displayWidth(styledLine));
         assertEquals(firstLine, TextSearchKit.stripAnsi(styledLine));
     }
+
+    @Test
+    void batch4TextSkillsThroughFacade() {
+        assertTrue(TextSearchKit.matchesWildcard("app-2026.jar", "app-????.*"));
+        assertEquals(List.of(0, 2), TextSearchKit.zSearchAll("ababa", "aba"));
+        assertEquals("racecar", TextSearchKit.longestPalindrome("xxracecaryy").text());
+
+        var sym = TextSearchKit.newSymSpell(2);
+        sym.addWord("search", 100);
+        assertEquals("search", sym.lookup("serch", 1).get(0).term());
+
+        var trie = TextSearchKit.buildDoubleArrayTrie(List.of("java", "javac"));
+        assertEquals(List.of("java", "javac"), trie.commonPrefixSearch("javacode"));
+    }
 }
