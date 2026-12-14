@@ -28,4 +28,10 @@ dependencies {
     api project(':modules:skill-net-dns-srv-weighted-selector')
     api project(':modules:skill-net-email-mx-syntax-validator')
     api project(':modules:skill-net-proxy-protocol-v1-v2-codec')
+    // Batch 5
+    api project(':modules:skill-net-socks5-handshake-codec')
+    api project(':modules:skill-net-stomp-frame-codec')
+    api project(':modules:skill-net-redis-resp3-wire-codec')
+    api project(':modules:skill-net-memcached-text-protocol-codec')
+    api project(':modules:skill-net-mqtt-v311-packet-codec')
 }

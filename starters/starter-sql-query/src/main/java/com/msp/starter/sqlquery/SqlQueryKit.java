@@ -387,4 +387,47 @@ public final class SqlQueryKit {
     public static <T extends Record> T mapRowToRecord(Map<String, ?> row, Class<T> recordType) {
         return com.msp.sql.recordmapper.JdbcRecordMapper.mapRow(row, recordType);
     }
+
+    // -------------------------------------------------------------------------
+    // 21. JDBC Connection Leak Tracker (Batch 5)
+    // -------------------------------------------------------------------------
+
+    public static com.msp.sql.leaktracker.ConnectionLeakTracker newConnectionLeakTracker(
+            java.time.Clock clock, java.time.Duration threshold) {
+        return new com.msp.sql.leaktracker.ConnectionLeakTracker(clock, threshold);
+    }
+
+    // -------------------------------------------------------------------------
+    // 22. SQL Read/Write Primary-Replica Router (Batch 5)
+    // -------------------------------------------------------------------------
+
+    public static com.msp.sql.rwrouter.ReadWriteSqlRouter newReadWriteRouter(String primary, List<String> replicas) {
+        return new com.msp.sql.rwrouter.ReadWriteSqlRouter(primary, replicas);
+    }
+
+    // -------------------------------------------------------------------------
+    // 23. JDBC Connection URL Parser (Batch 5)
+    // -------------------------------------------------------------------------
+
+    public static com.msp.sql.urlparser.JdbcUrlParser.ParsedJdbcUrl parseJdbcUrl(String jdbcUrl) {
+        return com.msp.sql.urlparser.JdbcUrlParser.parse(jdbcUrl);
+    }
+
+    // -------------------------------------------------------------------------
+    // 24. CSV/TSV COPY Bulk Stream Generator (Batch 5)
+    // -------------------------------------------------------------------------
+
+    public static String formatPostgresCopyRow(List<?> values) {
+        return com.msp.sql.csvcopy.CsvCopyStreamGenerator.postgresText().formatRow(values);
+    }
+
+    // -------------------------------------------------------------------------
+    // 25. SQL PIVOT / Crosstab Query Builder (Batch 5)
+    // -------------------------------------------------------------------------
+
+    public static String buildPivotCrosstabSql(
+            String table, List<String> groupCols, String pivotCol, List<String> pivotVals,
+            com.msp.sql.pivot.PivotCrosstabQueryBuilder.Aggregate agg, String valueCol) {
+        return com.msp.sql.pivot.PivotCrosstabQueryBuilder.build(table, groupCols, pivotCol, pivotVals, agg, valueCol);
+    }
 }

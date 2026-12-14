@@ -1,0 +1,4 @@
+plugins {
+    id 'java-library'
+}
+description = 'Pure Java 21 MQTT v3.1.1 Control Packet (CONNECT/PUBLISH/PINGREQ) Wire Codec'

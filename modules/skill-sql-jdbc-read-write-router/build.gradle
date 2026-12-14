@@ -1,0 +1,4 @@
+plugins {
+    id 'java-library'
+}
+description = 'Pure Java 21 SQL Read/Write Primary-Replica Router with Hint & Transaction Support'

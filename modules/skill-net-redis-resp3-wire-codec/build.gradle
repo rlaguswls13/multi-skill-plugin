@@ -1,0 +1,4 @@
+plugins {
+    id 'java-library'
+}
+description = 'Pure Java 21 Redis RESP2/RESP3 Wire Protocol Encoder & Decoder'

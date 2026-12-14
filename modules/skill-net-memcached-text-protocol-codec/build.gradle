@@ -1,0 +1,4 @@
+plugins {
+    id 'java-library'
+}
+description = 'Pure Java 21 Memcached Text Protocol Command & Response Wire Codec'

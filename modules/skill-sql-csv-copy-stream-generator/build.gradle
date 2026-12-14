@@ -1,0 +1,4 @@
+plugins {
+    id 'java-library'
+}
+description = 'Pure Java 21 PostgreSQL COPY / MySQL LOAD DATA Streaming CSV/TSV Escape Generator'
