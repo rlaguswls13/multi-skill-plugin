@@ -1,0 +1,1 @@
+description = 'Transactional Outbox pattern state machine and batch dispatcher with retry and dead-lettering in pure Java 21'

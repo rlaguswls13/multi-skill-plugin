@@ -22,4 +22,10 @@ dependencies {
     api project(':modules:skill-net-dns-over-https-wire-client')
     api project(':modules:skill-net-dns-spf-record-parser')
     api project(':modules:skill-net-dns-dmarc-policy-parser')
+    // Batch 4
+    api project(':modules:skill-net-dns-dkim-tag-parser')
+    api project(':modules:skill-net-dns-caa-record-evaluator')
+    api project(':modules:skill-net-dns-srv-weighted-selector')
+    api project(':modules:skill-net-email-mx-syntax-validator')
+    api project(':modules:skill-net-proxy-protocol-v1-v2-codec')
 }

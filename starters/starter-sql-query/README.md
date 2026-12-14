@@ -172,3 +172,13 @@ Each skill can also be built and dropped into any Java 21 project as a standalon
 .\gradlew.bat :modules:skill-sql-explain-plan-cost-analyzer:jar
 ```
 Built JAR artifacts are placed under `modules/<skill-name>/build/libs/<skill-name>-2.0.0.jar`.
+
+
+---
+
+## Batch 4 Extended Modules (16–20 — Total 20 Modules)
+- `skill-sql-deadlock-graph-detector` (`com.msp.sql.deadlock`) — Transaction Wait-For-Graph deadlock cycle detector & victim selector
+- `skill-sql-optimistic-lock-version-helper` (`com.msp.sql.optlock`) — Optimistic lock SQL builder, conflict guard & CAS retry helper
+- `skill-sql-outbox-pattern-dispatcher` (`com.msp.sql.outbox`) — Transactional Outbox state machine & batch dispatcher
+- `skill-sql-saga-compensation-ledger` (`com.msp.sql.saga`) — Distributed Saga ledger & reverse-order compensation orchestrator
+- `skill-sql-jdbc-resultset-record-mapper` (`com.msp.sql.recordmapper`) — Java 21 Record mapper from snake_case/camelCase JDBC rows

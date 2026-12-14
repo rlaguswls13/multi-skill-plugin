@@ -1,0 +1,1 @@
+description = 'RFC 6376 DKIM DNS TXT record tag parser and public-key/revocation validator in pure Java 21'

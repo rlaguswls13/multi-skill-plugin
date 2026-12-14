@@ -1,0 +1,1 @@
+description = 'Zero-dependency Java 21 Record mapper from snake_case/camelCase JDBC column maps and ResultSet rows'

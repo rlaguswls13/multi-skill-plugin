@@ -1,0 +1,1 @@
+description = 'Optimistic locking SQL statement builder, version conflict detection, and retry runner in pure Java 21'

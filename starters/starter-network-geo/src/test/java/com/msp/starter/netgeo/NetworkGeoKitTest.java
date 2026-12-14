@@ -326,4 +326,24 @@ class NetworkGeoKitTest {
         @Override public Set<String> getNonCriticalExtensionOIDs() { return Set.of(); }
         @Override public byte[] getExtensionValue(String oid) { return null; }
     }
+
+    @Test
+    void batch4NetworkSkillsThroughFacade() {
+        var dkim = NetworkGeoKit.parseDkimRecord("v=DKIM1; k=rsa; p=AQAB");
+        assertFalse(dkim.isRevoked());
+
+        var caa = NetworkGeoKit.parseCaaRecord("0 issue \"letsencrypt.org\"");
+        assertTrue(NetworkGeoKit.isCaAuthorized(List.of(caa), "letsencrypt.org", false));
+
+        var srv = NetworkGeoKit.selectSrvTarget(List.of(
+                new com.msp.net.srv.SrvWeightedSelector.SrvRecord(10, 50, 443, "a.local")
+        ), new java.util.Random(1)).orElseThrow();
+        assertEquals("a.local", srv.target());
+
+        assertTrue(NetworkGeoKit.validateEmailSyntax("ops@example.com").valid());
+
+        var ph = new com.msp.net.proxyproto.ProxyProtocolCodec.ProxyHeader(
+                2, com.msp.net.proxyproto.ProxyProtocolCodec.Protocol.TCP4, "10.0.0.1", "10.0.0.2", 50000, 443);
+        assertEquals(ph, NetworkGeoKit.decodeProxyV2(NetworkGeoKit.encodeProxyV2(ph)));
+    }
 }
