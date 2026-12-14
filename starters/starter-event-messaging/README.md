@@ -246,3 +246,15 @@ Each skill can also be built and dropped into any Java 21 project as a standalon
 .\gradlew.bat :modules:skill-msg-resequencer-ordered-stream:jar
 ```
 Built JAR artifacts are placed under `modules/<skill-name>/build/libs/<skill-name>-2.0.0.jar`.
+
+---
+
+## Batch 4 Expansion (20 Modules Total)
+
+| # | Module | Key Class | Capability |
+|---|---|---|---|
+| 16 | `skill-msg-claim-check-payload-store` | `ClaimCheckPayloadStore` | EIP Claim-Check payload offloading with SHA-256 integrity & TTL |
+| 17 | `skill-msg-competing-consumers-pool` | `CompetingConsumersPool` | Multi-worker competing consumers pool with retries & dead-letter capture |
+| 18 | `skill-msg-partition-key-hash-assigner` | `PartitionKeyHashAssigner` | Deterministic Kafka-compatible Murmur2 partition key assigner & pinning |
+| 19 | `skill-msg-consumer-group-rebalancer` | `ConsumerGroupRebalancer` | Range, Round-Robin, and Cooperative Sticky partition rebalancer |
+| 20 | `skill-msg-transactional-inbox-poller` | `TransactionalInboxPoller` | Idempotent transactional inbox ingestion, batch polling, and retry backoff |

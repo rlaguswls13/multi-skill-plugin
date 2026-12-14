@@ -468,4 +468,30 @@ class EventMessagingKitTest {
         assertEquals(1, dlq.replay(EventMessagingKit.dlqFilterBuilder().build(), m -> true).replayedSucceeded());
         assertEquals(0, dlq.size());
     }
+
+    @Test
+    void batch4MessagingSkillsViaFacade() throws InterruptedException {
+        var claimStore = EventMessagingKit.newClaimCheckStore(Duration.ofMinutes(5));
+        var ticket = claimStore.checkInUtf8("big-payload");
+        assertEquals("big-payload", claimStore.claimUtf8(ticket.claimId()).orElseThrow());
+
+        var assigner = EventMessagingKit.newPartitionAssigner(6);
+        int part = assigner.partitionFor("order-1");
+        assertTrue(part >= 0 && part < 6);
+
+        var rebalanced = EventMessagingKit.rebalancePartitions(
+                com.msp.msg.rebalance.ConsumerGroupRebalancer.Strategy.ROUND_ROBIN, List.of("c1", "c2"), 4);
+        assertEquals(List.of(0, 2), rebalanced.get("c1"));
+
+        var inbox = EventMessagingKit.newTransactionalInbox(2, Duration.ofSeconds(1));
+        assertTrue(inbox.receive("msg-1", "Created", "{}"));
+        assertEquals(1, inbox.pollAndProcess(10, r -> {}).succeeded());
+
+        AtomicInteger count = new AtomicInteger();
+        try (var pool = EventMessagingKit.<String>newCompetingConsumersPool(2, 16, 2, s -> count.incrementAndGet())) {
+            pool.submit("task-1");
+            assertTrue(pool.awaitIdle(2000));
+            assertEquals(1, count.get());
+        }
+    }
 }

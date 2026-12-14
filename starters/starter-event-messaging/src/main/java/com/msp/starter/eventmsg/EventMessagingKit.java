@@ -23,12 +23,18 @@ import com.msp.msg.splitter.MessageAggregator;
 import com.msp.msg.splitter.MessageChunk;
 import com.msp.msg.splitter.MessageSplitter;
 import com.msp.msg.topicrouter.TopicWildcardRouter;
+import com.msp.msg.claimcheck.ClaimCheckPayloadStore;
+import com.msp.msg.competing.CompetingConsumersPool;
+import com.msp.msg.inbox.TransactionalInboxPoller;
+import com.msp.msg.partition.PartitionKeyHashAssigner;
+import com.msp.msg.rebalance.ConsumerGroupRebalancer;
 import com.msp.msg.upcaster.EventUpcasterChain;
 
 import java.time.Clock;
 import java.time.Duration;
 import java.util.List;
 import java.util.Map;
+import java.util.function.Consumer;
 
 /**
  * Unified Facade for {@code starter-event-messaging} (Group G13 — Messaging, Event Sourcing, CQRS, EIP & Workflows).
@@ -230,5 +236,36 @@ public final class EventMessagingKit {
 
     public static <T> StreamResequencer.Builder<T> streamResequencerBuilder() {
         return StreamResequencer.builder();
+    }
+
+    // --- 16. Claim-Check Payload Store (Batch 4) ---
+
+    public static ClaimCheckPayloadStore newClaimCheckStore(Duration ttl) {
+        return new ClaimCheckPayloadStore(ttl);
+    }
+
+    // --- 17. Competing Consumers Pool ---
+
+    public static <T> CompetingConsumersPool<T> newCompetingConsumersPool(int workers, int capacity, int maxAttempts, Consumer<T> handler) {
+        return new CompetingConsumersPool<>(workers, capacity, maxAttempts, handler);
+    }
+
+    // --- 18. Partition Key Hash Assigner ---
+
+    public static PartitionKeyHashAssigner newPartitionAssigner(int partitionCount) {
+        return new PartitionKeyHashAssigner(partitionCount);
+    }
+
+    // --- 19. Consumer Group Rebalancer ---
+
+    public static Map<String, List<Integer>> rebalancePartitions(ConsumerGroupRebalancer.Strategy strategy,
+                                                                 List<String> members, int partitionCount) {
+        return ConsumerGroupRebalancer.assign(strategy, members, partitionCount);
+    }
+
+    // --- 20. Transactional Inbox Poller ---
+
+    public static TransactionalInboxPoller newTransactionalInbox(int maxAttempts, Duration retryBackoff) {
+        return new TransactionalInboxPoller(maxAttempts, retryBackoff);
     }
 }

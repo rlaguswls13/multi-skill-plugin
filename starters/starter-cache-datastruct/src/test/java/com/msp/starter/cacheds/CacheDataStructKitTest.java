@@ -365,4 +365,28 @@ class CacheDataStructKitTest {
         assertTrue(cache.isNegativelyCached("missing-user"));
         assertEquals(1L, cache.stats().negativeHits());
     }
+
+    @Test
+    void testBatch4CacheSkillsViaFacade() {
+        var tiered = CacheDataStructKit.<String, String>newTieredL1L2Cache(2,
+                com.msp.cache.tiered.TieredL1L2CacheBridge.inMemoryStore());
+        tiered.put("a", "1");
+        assertEquals(Optional.of("1"), tiered.get("a"));
+
+        var tagged = CacheDataStructKit.<String, String>newTagInvalidationCache();
+        tagged.put("p1", "item", "electronics");
+        assertEquals(1, tagged.invalidateTag("electronics"));
+
+        var trie = CacheDataStructKit.<String>newPrefixTrieCache();
+        trie.put("ns:a:1", "v1");
+        assertEquals(1, trie.invalidatePrefix("ns:a:"));
+
+        var weighted = CacheDataStructKit.<String, String>newWeightBoundedCache(5, String::length);
+        assertTrue(weighted.put("k", "1234"));
+        assertFalse(weighted.put("big", "123456"));
+
+        var jitter = CacheDataStructKit.<String, String>newTtlJitterCache(Duration.ofSeconds(30), 0.1);
+        jitter.put("j1", "val");
+        assertEquals(Optional.of("val"), jitter.get("j1"));
+    }
 }
