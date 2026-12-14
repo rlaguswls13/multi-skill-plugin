@@ -307,4 +307,48 @@ public final class NetworkGeoKit {
     public static DmarcRecord parseDmarcRecord(String txtRecord) {
         return DmarcRecordParser.parse(txtRecord);
     }
+
+    // --- 16. RFC 6376 DKIM Record Parser (Batch 4) ---
+
+    public static com.msp.net.dkim.DkimRecordParser.DkimRecord parseDkimRecord(String txtRecord) {
+        return com.msp.net.dkim.DkimRecordParser.parse(txtRecord);
+    }
+
+    // --- 17. RFC 8659 CAA Record Evaluator (Batch 4) ---
+
+    public static com.msp.net.caa.CaaRecordEvaluator.CaaRecord parseCaaRecord(String text) {
+        return com.msp.net.caa.CaaRecordEvaluator.parse(text);
+    }
+
+    public static boolean isCaAuthorized(List<com.msp.net.caa.CaaRecordEvaluator.CaaRecord> records,
+                                         String caDomain, boolean wildcard) {
+        return com.msp.net.caa.CaaRecordEvaluator.isAuthorized(records, caDomain, wildcard);
+    }
+
+    // --- 18. RFC 2782 SRV Weighted Selector (Batch 4) ---
+
+    public static Optional<com.msp.net.srv.SrvWeightedSelector.SrvRecord> selectSrvTarget(
+            List<com.msp.net.srv.SrvWeightedSelector.SrvRecord> records, java.util.Random random) {
+        return com.msp.net.srv.SrvWeightedSelector.selectOne(records, random);
+    }
+
+    // --- 19. Email Syntax & MX Validator (Batch 4) ---
+
+    public static com.msp.net.emailsyntax.EmailSyntaxValidator.ValidationResult validateEmailSyntax(String email) {
+        return com.msp.net.emailsyntax.EmailSyntaxValidator.validate(email);
+    }
+
+    // --- 20. HAProxy PROXY Protocol v1/v2 Codec (Batch 4) ---
+
+    public static String encodeProxyV1(com.msp.net.proxyproto.ProxyProtocolCodec.ProxyHeader header) {
+        return com.msp.net.proxyproto.ProxyProtocolCodec.encodeV1(header);
+    }
+
+    public static byte[] encodeProxyV2(com.msp.net.proxyproto.ProxyProtocolCodec.ProxyHeader header) {
+        return com.msp.net.proxyproto.ProxyProtocolCodec.encodeV2(header);
+    }
+
+    public static com.msp.net.proxyproto.ProxyProtocolCodec.ProxyHeader decodeProxyV2(byte[] raw) {
+        return com.msp.net.proxyproto.ProxyProtocolCodec.decodeV2(raw);
+    }
 }

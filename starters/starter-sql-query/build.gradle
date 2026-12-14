@@ -20,4 +20,10 @@ dependencies {
     api project(':modules:skill-sql-schema-erd-mermaid-exporter')
     api project(':modules:skill-sql-index-selectivity-advisor')
     api project(':modules:skill-sql-explain-plan-cost-analyzer')
+    // Batch 4
+    api project(':modules:skill-sql-deadlock-graph-detector')
+    api project(':modules:skill-sql-optimistic-lock-version-helper')
+    api project(':modules:skill-sql-outbox-pattern-dispatcher')
+    api project(':modules:skill-sql-saga-compensation-ledger')
+    api project(':modules:skill-sql-jdbc-resultset-record-mapper')
 }

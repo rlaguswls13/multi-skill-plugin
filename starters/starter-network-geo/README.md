@@ -144,3 +144,13 @@ Each skill can also be built and dropped into any Java 21 project as a standalon
 .\gradlew.bat :modules:skill-net-dns-dmarc-policy-parser:jar
 ```
 Built JAR artifacts are placed under `modules/<skill-name>/build/libs/<skill-name>-2.0.0.jar`.
+
+
+---
+
+## Batch 4 Extended Modules (16–20 — Total 20 Modules)
+- `skill-net-dns-dkim-tag-parser` (`com.msp.net.dkim`) — RFC 6376 DKIM TXT record tag parser & revocation validator
+- `skill-net-dns-caa-record-evaluator` (`com.msp.net.caa`) — RFC 8659 DNS CAA record parser & CA issuance policy evaluator
+- `skill-net-dns-srv-weighted-selector` (`com.msp.net.srv`) — RFC 2782 DNS SRV priority/weight target selector
+- `skill-net-email-mx-syntax-validator` (`com.msp.net.emailsyntax`) — RFC 5321/5322 email syntax validator, disposable filter & MX sorter
+- `skill-net-proxy-protocol-v1-v2-codec` (`com.msp.net.proxyproto`) — HAProxy PROXY Protocol v1 (text) & v2 (binary) codec

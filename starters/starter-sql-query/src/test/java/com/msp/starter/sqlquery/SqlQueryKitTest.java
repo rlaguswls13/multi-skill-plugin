@@ -366,4 +366,28 @@ class SqlQueryKitTest {
         );
         assertEquals(List.of("tenant_id", "created_at"), rec.keyColumns());
     }
+
+    record Batch4UserRow(long userId, String fullName) {}
+
+    @Test
+    void batch4SqlSkillsThroughFacade() {
+        var det = SqlQueryKit.newDeadlockDetector();
+        det.addWaitEdge("T1", "T2");
+        det.addWaitEdge("T2", "T1");
+        assertTrue(det.detectDeadlock().isPresent());
+
+        String sql = SqlQueryKit.buildOptimisticUpdateSql("orders", "id", "ver", List.of("status"));
+        assertTrue(sql.contains("ver = ver + 1"));
+
+        var outbox = SqlQueryKit.newOutboxDispatcher(3, java.time.Clock.systemUTC());
+        outbox.enqueue("o1", "Order", "1", "Paid", "{}");
+        assertEquals(1, outbox.dispatchBatch(5, r -> {}).published());
+
+        var saga = SqlQueryKit.newSagaLedger().step("s1", () -> {}, () -> {}).execute("sg1");
+        assertEquals(com.msp.sql.saga.SagaCompensationLedger.SagaStatus.COMPLETED, saga.status());
+
+        Batch4UserRow u = SqlQueryKit.mapRowToRecord(Map.of("user_id", 9, "full_name", "Park"), Batch4UserRow.class);
+        assertEquals(9L, u.userId());
+        assertEquals("Park", u.fullName());
+    }
 }

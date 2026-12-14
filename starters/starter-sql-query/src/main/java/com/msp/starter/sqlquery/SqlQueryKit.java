@@ -347,4 +347,44 @@ public final class SqlQueryKit {
     ) {
         return SqlExplainPlanAnalyzer.analyze(explainText, dialect, thresholds);
     }
+
+    // -------------------------------------------------------------------------
+    // 16. Wait-For-Graph Deadlock Detector (Batch 4)
+    // -------------------------------------------------------------------------
+
+    public static com.msp.sql.deadlock.WaitForGraphDeadlockDetector newDeadlockDetector() {
+        return new com.msp.sql.deadlock.WaitForGraphDeadlockDetector();
+    }
+
+    // -------------------------------------------------------------------------
+    // 17. Optimistic Lock Version Helper (Batch 4)
+    // -------------------------------------------------------------------------
+
+    public static String buildOptimisticUpdateSql(String table, String idCol, String versionCol, List<String> cols) {
+        return com.msp.sql.optlock.OptimisticLockHelper.buildVersionedUpdateSql(table, idCol, versionCol, cols);
+    }
+
+    // -------------------------------------------------------------------------
+    // 18. Transactional Outbox Dispatcher (Batch 4)
+    // -------------------------------------------------------------------------
+
+    public static com.msp.sql.outbox.OutboxDispatcher newOutboxDispatcher(int maxAttempts, java.time.Clock clock) {
+        return new com.msp.sql.outbox.OutboxDispatcher(maxAttempts, clock);
+    }
+
+    // -------------------------------------------------------------------------
+    // 19. Saga Compensation Ledger (Batch 4)
+    // -------------------------------------------------------------------------
+
+    public static com.msp.sql.saga.SagaCompensationLedger newSagaLedger() {
+        return new com.msp.sql.saga.SagaCompensationLedger();
+    }
+
+    // -------------------------------------------------------------------------
+    // 20. JDBC ResultSet / Map to Java Record Mapper (Batch 4)
+    // -------------------------------------------------------------------------
+
+    public static <T extends Record> T mapRowToRecord(Map<String, ?> row, Class<T> recordType) {
+        return com.msp.sql.recordmapper.JdbcRecordMapper.mapRow(row, recordType);
+    }
 }
