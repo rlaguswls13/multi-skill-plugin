@@ -29,4 +29,10 @@ dependencies {
     api project(':modules:skill-sys-filename-cross-os-sanitizer')
     api project(':modules:skill-sys-disk-quota-watcher')
     api project(':modules:skill-sys-temp-workspace-reaper')
+    // Batch 5
+    api project(':modules:skill-sys-zip-slip-safe-extractor')
+    api project(':modules:skill-sys-jar-manifest-classpath-reader')
+    api project(':modules:skill-sys-classpath-resource-scanner')
+    api project(':modules:skill-sys-proc-cpu-mem-sampler')
+    api project(':modules:skill-sys-jvm-gc-pause-monitor')
 }

@@ -1,0 +1,4 @@
+plugins {
+    id 'java-library'
+}
+description = 'Pure Java 21 Distributed Lamport Logical Clock & Vector Clock Causality Comparator'

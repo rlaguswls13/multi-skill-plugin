@@ -1,0 +1,4 @@
+plugins {
+    id 'java-library'
+}
+description = 'Pure Java 21 JVM Garbage Collector Pause Count & Cumulative Time Delta Monitor'

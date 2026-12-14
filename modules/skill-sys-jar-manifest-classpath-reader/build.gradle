@@ -1,0 +1,4 @@
+plugins {
+    id 'java-library'
+}
+description = 'Pure Java 21 JAR MANIFEST.MF Metadata & Class-Path Attribute Reader'

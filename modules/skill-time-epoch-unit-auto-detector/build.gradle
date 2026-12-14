@@ -1,0 +1,4 @@
+plugins {
+    id 'java-library'
+}
+description = 'Pure Java 21 Epoch Timestamp Unit Auto-Detector (Seconds/Millis/Micros/Nanos)'

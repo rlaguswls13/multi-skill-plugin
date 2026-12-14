@@ -1,0 +1,4 @@
+plugins {
+    id 'java-library'
+}
+description = 'Pure Java 21 RFC 4330 SNTP/NTP 48-Byte Binary Packet Wire Codec'

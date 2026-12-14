@@ -196,3 +196,16 @@ Built JAR artifacts are placed under `modules/<skill-name>/build/libs/<skill-nam
 - `skill-time-kr-sexagenary-ganji-calc` (`com.msp.time.ganji`) — Korean 60-year Sexagenary cycle (간지/띠/오행) calculator
 - `skill-time-age-kr-man-age-calculator` (`com.msp.time.krage`) — Korean statutory Man-Age (만 나이), Year-Age & Next Birthday D-Day
 - `skill-time-trial-grace-period-tracker` (`com.msp.time.trialgrace`) — SaaS trial, grace-period & expiration lifecycle tracker
+
+
+---
+
+## Batch 5 확장 모듈 (+5개 → 총 25모듈 통합)
+
+| # | 모듈명 | 핵심 클래스 | 주요 기능 |
+| :---: | --- | --- | --- |
+| 21 | `skill-time-iso8601-interval-codec` | `Iso8601IntervalCodec` | ISO-8601 시간 구간(`start/end`, `start/dur`, `dur/end`) 코덱 |
+| 22 | `skill-time-epoch-unit-auto-detector` | `EpochUnitDetector` | 초/밀리초/마이크로초/나노초 Epoch 자동 판별·변환기 |
+| 23 | `skill-time-lamport-vector-clock` | `LamportVectorClock` | 분산 Lamport 논리 시계 및 Vector Clock 인과관계 비교기 |
+| 24 | `skill-time-ntp-sntp-packet-codec` | `SntpPacketCodec` | RFC 4330 SNTP/NTP 48바이트 바이너리 패킷 코덱 |
+| 25 | `skill-time-monotonic-clock-abstraction` | `MonotonicClock` | 단조 증가 시계 추상화 및 결정론적 `Fake` 테스트 시계 |
