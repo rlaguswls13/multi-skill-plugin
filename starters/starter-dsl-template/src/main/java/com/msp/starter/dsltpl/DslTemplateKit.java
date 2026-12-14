@@ -306,4 +306,30 @@ public final class DslTemplateKit {
     public static CronDslBuilder cronDsl() {
         return CronDslBuilder.schedule();
     }
+
+    // ==================== 21. Excel Formula Evaluator (Batch 5) ====================
+    public static double evalExcelFormula(String formula, Map<String, Double> cells) {
+        return com.msp.dsl.excelformula.ExcelFormulaEvaluator.evaluate(formula, cells);
+    }
+
+    // ==================== 22. Dependency Cell Recalculator (Batch 5) ====================
+    public static com.msp.dsl.cellrecalc.DependencyCellRecalculator newCellRecalculator() {
+        return new com.msp.dsl.cellrecalc.DependencyCellRecalculator();
+    }
+
+    // ==================== 23. Unit Price Formula Sandbox (Batch 5) ====================
+    public static com.msp.dsl.pricesandbox.UnitPriceFormulaSandbox newPriceSandbox(
+            java.util.Set<String> allowedVars, int maxOps, int scale) {
+        return new com.msp.dsl.pricesandbox.UnitPriceFormulaSandbox(allowedVars, maxOps, scale);
+    }
+
+    // ==================== 24. ICU i18n Message Formatter (Batch 5) ====================
+    public static String formatIcuMessage(String pattern, Map<String, Object> args) {
+        return com.msp.dsl.icuformat.IcuMessageFormatterLite.format(pattern, args);
+    }
+
+    // ==================== 25. Named Printf Formatter (Batch 5) ====================
+    public static String formatNamedPrintf(String template, Map<String, ?> values) {
+        return com.msp.dsl.namedprintf.NamedPrintfFormatter.format(template, values);
+    }
 }

@@ -1,0 +1,4 @@
+plugins {
+    id 'java-library'
+}
+description = 'Pure Java 21 Python-Style Named Printf Formatter (%(key)s, %(price).2f, %(n)04d)'

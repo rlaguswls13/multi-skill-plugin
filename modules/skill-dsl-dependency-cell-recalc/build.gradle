@@ -1,0 +1,4 @@
+plugins {
+    id 'java-library'
+}
+description = 'Pure Java 21 Spreadsheet Cell Dependency DAG Recalculator & Cycle Detector'

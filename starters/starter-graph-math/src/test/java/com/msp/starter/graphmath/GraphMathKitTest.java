@@ -385,4 +385,27 @@ class GraphMathKitTest {
                 new com.msp.graph.cpm.CriticalPathMethodSolver.TaskSpec("T2", 4, List.of("T1"))));
         assertEquals(7L, cpm.makespan());
     }
+
+    @Test
+    void batch5GraphOptimizationViaFacade() {
+        double[][] sq = {{0, 1, 2, 1}, {1, 0, 1, 2}, {2, 1, 0, 1}, {1, 2, 1, 0}};
+        assertEquals(4.0, GraphMathKit.solveTsp2Opt(sq).totalDistance(), 1e-9);
+
+        var ks = GraphMathKit.solveKnapsack01(List.of(
+                new com.msp.graph.knapsack.Knapsack01Solver.Item("A", 2, 10),
+                new com.msp.graph.knapsack.Knapsack01Solver.Item("B", 3, 25)), 4);
+        assertEquals(25L, ks.maxValue());
+
+        var iv = GraphMathKit.optimizeIntervals(List.of(
+                new com.msp.graph.intervalsched.WeightedIntervalScheduler.Job("j1", 0, 2, 10),
+                new com.msp.graph.intervalsched.WeightedIntervalScheduler.Job("j2", 2, 4, 20)));
+        assertEquals(30.0, iv.totalWeight(), 1e-9);
+
+        var lp = GraphMathKit.maximizeLp(new double[]{3, 2}, new double[][]{{1, 1}, {1, 0}}, new double[]{4, 2});
+        assertEquals(10.0, lp.optimalValue(), 1e-6);
+
+        var rng = new java.util.Random(1L);
+        var sa = GraphMathKit.simulatedAnnealingMinimize(5.0, x -> x * x, x -> x * 0.5, 5.0, 0.9, 30, rng);
+        assertTrue(sa.bestEnergy() < 1.0);
+    }
 }

@@ -172,3 +172,16 @@ Built JAR artifacts are located at `modules/<skill-name>/build/libs/<skill-name>
 | 18 | `skill-dsl-ebnf-grammar-validator` | `EbnfGrammarValidator` | EBNF syntax, undefined symbol, reachability & left-recursion checker |
 | 19 | `skill-dsl-boolean-search-query-ast` | `BooleanSearchQueryAst` | Boolean full-text search query parser (AND/OR/NOT, phrases, field:term) |
 | 20 | `skill-dsl-cron-like-dsl-builder` | `CronDslBuilder` | Fluent human-readable DSL compiling to 5-field POSIX cron expressions |
+
+
+---
+
+## Batch 5 확장 모듈 (+5개 → 총 25모듈 통합)
+
+| # | 모듈명 | 핵심 클래스 | 주요 기능 |
+| :---: | --- | --- | --- |
+| 21 | `skill-dsl-formula-excel-evaluator` | `ExcelFormulaEvaluator` | Excel 수식(`SUM`/`AVERAGE`/`IF`/셀 참조) 파서·평가기 |
+| 22 | `skill-dsl-dependency-cell-recalc` | `DependencyCellRecalculator` | 스프레드시트 셀 의존성 DAG 연쇄 재계산 및 순환 감지기 |
+| 23 | `skill-dsl-unit-price-formula-sandbox` | `UnitPriceFormulaSandbox` | 화이트리스트 변수·연산 예산 제한 단가 수식 샌드박스 |
+| 24 | `skill-dsl-mustache-i18n-icu-formatter` | `IcuMessageFormatterLite` | ICU 스타일 `plural`/`select` 다국어 메시지 포맷터 |
+| 25 | `skill-dsl-printf-named-formatter` | `NamedPrintfFormatter` | Python 스타일 이름 기반 `%(key)s` Printf 포맷터 |

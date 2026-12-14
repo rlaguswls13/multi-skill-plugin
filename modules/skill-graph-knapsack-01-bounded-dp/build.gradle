@@ -1,0 +1,4 @@
+plugins {
+    id 'java-library'
+}
+description = 'Pure Java 21 0/1 Knapsack Dynamic Programming Solver with Selected Item Reconstruction'

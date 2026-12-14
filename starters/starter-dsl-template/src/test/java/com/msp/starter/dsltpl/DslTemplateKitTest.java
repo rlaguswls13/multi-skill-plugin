@@ -285,4 +285,20 @@ class DslTemplateKitTest {
         assertTrue(DslTemplateKit.parseBooleanQuery("java AND NOT legacy").matches("Java 21", Map.of()));
         assertEquals("0 9 * * *", DslTemplateKit.cronDsl().minute("0").hour("9").build());
     }
+
+    @Test
+    void batch5DslSkillsViaFacade() {
+        assertEquals(15.0, DslTemplateKit.evalExcelFormula("=SUM(A1, 5)", Map.of("A1", 10.0)), 1e-9);
+
+        var sheet = DslTemplateKit.newCellRecalculator();
+        sheet.setConstant("A1", 4);
+        sheet.setFormula("B1", java.util.Set.of("A1"), m -> m.get("A1") * 3);
+        assertEquals(12.0, sheet.valueOf("B1"), 1e-9);
+
+        var sb = DslTemplateKit.newPriceSandbox(java.util.Set.of("p"), 10, 2);
+        assertEquals(new java.math.BigDecimal("20.00"), sb.evaluate("p * 2", Map.of("p", java.math.BigDecimal.TEN)));
+
+        assertEquals("1 item", DslTemplateKit.formatIcuMessage("{n, plural, one {# item} other {# items}}", Map.of("n", 1)));
+        assertEquals("Hi Kim", DslTemplateKit.formatNamedPrintf("Hi %(u)s", Map.of("u", "Kim")));
+    }
 }
