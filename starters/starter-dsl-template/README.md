@@ -160,3 +160,15 @@ Each skill can also be built and embedded as an independent zero-dependency `.ja
 .\gradlew.bat :modules:skill-dsl-peg-parser-combinator:jar
 ```
 Built JAR artifacts are located at `modules/<skill-name>/build/libs/<skill-name>-2.0.0.jar`.
+
+---
+
+## Batch 4 Expansion (20 Modules Total)
+
+| # | Module | Key Class | Capability |
+|---|---|---|---|
+| 16 | `skill-dsl-regex-nfa-thompson-engine` | `ThompsonRegexEngine` | ReDoS-proof O(N*M) Thompson NFA regex engine |
+| 17 | `skill-dsl-lexer-dfa-token-scanner` | `RuleBasedLexerScanner` | Longest-match lexical scanner with line/column tracking |
+| 18 | `skill-dsl-ebnf-grammar-validator` | `EbnfGrammarValidator` | EBNF syntax, undefined symbol, reachability & left-recursion checker |
+| 19 | `skill-dsl-boolean-search-query-ast` | `BooleanSearchQueryAst` | Boolean full-text search query parser (AND/OR/NOT, phrases, field:term) |
+| 20 | `skill-dsl-cron-like-dsl-builder` | `CronDslBuilder` | Fluent human-readable DSL compiling to 5-field POSIX cron expressions |

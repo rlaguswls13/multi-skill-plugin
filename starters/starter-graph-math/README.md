@@ -182,3 +182,15 @@ Each skill can also be built and dropped into any Java 21 project as a standalon
 .\gradlew.bat :modules:skill-graph-stable-marriage-gale:jar
 ```
 Built JAR artifacts are placed under `modules/<skill-name>/build/libs/<skill-name>-2.0.0.jar`.
+
+---
+
+## Batch 4 Expansion (20 Modules Total)
+
+| # | Module | Key Class | Capability |
+|---|---|---|---|
+| 16 | `skill-graph-pagerank-power-iteration` | `PageRankSolver` | Power-iteration PageRank with dangling-node redistribution & top-K |
+| 17 | `skill-graph-louvain-community-lite` | `LouvainCommunityDetector` | Greedy modularity-optimization community detection (Louvain Phase-1) |
+| 18 | `skill-graph-betweenness-centrality` | `BetweennessCentrality` | Brandes' O(VE) exact betweenness centrality for directed/undirected graphs |
+| 19 | `skill-graph-lca-binary-lifting` | `BinaryLiftingLca` | O(log N) Lowest Common Ancestor & tree distance solver via binary lifting |
+| 20 | `skill-graph-dag-critical-path-cpm` | `CriticalPathMethodSolver` | Project scheduling Critical Path Method (ES/EF/LS/LF, slack, makespan) |

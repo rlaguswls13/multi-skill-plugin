@@ -41,6 +41,11 @@ import com.msp.graph.tarjanscc.TarjanSccDetector;
 import com.msp.graph.toposort.DirectedGraph;
 import com.msp.graph.toposort.KahnTopologicalSorter;
 import com.msp.graph.toposort.TopologicalSortResult;
+import com.msp.graph.centrality.BetweennessCentrality;
+import com.msp.graph.cpm.CriticalPathMethodSolver;
+import com.msp.graph.lca.BinaryLiftingLca;
+import com.msp.graph.louvain.LouvainCommunityDetector;
+import com.msp.graph.pagerank.PageRankSolver;
 import com.msp.math.rational.Rational;
 
 import java.math.BigInteger;
@@ -308,5 +313,30 @@ public final class GraphMathKit {
     public static <P, A> boolean isStableMatching(
             Map<P, List<A>> proposerPreferences, Map<A, List<P>> acceptorPreferences, Map<P, A> matching) {
         return GaleShapleyMatcher.isStable(proposerPreferences, acceptorPreferences, matching);
+    }
+
+    // 16. PageRank Power Iteration (Batch 4)
+    public static <T> Map<T, Double> pageRank(Map<T, ? extends Collection<T>> adjacency, double damping, int maxIterations) {
+        return PageRankSolver.compute(adjacency, damping, maxIterations, 1e-9);
+    }
+
+    // 17. Louvain Community Detection
+    public static LouvainCommunityDetector newLouvainDetector() {
+        return new LouvainCommunityDetector();
+    }
+
+    // 18. Brandes Betweenness Centrality
+    public static <T> Map<T, Double> betweennessCentrality(Map<T, ? extends Collection<T>> adjacency, boolean undirected, boolean normalized) {
+        return BetweennessCentrality.compute(adjacency, undirected, normalized);
+    }
+
+    // 19. Binary Lifting LCA
+    public static BinaryLiftingLca newBinaryLiftingLca(int nodeCount, int root, List<int[]> undirectedEdges) {
+        return new BinaryLiftingLca(nodeCount, root, undirectedEdges);
+    }
+
+    // 20. DAG Critical Path Method (CPM)
+    public static CriticalPathMethodSolver.CpmResult solveCriticalPath(List<CriticalPathMethodSolver.TaskSpec> tasks) {
+        return CriticalPathMethodSolver.solve(tasks);
     }
 }

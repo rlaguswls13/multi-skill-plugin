@@ -2,7 +2,7 @@ plugins {
     id 'java-library'
 }
 
-description = 'DSL, Template & Expression Engine Starter Bundle (15 modules): Pratt, Mustache, JsonLogic, Conventional Commits, Mermaid, Shunting-Yard RPN, CEL-lite, SpEL Property Navigator, JMESPath, jq-lite, Handlebars Helper Engine, Jinja Control Template, MJML Email Layout Compiler, MyBatis-lite Dynamic SQL Template, and Packrat PEG Parser Combinator'
+description = 'DSL, Compiler, Lexer, Template & Expression Engine Starter Bundle (20 modules)'
 
 dependencies {
     api project(':modules:skill-dsl-pratt-expression-parser')
@@ -20,4 +20,9 @@ dependencies {
     api project(':modules:skill-dsl-email-mjml-layout-lite')
     api project(':modules:skill-dsl-sql-template-mybatis-lite')
     api project(':modules:skill-dsl-peg-parser-combinator')
+    api project(':modules:skill-dsl-regex-nfa-thompson-engine')
+    api project(':modules:skill-dsl-lexer-dfa-token-scanner')
+    api project(':modules:skill-dsl-ebnf-grammar-validator')
+    api project(':modules:skill-dsl-boolean-search-query-ast')
+    api project(':modules:skill-dsl-cron-like-dsl-builder')
 }

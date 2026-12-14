@@ -365,4 +365,24 @@ class GraphMathKitTest {
         assertEquals(Map.of("Alice", "TeamA", "Bob", "TeamB", "Cara", "TeamC"), result.proposerToAcceptor());
         assertTrue(GraphMathKit.isStableMatching(candidates, teams, result.proposerToAcceptor()));
     }
+
+    @Test
+    void batch4GraphAlgorithmsViaFacade() {
+        var pr = GraphMathKit.pageRank(Map.of("A", List.of("B"), "B", List.of("A")), 0.85, 50);
+        assertEquals(0.5, pr.get("A"), 1e-4);
+
+        var louvain = GraphMathKit.newLouvainDetector().addEdge("a", "b", 1.0).detect(10);
+        assertEquals(1, louvain.communityCount());
+
+        var bc = GraphMathKit.betweennessCentrality(Map.of("A", List.of("B"), "B", List.of("C")), true, true);
+        assertEquals(1.0, bc.get("B"), 1e-9);
+
+        var lca = GraphMathKit.newBinaryLiftingLca(3, 0, List.of(new int[]{0, 1}, new int[]{0, 2}));
+        assertEquals(0, lca.lca(1, 2));
+
+        var cpm = GraphMathKit.solveCriticalPath(List.of(
+                new com.msp.graph.cpm.CriticalPathMethodSolver.TaskSpec("T1", 3, List.of()),
+                new com.msp.graph.cpm.CriticalPathMethodSolver.TaskSpec("T2", 4, List.of("T1"))));
+        assertEquals(7L, cpm.makespan());
+    }
 }

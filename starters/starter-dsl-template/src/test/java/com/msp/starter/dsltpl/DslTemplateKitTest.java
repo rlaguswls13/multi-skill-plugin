@@ -272,4 +272,17 @@ class DslTemplateKitTest {
         List<Object> parsed = kv.parseFull("port=8080").valueOrThrow();
         assertEquals(List.of("port", "=", "8080"), parsed);
     }
+
+    @Test
+    void batch4DslSkillsViaFacade() {
+        assertTrue(DslTemplateKit.compileNfaRegex("(ab|cd)+").matches("abcd"));
+
+        var lexer = DslTemplateKit.newLexer(List.of(
+                new com.msp.dsl.lexer.RuleBasedLexerScanner.TokenRule("ID", "[a-z]+", false)));
+        assertEquals(1, lexer.tokenize("hello").size());
+
+        assertTrue(DslTemplateKit.validateEbnf("s = \"a\" ;").valid());
+        assertTrue(DslTemplateKit.parseBooleanQuery("java AND NOT legacy").matches("Java 21", Map.of()));
+        assertEquals("0 9 * * *", DslTemplateKit.cronDsl().minute("0").hour("9").build());
+    }
 }
