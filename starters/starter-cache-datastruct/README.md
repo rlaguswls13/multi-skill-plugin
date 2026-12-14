@@ -209,3 +209,15 @@ Optional<String> user = neg.get("user:999999", key -> findUserInDb(key));
 .\gradlew.bat :modules:skill-cache-stampede-probabilistic-xfetch:jar
 .\gradlew.bat :modules:skill-cache-negative-null-sentinel:jar
 ```
+
+---
+
+## Batch 4 Expansion (20 Modules Total)
+
+| # | Module | Key Class | Capability |
+|---|---|---|---|
+| 16 | `skill-cache-tiered-l1-l2-bridge` | `TieredL1L2CacheBridge` | Multi-tier L1 LRU + L2 backing store bridge with read promotion |
+| 17 | `skill-cache-tag-based-invalidation` | `TagInvalidationCache` | Multi-tag indexed cache with O(k) cascading tag invalidation |
+| 18 | `skill-cache-prefix-trie-invalidation` | `PrefixTrieInvalidationCache` | Prefix-trie indexed cache for hierarchical namespace prefix invalidation |
+| 19 | `skill-cache-weight-byte-bounded` | `WeightBoundedCache` | Byte/weight-bounded LRU cache enforcing strict memory budgets |
+| 20 | `skill-cache-ttl-jitter-avalanche-guard` | `TtlJitterCache` | Cache avalanche guard with randomized bounded TTL jitter |

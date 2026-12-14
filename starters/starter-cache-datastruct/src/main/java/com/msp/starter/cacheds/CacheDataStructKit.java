@@ -16,6 +16,11 @@ import com.msp.cache.xfetch.XFetchCache;
 import com.msp.ds.fenwick.FenwickTree;
 import com.msp.ds.rangeset.Range;
 import com.msp.ds.rangeset.RangeSet;
+import com.msp.cache.prefixinv.PrefixTrieInvalidationCache;
+import com.msp.cache.taginv.TagInvalidationCache;
+import com.msp.cache.tiered.TieredL1L2CacheBridge;
+import com.msp.cache.ttljitter.TtlJitterCache;
+import com.msp.cache.weightbounded.WeightBoundedCache;
 import com.msp.ds.unionfind.DisjointSet;
 
 import java.time.Clock;
@@ -26,6 +31,7 @@ import java.util.concurrent.Executor;
 import java.util.function.Consumer;
 import java.util.function.DoubleSupplier;
 import java.util.function.Function;
+import java.util.function.ToLongFunction;
 
 /**
  * Unified Facade Kit for {@code starter-cache-datastruct}.
@@ -263,5 +269,35 @@ public final class CacheDataStructKit {
             Clock clock
     ) {
         return new NegativeSentinelCache<>(maxSize, positiveTtl, negativeTtl, clock);
+    }
+
+    // --- 16. Tiered L1/L2 Cache Bridge (Batch 4) ---
+
+    public static <K, V> TieredL1L2CacheBridge<K, V> newTieredL1L2Cache(int l1Capacity, TieredL1L2CacheBridge.BackingStore<K, V> l2Store) {
+        return new TieredL1L2CacheBridge<>(l1Capacity, l2Store);
+    }
+
+    // --- 17. Tag-Based Invalidation Cache ---
+
+    public static <K, V> TagInvalidationCache<K, V> newTagInvalidationCache() {
+        return new TagInvalidationCache<>();
+    }
+
+    // --- 18. Prefix-Trie Invalidation Cache ---
+
+    public static <V> PrefixTrieInvalidationCache<V> newPrefixTrieCache() {
+        return new PrefixTrieInvalidationCache<>();
+    }
+
+    // --- 19. Weight/Byte-Bounded LRU Cache ---
+
+    public static <K, V> WeightBoundedCache<K, V> newWeightBoundedCache(long maxWeight, ToLongFunction<V> weigher) {
+        return new WeightBoundedCache<>(maxWeight, weigher);
+    }
+
+    // --- 20. TTL Jitter Avalanche-Guard Cache ---
+
+    public static <K, V> TtlJitterCache<K, V> newTtlJitterCache(Duration baseTtl, double jitterRatio) {
+        return new TtlJitterCache<>(baseTtl, jitterRatio);
     }
 }
