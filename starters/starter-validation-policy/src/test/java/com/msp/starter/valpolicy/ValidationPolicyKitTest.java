@@ -443,4 +443,17 @@ class ValidationPolicyKitTest {
         assertEquals("11-**-****56-**",
                 ValidationPolicyKit.maskKoreanDriverLicense(validDriver.driverLicense(), KoreanIdMaskingStyle.KEEP_ENDS));
     }
+
+    @Test
+    void batch4GlobalIdentifierValidatorsViaFacade() {
+        assertTrue(ValidationPolicyKit.isValidVin("1HGCM82633A004352"));
+        assertTrue(ValidationPolicyKit.isValidImei("490154203237518"));
+        assertTrue(ValidationPolicyKit.isValidIsin("KR7005930003"));
+        assertTrue(ValidationPolicyKit.isValidCusip("037833100"));
+        assertTrue(ValidationPolicyKit.isValidSedol("0263494"));
+        assertTrue(ValidationPolicyKit.isValidGtinBarcode("4006381333931"));
+        assertTrue(ValidationPolicyKit.isValidOrcid("0000-0002-1825-0097"));
+        assertTrue(ValidationPolicyKit.isValidIssn("0378-5955"));
+        assertTrue(ValidationPolicyKit.isValidDoi("10.1000/182"));
+    }
 }

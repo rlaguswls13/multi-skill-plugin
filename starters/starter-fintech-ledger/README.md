@@ -173,3 +173,15 @@ Each skill can also be built and dropped into any Java 21 project as a standalon
 .\gradlew.bat :modules:skill-fin-tiered-pricing-calculator:jar
 ```
 Built JAR artifacts are placed under `modules/<skill-name>/build/libs/<skill-name>-2.0.0.jar`.
+
+---
+
+## Batch 4 Expansion (20 Modules Total)
+
+| # | Module | Key Class | Capability |
+|---|---|---|---|
+| 16 | `skill-fin-coupon-discount-stack-engine` | `CouponDiscountStackEngine` | Stackable vs exclusive coupon engine with caps & priority ordering |
+| 17 | `skill-fin-escrow-hold-capture-fsm` | `EscrowHoldCaptureFsm` | Payment escrow FSM (hold, partial capture, release, refund invariants) |
+| 18 | `skill-fin-settlement-reconciler-3way` | `ThreeWaySettlementReconciler` | 3-way settlement matcher across Order Ledger, PG, and Bank statements |
+| 19 | `skill-fin-fee-commission-splitter` | `FeeCommissionSplitter` | Penny-conserving platform/PG/VAT fee & seller payout splitter |
+| 20 | `skill-fin-kr-bank-code-registry` | `KoreanBankCodeRegistry` | Official Korean KFTC 3-digit bank code & SWIFT/BIC registry |

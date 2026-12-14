@@ -196,3 +196,15 @@ Each skill can also be built and dropped into any Java 21 project as a standalon
 .\gradlew.bat :modules:skill-val-kr-passport-driver-license:jar
 ```
 Built JAR artifacts are placed under `modules/<skill-name>/build/libs/<skill-name>-2.0.0.jar`.
+
+---
+
+## Batch 4 Expansion (20 Modules Total)
+
+| # | Module | Key Class | Capability |
+|---|---|---|---|
+| 16 | `skill-val-vin-chassis-iso3779-check` | `VinIso3779Validator` | ISO 3779 17-char VIN check-digit validator & WMI/VDS/VIS parser |
+| 17 | `skill-val-imei-luhn-device-validator` | `ImeiDeviceValidator` | 15-digit IMEI (Luhn) & 16-digit IMEISV mobile device validator |
+| 18 | `skill-val-isin-cusip-sedol-validator` | `SecurityIdValidator` | Financial security identifier validator (ISIN, CUSIP, SEDOL) |
+| 19 | `skill-val-ean-upc-gtin-barcode-check` | `GtinBarcodeValidator` | GS1 GTIN-8, UPC-A, EAN-13, GTIN-14 check-digit validator |
+| 20 | `skill-val-doi-orcid-issn-validator` | `ScholarlyIdValidator` | Academic identifier validator for ORCID, ISSN, and DOI |
