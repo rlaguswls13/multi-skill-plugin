@@ -1,0 +1,4 @@
+plugins {
+    id 'java-library'
+}
+description = 'Pure Java 21 Period-Resetting Invoice Number Sequencer with Luhn Check Digit'

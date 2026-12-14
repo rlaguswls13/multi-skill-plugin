@@ -1,0 +1,4 @@
+plugins {
+    id 'java-library'
+}
+description = 'Pure Java 21 ISO 639 Language & BCP 47 Locale Tag Parser & Canonicalizer'

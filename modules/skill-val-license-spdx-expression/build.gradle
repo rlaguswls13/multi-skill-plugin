@@ -1,0 +1,4 @@
+plugins {
+    id 'java-library'
+}
+description = 'Pure Java 21 SPDX Open-Source License Expression Parser & Policy Evaluator'

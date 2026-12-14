@@ -25,4 +25,10 @@ dependencies {
     api project(':modules:skill-val-isin-cusip-sedol-validator')
     api project(':modules:skill-val-ean-upc-gtin-barcode-check')
     api project(':modules:skill-val-doi-orcid-issn-validator')
+    // Batch 5
+    api project(':modules:skill-val-iso3166-country-code-map')
+    api project(':modules:skill-val-iso639-language-bcp47')
+    api project(':modules:skill-val-e164-international-phone')
+    api project(':modules:skill-val-license-spdx-expression')
+    api project(':modules:skill-val-xss-html-whitelist-sanitizer')
 }

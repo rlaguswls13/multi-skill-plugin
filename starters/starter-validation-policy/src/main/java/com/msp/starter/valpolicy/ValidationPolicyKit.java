@@ -354,4 +354,34 @@ public final class ValidationPolicyKit {
     public static boolean isValidDoi(String doi) {
         return ScholarlyIdValidator.isValidDoi(doi);
     }
+
+    // --- 21. ISO 3166-1 Country Code Registry (Batch 5) ---
+
+    public static Optional<String> countryToAlpha3(String alpha2) {
+        return com.msp.val.iso3166.Iso3166CountryRegistry.toAlpha3(alpha2);
+    }
+
+    // --- 22. ISO 639 / BCP 47 Language Tag Validator (Batch 5) ---
+
+    public static Optional<com.msp.val.bcp47.Bcp47LanguageValidator.ParsedTag> parseBcp47Language(String tag) {
+        return com.msp.val.bcp47.Bcp47LanguageValidator.parse(tag);
+    }
+
+    // --- 23. ITU-T E.164 International Phone Normalizer (Batch 5) ---
+
+    public static String normalizeE164Phone(String raw, String defaultCountryCallingCode) {
+        return com.msp.val.e164.E164PhoneNormalizer.normalize(raw, defaultCountryCallingCode);
+    }
+
+    // --- 24. SPDX License Expression Evaluator (Batch 5) ---
+
+    public static boolean isSpdxSatisfied(String spdxExpression, java.util.Set<String> allowedLicenses) {
+        return com.msp.val.spdx.SpdxExpressionEvaluator.isSatisfiedBy(spdxExpression, allowedLicenses);
+    }
+
+    // --- 25. XSS HTML Whitelist Sanitizer (Batch 5) ---
+
+    public static String sanitizeHtmlBasic(String html) {
+        return com.msp.val.xss.HtmlWhitelistSanitizer.basicFormatting().sanitize(html);
+    }
 }

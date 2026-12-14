@@ -350,4 +350,23 @@ class FintechLedgerKitTest {
 
         assertEquals("국민은행", FintechLedgerKit.findKoreanBank("004").orElseThrow().koreanName());
     }
+
+    @Test
+    void batch5FintechSkillsViaFacade() {
+        assertEquals(com.msp.fin.binclass.CardBinClassifier.CardNetwork.VISA,
+                FintechLedgerKit.classifyCardBin("4111111111111111").network());
+        assertEquals(new BigDecimal("2.34"), FintechLedgerKit.roundUsdBankers(new BigDecimal("2.345")));
+
+        String inv = FintechLedgerKit.newInvoiceSequencer("INV", 4).next(LocalDate.of(2026, 12, 15));
+        assertTrue(com.msp.fin.invoice.InvoiceNumberSequencer.verifyCheckDigit(inv));
+
+        var snap = FintechLedgerKit.calculateSaasMrrArr(List.of(
+                new com.msp.fin.saasmetrics.SubscriptionMrrArrCalc.Subscription(
+                        "c1", new BigDecimal("1200"), com.msp.fin.saasmetrics.SubscriptionMrrArrCalc.BillingCycle.ANNUAL, true)));
+        assertEquals(new BigDecimal("100.00"), snap.mrr());
+
+        var dep = FintechLedgerKit.depreciationSchedule(new BigDecimal("1000"), new BigDecimal("100"), 3,
+                com.msp.fin.depreciation.AssetDepreciationCalc.Method.STRAIGHT_LINE);
+        assertEquals(new BigDecimal("300.00"), dep.get(0).depreciation());
+    }
 }

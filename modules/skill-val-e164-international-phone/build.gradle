@@ -1,0 +1,4 @@
+plugins {
+    id 'java-library'
+}
+description = 'Pure Java 21 ITU-T E.164 International Phone Number Validator & Normalizer'

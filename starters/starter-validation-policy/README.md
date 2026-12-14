@@ -208,3 +208,16 @@ Built JAR artifacts are placed under `modules/<skill-name>/build/libs/<skill-nam
 | 18 | `skill-val-isin-cusip-sedol-validator` | `SecurityIdValidator` | Financial security identifier validator (ISIN, CUSIP, SEDOL) |
 | 19 | `skill-val-ean-upc-gtin-barcode-check` | `GtinBarcodeValidator` | GS1 GTIN-8, UPC-A, EAN-13, GTIN-14 check-digit validator |
 | 20 | `skill-val-doi-orcid-issn-validator` | `ScholarlyIdValidator` | Academic identifier validator for ORCID, ISSN, and DOI |
+
+
+---
+
+## Batch 5 확장 모듈 (+5개 → 총 25모듈 통합)
+
+| # | 모듈명 | 핵심 클래스 | 주요 기능 |
+| :---: | --- | --- | --- |
+| 21 | `skill-val-iso3166-country-code-map` | `Iso3166CountryRegistry` | ISO 3166-1 Alpha-2/Alpha-3 국가 코드 변환·검증기 |
+| 22 | `skill-val-iso639-language-bcp47` | `Bcp47LanguageValidator` | ISO 639 언어 및 BCP 47 로케일 태그 파서·정규화기 |
+| 23 | `skill-val-e164-international-phone` | `E164PhoneNormalizer` | ITU-T E.164 국제 전화번호 정규화·국가코드 추출기 |
+| 24 | `skill-val-license-spdx-expression` | `SpdxExpressionEvaluator` | SPDX 오픈소스 라이선스 표현식 파서·정책 평가기 |
+| 25 | `skill-val-xss-html-whitelist-sanitizer` | `HtmlWhitelistSanitizer` | 화이트리스트 태그/속성 기반 XSS 안전 HTML 정제기 |

@@ -25,4 +25,10 @@ dependencies {
     api project(':modules:skill-fin-settlement-reconciler-3way')
     api project(':modules:skill-fin-fee-commission-splitter')
     api project(':modules:skill-fin-kr-bank-code-registry')
+    // Batch 5
+    api project(':modules:skill-fin-credit-card-bin-classifier')
+    api project(':modules:skill-fin-rounding-bankers-policy')
+    api project(':modules:skill-fin-invoice-number-sequencer')
+    api project(':modules:skill-fin-subscription-mrr-arr-calc')
+    api project(':modules:skill-fin-depreciation-asset-calc')
 }

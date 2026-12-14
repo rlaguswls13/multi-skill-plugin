@@ -1,0 +1,4 @@
+plugins {
+    id 'java-library'
+}
+description = 'Pure Java 21 SaaS Subscription MRR/ARR/NDR/Churn Financial Metrics Calculator'

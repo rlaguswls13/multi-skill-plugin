@@ -1,0 +1,4 @@
+plugins {
+    id 'java-library'
+}
+description = 'Pure Java 21 Financial Bankers Rounding Policy & Penny Remainder Allocator'

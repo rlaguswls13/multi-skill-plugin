@@ -185,3 +185,16 @@ Built JAR artifacts are placed under `modules/<skill-name>/build/libs/<skill-nam
 | 18 | `skill-fin-settlement-reconciler-3way` | `ThreeWaySettlementReconciler` | 3-way settlement matcher across Order Ledger, PG, and Bank statements |
 | 19 | `skill-fin-fee-commission-splitter` | `FeeCommissionSplitter` | Penny-conserving platform/PG/VAT fee & seller payout splitter |
 | 20 | `skill-fin-kr-bank-code-registry` | `KoreanBankCodeRegistry` | Official Korean KFTC 3-digit bank code & SWIFT/BIC registry |
+
+
+---
+
+## Batch 5 확장 모듈 (+5개 → 총 25모듈 통합)
+
+| # | 모듈명 | 핵심 클래스 | 주요 기능 |
+| :---: | --- | --- | --- |
+| 21 | `skill-fin-credit-card-bin-classifier` | `CardBinClassifier` | 신용카드 BIN/IIN 네트워크 분류 및 Luhn 검증기 |
+| 22 | `skill-fin-rounding-bankers-policy` | `BankersRoundingPolicy` | 금융 통화 반올림(HALF_EVEN/HALF_UP) 및 잔여 차액 배분기 |
+| 23 | `skill-fin-invoice-number-sequencer` | `InvoiceNumberSequencer` | 월별 리셋·프리픽스·체크디지트 인보이스 채번기 |
+| 24 | `skill-fin-subscription-mrr-arr-calc` | `SubscriptionMrrArrCalc` | SaaS 구독 MRR/ARR/NDR 지표 계산기 |
+| 25 | `skill-fin-depreciation-asset-calc` | `AssetDepreciationCalc` | 고정자산 감가상각(정액/이중체감/연수합계법) 스케줄러 |
