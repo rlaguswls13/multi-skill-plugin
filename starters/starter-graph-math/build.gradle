@@ -2,7 +2,7 @@ plugins {
     id 'java-library'
 }
 
-description = 'Graph, Pathfinding, Flow, Matching, Optimization & Exact Math Starter Bundle (15 modules): Dijkstra, Kahn TopoSort, Tarjan SCC, FFD Bin Packing, Exact Rational, A* Router, Bellman-Ford, Floyd-Warshall, Bridge/Articulation SPOF, Kruskal/Prim MST, Dinic Max-Flow/Min-Cut, Min-Cost Max-Flow, Hungarian Assignment, Hopcroft-Karp Matching, and Gale-Shapley Stable Matching'
+description = 'Graph, Pathfinding, Flow, Matching, Centrality, Optimization & Exact Math Starter Bundle (20 modules)'
 
 dependencies {
     api project(':modules:skill-graph-dijkstra-shortest-path')
@@ -20,4 +20,9 @@ dependencies {
     api project(':modules:skill-graph-hungarian-bipartite-match')
     api project(':modules:skill-graph-hopcroft-karp-matching')
     api project(':modules:skill-graph-stable-marriage-gale')
+    api project(':modules:skill-graph-pagerank-power-iteration')
+    api project(':modules:skill-graph-louvain-community-lite')
+    api project(':modules:skill-graph-betweenness-centrality')
+    api project(':modules:skill-graph-lca-binary-lifting')
+    api project(':modules:skill-graph-dag-critical-path-cpm')
 }

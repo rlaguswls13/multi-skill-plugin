@@ -31,6 +31,11 @@ import com.msp.dsl.propnav.PropertyPath;
 import com.msp.dsl.rpn.ShuntingYardEvaluator;
 import com.msp.dsl.sqltpl.BoundSql;
 import com.msp.dsl.sqltpl.SqlTemplate;
+import com.msp.dsl.boolquery.BooleanSearchQueryAst;
+import com.msp.dsl.crondsl.CronDslBuilder;
+import com.msp.dsl.ebnf.EbnfGrammarValidator;
+import com.msp.dsl.lexer.RuleBasedLexerScanner;
+import com.msp.dsl.regexnfa.ThompsonRegexEngine;
 import com.msp.dsl.sqltpl.SqlTemplateEngine;
 
 import java.util.List;
@@ -275,5 +280,30 @@ public final class DslTemplateKit {
 
     public static <T> PegParser<T> pegLazy(Supplier<PegParser<T>> supplier) {
         return Peg.lazy(supplier);
+    }
+
+    // ==================== 16. Thompson NFA Regex Engine (Batch 4) ====================
+    public static ThompsonRegexEngine compileNfaRegex(String pattern) {
+        return ThompsonRegexEngine.compile(pattern);
+    }
+
+    // ==================== 17. Rule-Based Lexer Scanner ====================
+    public static RuleBasedLexerScanner newLexer(List<RuleBasedLexerScanner.TokenRule> rules) {
+        return new RuleBasedLexerScanner(rules);
+    }
+
+    // ==================== 18. EBNF Grammar Validator ====================
+    public static EbnfGrammarValidator.ValidationReport validateEbnf(String ebnfSource) {
+        return EbnfGrammarValidator.validate(ebnfSource);
+    }
+
+    // ==================== 19. Boolean Search Query AST ====================
+    public static BooleanSearchQueryAst.Node parseBooleanQuery(String query) {
+        return BooleanSearchQueryAst.parse(query);
+    }
+
+    // ==================== 20. Cron-Like DSL Builder ====================
+    public static CronDslBuilder cronDsl() {
+        return CronDslBuilder.schedule();
     }
 }
