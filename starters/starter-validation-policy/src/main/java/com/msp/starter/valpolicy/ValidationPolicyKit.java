@@ -384,4 +384,37 @@ public final class ValidationPolicyKit {
     public static String sanitizeHtmlBasic(String html) {
         return com.msp.val.xss.HtmlWhitelistSanitizer.basicFormatting().sanitize(html);
     }
+
+    // --- 26. CSS URL Protocol Guard (Batch 6) ---
+
+    public static com.msp.val.cssguard.CssUrlProtocolGuard.InspectionResult inspectCss(String css) {
+        return com.msp.val.cssguard.CssUrlProtocolGuard.inspect(css);
+    }
+
+    // --- 27. File Magic MIME Verifier (Batch 6) ---
+
+    public static boolean matchesFileMagicMime(byte[] header, String declaredMime) {
+        return com.msp.val.filemagic.FileMagicMimeVerifier.matchesDeclaredMime(header, declaredMime);
+    }
+
+    // --- 28. Image Dimension Bomb Guard (Batch 6) ---
+
+    public static com.msp.val.imagebomb.ImageDimensionBombGuard.GuardDecision checkImageBomb(
+            byte[] header, int maxWidth, int maxHeight, long maxPixels) {
+        return com.msp.val.imagebomb.ImageDimensionBombGuard.evaluate(header, maxWidth, maxHeight, maxPixels);
+    }
+
+    // --- 29. k-Anonymity Generalizer (Batch 6) ---
+
+    public static boolean satisfiesKAnonymity(
+            List<Map<String, String>> records, List<String> quasiIdentifiers, int k) {
+        return com.msp.val.kanon.KAnonymityGeneralizer.satisfiesKAnonymity(records, quasiIdentifiers, k);
+    }
+
+    // --- 30. Differential Privacy Laplace Mechanism (Batch 6) ---
+
+    public static com.msp.val.diffpriv.DifferentialPrivacyLaplace newDifferentialPrivacy(
+            double epsilonBudget, java.util.Random random) {
+        return new com.msp.val.diffpriv.DifferentialPrivacyLaplace(epsilonBudget, random);
+    }
 }

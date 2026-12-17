@@ -221,3 +221,11 @@ Built JAR artifacts are placed under `modules/<skill-name>/build/libs/<skill-nam
 | 23 | `skill-val-e164-international-phone` | `E164PhoneNormalizer` | ITU-T E.164 국제 전화번호 정규화·국가코드 추출기 |
 | 24 | `skill-val-license-spdx-expression` | `SpdxExpressionEvaluator` | SPDX 오픈소스 라이선스 표현식 파서·정책 평가기 |
 | 25 | `skill-val-xss-html-whitelist-sanitizer` | `HtmlWhitelistSanitizer` | 화이트리스트 태그/속성 기반 XSS 안전 HTML 정제기 |
+
+
+## Batch 6 추가 모듈 (총 30개 모듈)
+- `skill-val-css-url-protocol-guard`: CSS `url()`/`@import`/`expression()` XSS 프로토콜 가드 (`ValidationPolicyKit.inspectCss()`)
+- `skill-val-file-magic-mime-verifier`: 바이너리 매직 바이트 시그니처 탐지·MIME 스푸핑 검증기 (`ValidationPolicyKit.matchesFileMagicMime()`)
+- `skill-val-image-dimension-bomb-guard`: 무디코딩 PNG/GIF/BMP 헤더 해상도·픽셀 폭탄 방어기 (`ValidationPolicyKit.checkImageBomb()`)
+- `skill-val-k-anonymity-generalizer`: 준식별자 일반화·k-익명성 동치 클래스 검증/억제기 (`ValidationPolicyKit.satisfiesKAnonymity()`)
+- `skill-val-differential-privacy-laplace`: 입실론 프라이버시 예산 회계 지원 차분 프라이버시 라플라스 메커니즘 (`ValidationPolicyKit.newDifferentialPrivacy()`)

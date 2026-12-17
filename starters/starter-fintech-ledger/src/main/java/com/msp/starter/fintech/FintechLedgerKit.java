@@ -435,4 +435,39 @@ public final class FintechLedgerKit {
             com.msp.fin.depreciation.AssetDepreciationCalc.Method method) {
         return com.msp.fin.depreciation.AssetDepreciationCalc.schedule(cost, salvage, usefulLifeYears, method);
     }
+
+    // --- 26. FIFO / LIFO / Avg Inventory Costing (Batch 6) ---
+
+    public static com.msp.fin.inventory.InventoryCostingEngine newInventoryCosting(
+            com.msp.fin.inventory.InventoryCostingEngine.Method method) {
+        return new com.msp.fin.inventory.InventoryCostingEngine(method);
+    }
+
+    // --- 27. Limit Order Book Matching Engine (Batch 6) ---
+
+    public static com.msp.fin.orderbook.OrderBookMatchingLite newOrderBook() {
+        return new com.msp.fin.orderbook.OrderBookMatchingLite();
+    }
+
+    // --- 28. OHLCV Candlestick Builder (Batch 6) ---
+
+    public static com.msp.fin.ohlcv.OhlcvCandlestickBuilder newOhlcvBuilder(java.time.Duration interval) {
+        return new com.msp.fin.ohlcv.OhlcvCandlestickBuilder(interval);
+    }
+
+    // --- 29. Technical Indicators (SMA/EMA/RSI/Bollinger) (Batch 6) ---
+
+    public static double[] sma(double[] prices, int period) {
+        return com.msp.fin.ta.TechnicalIndicatorsTa.sma(prices, period);
+    }
+
+    public static double rsi(double[] prices, int period) {
+        return com.msp.fin.ta.TechnicalIndicatorsTa.rsi(prices, period);
+    }
+
+    // --- 30. VWAP / TWAP Execution Calculator (Batch 6) ---
+
+    public static double vwap(List<com.msp.fin.vwap.VwapTwapCalculator.TradeSlice> slices) {
+        return com.msp.fin.vwap.VwapTwapCalculator.vwap(slices);
+    }
 }

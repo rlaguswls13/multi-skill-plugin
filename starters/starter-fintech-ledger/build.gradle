@@ -31,4 +31,10 @@ dependencies {
     api project(':modules:skill-fin-invoice-number-sequencer')
     api project(':modules:skill-fin-subscription-mrr-arr-calc')
     api project(':modules:skill-fin-depreciation-asset-calc')
+    // Batch 6
+    api project(':modules:skill-fin-fifo-lifo-avg-inventory')
+    api project(':modules:skill-fin-order-book-matching-lite')
+    api project(':modules:skill-fin-ohlcv-candlestick-builder')
+    api project(':modules:skill-fin-technical-indicators-ta')
+    api project(':modules:skill-fin-vwap-twap-execution-calc')
 }

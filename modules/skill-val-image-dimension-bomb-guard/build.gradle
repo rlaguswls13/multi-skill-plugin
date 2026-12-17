@@ -1,0 +1,5 @@
+plugins {
+    id 'java-library'
+}
+
+description = 'Header-only PNG/GIF/BMP image dimension extractor and pixel-bomb decompression guard'

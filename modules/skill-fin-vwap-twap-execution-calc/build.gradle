@@ -1,0 +1,5 @@
+plugins {
+    id 'java-library'
+}
+
+description = 'VWAP (Volume-Weighted Average Price), TWAP (Time-Weighted Average Price), and execution slippage calculator'

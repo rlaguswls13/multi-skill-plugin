@@ -369,4 +369,24 @@ class FintechLedgerKitTest {
                 com.msp.fin.depreciation.AssetDepreciationCalc.Method.STRAIGHT_LINE);
         assertEquals(new BigDecimal("300.00"), dep.get(0).depreciation());
     }
+
+    @Test
+    void batch6FintechSkillsViaFacade() {
+        var inv = FintechLedgerKit.newInventoryCosting(com.msp.fin.inventory.InventoryCostingEngine.Method.FIFO);
+        inv.purchase(10, new BigDecimal("5.00"));
+        assertEquals(new BigDecimal("25.00"), inv.sell(5));
+
+        var book = FintechLedgerKit.newOrderBook();
+        book.submitLimitOrder("s1", com.msp.fin.orderbook.OrderBookMatchingLite.Side.SELL, 100, 5);
+        assertEquals(1, book.submitLimitOrder("b1", com.msp.fin.orderbook.OrderBookMatchingLite.Side.BUY, 100, 5).size());
+
+        var ohlcv = FintechLedgerKit.newOhlcvBuilder(java.time.Duration.ofMinutes(1));
+        ohlcv.addTick(new com.msp.fin.ohlcv.OhlcvCandlestickBuilder.Tick(Instant.parse("2026-01-01T00:00:10Z"), 100, 2));
+        assertEquals(1, ohlcv.buildCandles().size());
+
+        assertEquals(20.0, FintechLedgerKit.sma(new double[]{10, 20, 30}, 3)[0], 1e-9);
+        assertEquals(105.0, FintechLedgerKit.vwap(List.of(
+                new com.msp.fin.vwap.VwapTwapCalculator.TradeSlice(100, 1, 1000),
+                new com.msp.fin.vwap.VwapTwapCalculator.TradeSlice(110, 1, 1000))), 1e-9);
+    }
 }
