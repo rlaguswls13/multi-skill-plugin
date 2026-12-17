@@ -1,0 +1,4 @@
+plugins {
+    id 'java-library'
+}
+description = 'Pure Java 21 HMAC-Signed OAuth2 CSRF State & OIDC Nonce Binder with TTL'

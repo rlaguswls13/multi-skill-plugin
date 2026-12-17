@@ -394,4 +394,22 @@ class HttpProtocolKitTest {
         assertEquals("hello", new String(decoded.payload()));
         assertEquals("1", decoded.trailers().get("X-T"));
     }
+
+    @Test
+    void batch6HttpSkillsThroughFacade() {
+        var wsFrame = new com.msp.http.wsframe.WebSocketFrameCodec.WebSocketFrame(
+                true, com.msp.http.wsframe.WebSocketFrameCodec.OPCODE_TEXT, false, null, "hi".getBytes());
+        assertEquals("hi", HttpProtocolKit.decodeWebSocketFrame(HttpProtocolKit.encodeWebSocketFrame(wsFrame)).payloadAsUtf8());
+
+        assertEquals("s3pPLMBiTxaQ9kYGzzhZRbK+xOo=", HttpProtocolKit.computeWebSocketAccept("dGhlIHNhbXBsZSBub25jZQ=="));
+
+        var csp = HttpProtocolKit.newCspPolicyBuilder().defaultSrc("'self'").objectSrc("'none'");
+        assertTrue(csp.audit().isEmpty());
+
+        var hsts = HttpProtocolKit.recommendedHstsPreload();
+        assertTrue(hsts.isPreloadEligible());
+
+        String perms = HttpProtocolKit.newPermissionsPolicyBuilder().deny("camera").allowSelf("microphone").build();
+        assertEquals("camera=(), microphone=(self)", perms);
+    }
 }

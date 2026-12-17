@@ -1,0 +1,5 @@
+plugins {
+    id 'java-library'
+}
+
+description = 'RFC 6455 WebSocket binary frame encoder/decoder with FIN, opcodes, masking, and extended payload lengths'

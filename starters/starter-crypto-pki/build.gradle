@@ -32,4 +32,10 @@ dependencies {
     api project(':modules:skill-crypto-jwt-eddsa-ed25519-signer')
     api project(':modules:skill-crypto-jwt-leeway-clock-validator')
     api project(':modules:skill-crypto-jwt-audience-scope-matcher')
+    // Batch 6
+    api project(':modules:skill-crypto-oauth2-pkce-s256-verifier')
+    api project(':modules:skill-crypto-oauth2-state-nonce-binder')
+    api project(':modules:skill-crypto-oauth2-introspection-cache')
+    api project(':modules:skill-crypto-saml-assertion-xml-parser')
+    api project(':modules:skill-crypto-api-key-scoped-hash-store')
 }

@@ -1,0 +1,5 @@
+plugins {
+    id 'java-library'
+}
+
+description = 'RFC 6797 Strict-Transport-Security (HSTS) builder, parser, and Chromium preload eligibility checker'

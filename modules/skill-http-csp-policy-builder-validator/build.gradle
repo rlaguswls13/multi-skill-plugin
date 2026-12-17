@@ -1,0 +1,5 @@
+plugins {
+    id 'java-library'
+}
+
+description = 'Content-Security-Policy (CSP Level 3) header builder, parser, and unsafe directive auditor'

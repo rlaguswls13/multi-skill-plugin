@@ -429,4 +429,38 @@ public final class HttpProtocolKit {
     public static com.msp.http.chunked.ChunkedTransferCodec.DecodedBody decodeChunkedTransfer(byte[] chunked) {
         return com.msp.http.chunked.ChunkedTransferCodec.decode(chunked);
     }
+
+    // ==================== 26. WebSocket RFC 6455 Frame Codec (Batch 6) ====================
+
+    public static byte[] encodeWebSocketFrame(com.msp.http.wsframe.WebSocketFrameCodec.WebSocketFrame frame) {
+        return com.msp.http.wsframe.WebSocketFrameCodec.encode(frame);
+    }
+
+    public static com.msp.http.wsframe.WebSocketFrameCodec.WebSocketFrame decodeWebSocketFrame(byte[] raw) {
+        return com.msp.http.wsframe.WebSocketFrameCodec.decode(raw);
+    }
+
+    // ==================== 27. WebSocket Handshake Key (Batch 6) ====================
+
+    public static String computeWebSocketAccept(String clientKey) {
+        return com.msp.http.wshandshake.WebSocketHandshakeKey.computeAcceptHeader(clientKey);
+    }
+
+    // ==================== 28. CSP Policy Builder & Auditor (Batch 6) ====================
+
+    public static com.msp.http.csp.CspPolicyBuilder newCspPolicyBuilder() {
+        return new com.msp.http.csp.CspPolicyBuilder();
+    }
+
+    // ==================== 29. HSTS Preload Header Builder (Batch 6) ====================
+
+    public static com.msp.http.hsts.HstsPreloadHeaderBuilder.HstsHeader recommendedHstsPreload() {
+        return com.msp.http.hsts.HstsPreloadHeaderBuilder.recommendedPreload();
+    }
+
+    // ==================== 30. Permissions-Policy Header Builder (Batch 6) ====================
+
+    public static com.msp.http.permspolicy.PermissionsPolicyBuilder newPermissionsPolicyBuilder() {
+        return new com.msp.http.permspolicy.PermissionsPolicyBuilder();
+    }
 }

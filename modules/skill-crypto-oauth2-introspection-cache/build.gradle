@@ -1,0 +1,5 @@
+plugins {
+    id 'java-library'
+}
+
+description = 'RFC 7662 OAuth2 token introspection response cache with active/exp TTL and negative caching'

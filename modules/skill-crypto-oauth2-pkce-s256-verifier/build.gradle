@@ -1,0 +1,4 @@
+plugins {
+    id 'java-library'
+}
+description = 'Pure Java 21 RFC 7636 OAuth2 PKCE (S256/plain) Verifier & Challenge Codec'
