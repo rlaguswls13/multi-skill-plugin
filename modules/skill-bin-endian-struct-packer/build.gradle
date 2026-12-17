@@ -1,0 +1,5 @@
+plugins {
+    id 'java-library'
+}
+
+description = 'Python struct-style big/little-endian binary struct packer and unpacker (b, B, h, H, i, I, q, f, d)'

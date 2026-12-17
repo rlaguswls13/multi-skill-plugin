@@ -1,0 +1,5 @@
+plugins {
+    id 'java-library'
+}
+
+description = 'FNV-1a 32-bit, FNV-1a 64-bit, and Murmur/City-style 64-bit fast non-cryptographic hash functions'

@@ -1,0 +1,5 @@
+plugins {
+    id 'java-library'
+}
+
+description = 'Readability score analyzer (Flesch Reading Ease, Flesch-Kincaid Grade Level, and Automated Readability Index)'

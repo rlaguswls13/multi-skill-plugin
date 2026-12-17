@@ -1,0 +1,5 @@
+plugins {
+    id 'java-library'
+}
+
+description = 'Luhn (Mod-10), Verhoeff (D5 dihedral), and Damm (quasigroup) decimal check-digit generators and validators'

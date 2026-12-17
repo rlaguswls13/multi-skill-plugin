@@ -169,3 +169,11 @@ Built JAR artifacts are placed under `modules/<skill-name>/build/libs/<skill-nam
 | 23 | `skill-text-porter-stemmer-english` | `PorterStemmerEnglish` | 영어 Porter Stemmer 어간 추출기 |
 | 24 | `skill-text-stopword-multilang-filter` | `MultilangStopwordFilter` | 한·영 불용어(Stopword) 필터 및 토큰 정제기 |
 | 25 | `skill-text-tfidf-document-vectorizer` | `TfIdfVectorizer` | TF-IDF 문서 벡터화 및 코사인 유사도 계산기 |
+
+
+## Batch 6 추가 모듈 (총 30개 모듈)
+- `skill-text-textrank-sentence-summarizer`: 단어 중첩 그래프·PageRank 기반 추출형 문장 요약기 (`TextSearchKit.summarizeTextRank()`)
+- `skill-text-rake-keyword-extractor`: RAKE(Rapid Automatic Keyword Extraction) 핵심 구문 추출기 (`TextSearchKit.extractRakeKeywords()`)
+- `skill-text-sentence-boundary-splitter`: 약어(`Dr.`, `e.g.`)·소수점 안전 문장 경계 분리기 (`TextSearchKit.splitSentences()`)
+- `skill-text-language-trigram-detector`: 유니코드 스크립트 + 트라이그램 기반 언어 감지기 (`TextSearchKit.detectLanguage()`)
+- `skill-text-readability-score-analyzer`: Flesch Reading Ease / Flesch-Kincaid / ARI 가독성 분석기 (`TextSearchKit.analyzeReadability()`)

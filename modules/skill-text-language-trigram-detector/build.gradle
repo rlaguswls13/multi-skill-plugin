@@ -1,0 +1,5 @@
+plugins {
+    id 'java-library'
+}
+
+description = 'Character script and trigram profile language detector (EN, KO, JA, ZH, ES, FR, DE)'

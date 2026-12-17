@@ -503,4 +503,52 @@ public final class BinaryCodecKit {
     public static com.msp.bin.bitstream.BitStreamCodec.BitReader bitReader(byte[] data) {
         return new com.msp.bin.bitstream.BitStreamCodec.BitReader(data);
     }
+
+    // -------------------------------------------------------------------------
+    // 26. Endian Binary Struct Packer (Batch 6)
+    // -------------------------------------------------------------------------
+
+    public static byte[] packStruct(String format, Object... values) {
+        return com.msp.bin.structpack.EndianStructPacker.pack(format, values);
+    }
+
+    public static java.util.List<Number> unpackStruct(String format, byte[] data) {
+        return com.msp.bin.structpack.EndianStructPacker.unpack(format, data);
+    }
+
+    // -------------------------------------------------------------------------
+    // 27. FNV-1a & CityHash64-Lite (Batch 6)
+    // -------------------------------------------------------------------------
+
+    public static long fnv1a64(String utf8) {
+        return com.msp.bin.fnvhash.Fnv1aHashLite.fnv1a64(utf8);
+    }
+
+    // -------------------------------------------------------------------------
+    // 28. CRC-8 / CRC-16 MODBUS & CCITT (Batch 6)
+    // -------------------------------------------------------------------------
+
+    public static int crc16Modbus(byte[] data) {
+        return com.msp.bin.crc16.Crc8Crc16Checksum.crc16Modbus(data);
+    }
+
+    // -------------------------------------------------------------------------
+    // 29. Adler-32 & Fletcher Checksums (Batch 6)
+    // -------------------------------------------------------------------------
+
+    public static long adler32(byte[] data) {
+        return com.msp.bin.fletcher.AdlerFletcherChecksum.adler32(data);
+    }
+
+    // -------------------------------------------------------------------------
+    // 30. Luhn / Verhoeff / Damm Check-Digit Verifier (Batch 6)
+    // -------------------------------------------------------------------------
+
+    public static boolean isValidLuhn(String number) {
+        return com.msp.bin.checkdigit.CheckDigitVerifier.isValidLuhn(number);
+    }
+
+    public static boolean isValidDamm(String number) {
+        return com.msp.bin.checkdigit.CheckDigitVerifier.isValidDamm(number);
+    }
 }
