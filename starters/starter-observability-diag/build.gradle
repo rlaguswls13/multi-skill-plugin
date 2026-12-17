@@ -32,4 +32,10 @@ dependencies {
     api project(':modules:skill-obs-alert-flap-dampener')
     api project(':modules:skill-obs-alert-dedup-grouping-router')
     api project(':modules:skill-obs-incident-timeline-builder')
+    // Batch 6
+    api project(':modules:skill-obs-flamegraph-folded-exporter')
+    api project(':modules:skill-obs-method-call-tree-profiler')
+    api project(':modules:skill-obs-allocation-rate-tracker')
+    api project(':modules:skill-obs-thread-pool-saturation-probe')
+    api project(':modules:skill-obs-object-graph-size-estimator')
 }

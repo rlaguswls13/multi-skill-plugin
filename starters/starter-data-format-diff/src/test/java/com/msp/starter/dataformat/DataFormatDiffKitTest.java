@@ -453,4 +453,23 @@ class DataFormatDiffKitTest {
         assertEquals(1, DataFormatDiffKit.parseLdif("dn: cn=a\ncn: a\n").size());
         assertEquals("Hi", DataFormatDiffKit.parseMimeEmail("Subject: S\n\nHi").parts().get(0).body());
     }
+
+    @Test
+    void batch6DataFormatSkillsThroughFacade() {
+        var har = DataFormatDiffKit.analyzeHarJson(
+                "{\"entries\":[{\"method\":\"GET\",\"url\":\"/a\",\"status\":200,\"time\":10,\"bodySize\":50}]}", 1);
+        assertEquals(1, har.totalRequests());
+
+        assertTrue(DataFormatDiffKit.validateOpenApiSpec(Map.of(
+                "openapi", "3.0.3",
+                "info", Map.of("title", "A", "version", "1.0"),
+                "paths", Map.of("/a", Map.of("get", Map.of("responses", Map.of("200", Map.of()))))
+        )).valid());
+
+        assertTrue(DataFormatDiffKit.diffSwaggerPaths(
+                Map.of("/a", java.util.Set.of("GET")), Map.of()).hasBreakingChanges());
+
+        assertFalse(DataFormatDiffKit.diffGraphQlSdl("type A { id: ID! }", "type A { id: String }").isEmpty());
+        assertEquals("proto3", DataFormatDiffKit.parseProto3("syntax = \"proto3\"; message M { int32 a = 1; }").syntax());
+    }
 }

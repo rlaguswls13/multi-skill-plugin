@@ -35,4 +35,10 @@ dependencies {
     api project(':modules:skill-fmt-vcard-rfc6350-codec')
     api project(':modules:skill-fmt-ldif-ldap-entry-codec')
     api project(':modules:skill-fmt-multipart-mime-email-parser')
+    // Batch 6
+    api project(':modules:skill-fmt-har-archive-analyzer')
+    api project(':modules:skill-fmt-openapi-spec-lite-validator')
+    api project(':modules:skill-fmt-swagger-path-diff-checker')
+    api project(':modules:skill-fmt-graphql-sdl-schema-diff')
+    api project(':modules:skill-fmt-protobuf-proto3-parser-lite')
 }

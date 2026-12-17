@@ -1,0 +1,5 @@
+plugins {
+    id 'java-library'
+}
+
+description = 'Lightweight Protocol Buffers (.proto) proto3 syntax, package, message, and field descriptor parser'

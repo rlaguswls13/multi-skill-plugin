@@ -1,0 +1,5 @@
+plugins {
+    id 'java-library'
+}
+
+description = 'Scoped hierarchical method call-tree latency profiler with self-time calculation and ASCII tree renderer'

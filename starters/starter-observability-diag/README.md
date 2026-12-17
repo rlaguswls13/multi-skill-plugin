@@ -180,3 +180,11 @@ Built JAR artifacts are placed under `modules/<skill-name>/build/libs/<skill-nam
 | 23 | `skill-obs-alert-flap-dampener` | `AlertFlapDampener` | 진동(Flapping) 알람 억제용 히스테리시스/쿨다운 댐프너 |
 | 24 | `skill-obs-alert-dedup-grouping-router` | `AlertDedupGroupingRouter` | 라벨 핑거프린트 알람 중복 제거 및 그룹핑 라우터 |
 | 25 | `skill-obs-incident-timeline-builder` | `IncidentTimelineBuilder` | 장애 타임라인 정렬·MTTD/MTTR 산출 및 Markdown 리포트 빌더 |
+
+
+## Batch 6 추가 모듈 (총 30개 모듈)
+- `skill-obs-flamegraph-folded-exporter`: Folded-Stack 플레임그래프 집계·내보내기 (`ObservabilityDiagKit.newFlamegraphExporter()`)
+- `skill-obs-method-call-tree-profiler`: 스코프 기반 계층형 메서드 콜트리·Self-Time 프로파일러 (`ObservabilityDiagKit.newCallTreeProfiler()`)
+- `skill-obs-allocation-rate-tracker`: 슬라이딩 윈도우 메모리 할당률(B/s, MB/s) 추적기 (`ObservabilityDiagKit.newAllocationRateTracker()`)
+- `skill-obs-thread-pool-saturation-probe`: `ThreadPoolExecutor` 워커/큐 포화도 프로브 (`ObservabilityDiagKit.newThreadPoolSaturationProbe()`)
+- `skill-obs-object-graph-size-estimator`: 순환 참조 안전 64-bit JVM 객체 그래프 크기 추정기 (`ObservabilityDiagKit.estimateObjectGraphSize()`)

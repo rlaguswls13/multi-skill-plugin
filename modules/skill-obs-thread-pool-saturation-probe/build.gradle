@@ -1,0 +1,5 @@
+plugins {
+    id 'java-library'
+}
+
+description = 'ThreadPoolExecutor saturation probe computing worker utilization, queue fill ratio, and severity level'

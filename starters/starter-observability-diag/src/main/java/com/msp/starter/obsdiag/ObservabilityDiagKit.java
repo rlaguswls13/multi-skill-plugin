@@ -300,4 +300,29 @@ public final class ObservabilityDiagKit {
     public static com.msp.obs.timeline.IncidentTimelineBuilder newIncidentTimeline(String incidentId) {
         return new com.msp.obs.timeline.IncidentTimelineBuilder(incidentId);
     }
+
+    // 26. Flamegraph Folded Exporter (Batch 6)
+    public static com.msp.obs.flamegraph.FlamegraphFoldedExporter newFlamegraphExporter() {
+        return new com.msp.obs.flamegraph.FlamegraphFoldedExporter();
+    }
+
+    // 27. Method Call-Tree Profiler (Batch 6)
+    public static com.msp.obs.calltree.MethodCallTreeProfiler newCallTreeProfiler() {
+        return new com.msp.obs.calltree.MethodCallTreeProfiler();
+    }
+
+    // 28. Allocation Rate Tracker (Batch 6)
+    public static com.msp.obs.allocrate.AllocationRateTracker newAllocationRateTracker(java.time.Duration window) {
+        return new com.msp.obs.allocrate.AllocationRateTracker(window);
+    }
+
+    // 29. ThreadPool Saturation Probe (Batch 6)
+    public static com.msp.obs.poolprobe.ThreadPoolSaturationProbe newThreadPoolSaturationProbe() {
+        return new com.msp.obs.poolprobe.ThreadPoolSaturationProbe();
+    }
+
+    // 30. Object Graph Size Estimator (Batch 6)
+    public static com.msp.obs.objsize.ObjectGraphSizeEstimator.EstimateResult estimateObjectGraphSize(Object root) {
+        return com.msp.obs.objsize.ObjectGraphSizeEstimator.estimate(root);
+    }
 }

@@ -203,3 +203,11 @@ Built JAR artifacts are placed under `modules/<skill-name>/build/libs/<skill-nam
 | 23 | `skill-fmt-vcard-rfc6350-codec` | `VCardRfc6350Codec` | RFC 6350 vCard 4.0 연락처 인코더/디코더 |
 | 24 | `skill-fmt-ldif-ldap-entry-codec` | `LdifEntryCodec` | RFC 2849 LDIF LDAP 엔트리(Base64/폴딩) 코덱 |
 | 25 | `skill-fmt-multipart-mime-email-parser` | `MultipartMimeEmailParser` | RFC 2046 멀티파트 MIME 이메일 헤더·파트 파서 |
+
+
+## Batch 6 추가 모듈 (총 30개 모듈)
+- `skill-fmt-har-archive-analyzer`: HAR 1.2 HTTP 아카이브 상태/지연/전송량 분석기 (`DataFormatDiffKit.analyzeHarJson()`)
+- `skill-fmt-openapi-spec-lite-validator`: OpenAPI 3.x 구조·경로·`operationId` 경량 검증기 (`DataFormatDiffKit.validateOpenApiSpec()`)
+- `skill-fmt-swagger-path-diff-checker`: Swagger/OpenAPI 엔드포인트 파괴적 변경 Diff 검사기 (`DataFormatDiffKit.diffSwaggerPaths()`)
+- `skill-fmt-graphql-sdl-schema-diff`: GraphQL SDL 타입/필드 파괴적 변경 감지기 (`DataFormatDiffKit.diffGraphQlSdl()`)
+- `skill-fmt-protobuf-proto3-parser-lite`: Proto3 `.proto` 스키마·메시지·필드 디스크립터 파서 (`DataFormatDiffKit.parseProto3()`)

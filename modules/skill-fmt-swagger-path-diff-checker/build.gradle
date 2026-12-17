@@ -1,0 +1,5 @@
+plugins {
+    id 'java-library'
+}
+
+description = 'OpenAPI/Swagger endpoint path and HTTP method breaking-change diff checker'
