@@ -1,0 +1,5 @@
+plugins {
+    id 'java-library'
+}
+
+description = 'RFC 5424 Syslog structured message encoder and parser (PRI, VERSION, TIMESTAMP, SD-ELEMENTS, MSG)'

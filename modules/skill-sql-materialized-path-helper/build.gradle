@@ -1,0 +1,5 @@
+plugins {
+    id 'java-library'
+}
+
+description = 'Materialized Path (ltree-style) hierarchical path builder, subtree LIKE matcher, and reparent helper'

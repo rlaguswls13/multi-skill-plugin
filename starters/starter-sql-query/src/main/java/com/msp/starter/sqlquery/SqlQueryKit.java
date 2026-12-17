@@ -430,4 +430,47 @@ public final class SqlQueryKit {
             com.msp.sql.pivot.PivotCrosstabQueryBuilder.Aggregate agg, String valueCol) {
         return com.msp.sql.pivot.PivotCrosstabQueryBuilder.build(table, groupCols, pivotCol, pivotVals, agg, valueCol);
     }
+
+    // -------------------------------------------------------------------------
+    // 26. Temporal AS OF Query Builder (Batch 6)
+    // -------------------------------------------------------------------------
+
+    public static com.msp.sql.temporal.TemporalAsOfQueryBuilder.TemporalQuery buildTemporalAsOf(
+            String table, List<String> columns, java.time.Instant asOf,
+            com.msp.sql.temporal.TemporalAsOfQueryBuilder.Dialect dialect) {
+        return com.msp.sql.temporal.TemporalAsOfQueryBuilder.buildAsOf(table, columns, asOf, dialect, null, null);
+    }
+
+    // -------------------------------------------------------------------------
+    // 27. Hierarchical Closure Table Helper (Batch 6)
+    // -------------------------------------------------------------------------
+
+    public static com.msp.sql.closure.ClosureTableHelper newClosureTable() {
+        return new com.msp.sql.closure.ClosureTableHelper();
+    }
+
+    // -------------------------------------------------------------------------
+    // 28. Materialized Path Helper (Batch 6)
+    // -------------------------------------------------------------------------
+
+    public static com.msp.sql.matpath.MaterializedPathHelper newMaterializedPathHelper() {
+        return new com.msp.sql.matpath.MaterializedPathHelper();
+    }
+
+    // -------------------------------------------------------------------------
+    // 29. Nested Set Model Calculator (Batch 6)
+    // -------------------------------------------------------------------------
+
+    public static Map<String, com.msp.sql.nestedset.NestedSetCalculator.NestedSetEntry> computeNestedSet(
+            com.msp.sql.nestedset.NestedSetCalculator.TreeNode root) {
+        return com.msp.sql.nestedset.NestedSetCalculator.compute(root);
+    }
+
+    // -------------------------------------------------------------------------
+    // 30. Full-Text Boolean Query Builder (Batch 6)
+    // -------------------------------------------------------------------------
+
+    public static com.msp.sql.fulltext.FulltextBooleanQueryBuilder newFulltextQueryBuilder() {
+        return new com.msp.sql.fulltext.FulltextBooleanQueryBuilder();
+    }
 }

@@ -32,4 +32,10 @@ dependencies {
     api project(':modules:skill-sql-connection-url-parser')
     api project(':modules:skill-sql-csv-copy-stream-generator')
     api project(':modules:skill-sql-pivot-crosstab-query-builder')
+    // Batch 6
+    api project(':modules:skill-sql-temporal-as-of-query-builder')
+    api project(':modules:skill-sql-hierarchical-closure-table')
+    api project(':modules:skill-sql-materialized-path-helper')
+    api project(':modules:skill-sql-nested-set-model-calculator')
+    api project(':modules:skill-sql-fulltext-boolean-query-builder')
 }

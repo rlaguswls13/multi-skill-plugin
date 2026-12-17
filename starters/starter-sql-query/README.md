@@ -195,3 +195,11 @@ Built JAR artifacts are placed under `modules/<skill-name>/build/libs/<skill-nam
 | 23 | `skill-sql-connection-url-parser` | `JdbcUrlParser` | 다중 벤더 JDBC 커넥션 URL 파서 |
 | 24 | `skill-sql-csv-copy-stream-generator` | `CsvCopyStreamGenerator` | PostgreSQL COPY / RFC 4180 CSV 대량 적재 스트림 생성기 |
 | 25 | `skill-sql-pivot-crosstab-query-builder` | `PivotCrosstabQueryBuilder` | ANSI SQL 조건부 집계 PIVOT/Crosstab 쿼리 빌더 |
+
+
+## Batch 6 추가 모듈 (총 30개 모듈)
+- `skill-sql-temporal-as-of-query-builder`: SQL:2011 `FOR SYSTEM_TIME AS OF` 및 유효기간 범위 쿼리 빌더 (`SqlQueryKit.buildTemporalAsOf()`)
+- `skill-sql-hierarchical-closure-table`: 계층형 Closure Table 조상/자손 경로 관리 및 SQL 생성기 (`SqlQueryKit.newClosureTable()`)
+- `skill-sql-materialized-path-helper`: Materialized Path 경로 빌더·서브트리 LIKE·리페어런트 헬퍼 (`SqlQueryKit.newMaterializedPathHelper()`)
+- `skill-sql-nested-set-model-calculator`: Nested Set(MPTT) `lft`/`rgt` 계산기 및 무결성 검증기 (`SqlQueryKit.computeNestedSet()`)
+- `skill-sql-fulltext-boolean-query-builder`: PostgreSQL/MySQL/SQLite FTS5 풀텍스트 불리언 쿼리 빌더 (`SqlQueryKit.newFulltextQueryBuilder()`)

@@ -1,0 +1,5 @@
+plugins {
+    id 'java-library'
+}
+
+description = 'Byte-oriented token-bucket bandwidth rate throttler with injectable nanosecond clock'
