@@ -214,3 +214,11 @@ Built JAR artifacts are placed under `modules/<skill-name>/build/libs/<skill-nam
 | 23 | `skill-conc-bulkhead-threadpool-isolation` | `ThreadPoolBulkhead` | 바운드 큐 기반 전용 스레드풀 격벽 실행기 |
 | 24 | `skill-conc-retry-budget-token-guard` | `RetryBudgetGuard` | 재시도 폭주 방지용 Retry Budget 토큰 가드 |
 | 25 | `skill-conc-timeout-deadline-propagator` | `DeadlinePropagator` | 호출 체인 잔여 데드라인 전파 컨텍스트 |
+
+
+## Batch 6 추가 모듈 (총 30개 모듈)
+- `skill-conc-fallback-chain-orchestrator`: 예외 필터링·실행 이력 기반 다단계 폴백 체인 오케스트레이터 (`ResilienceFlowKit.fallbackChain()`)
+- `skill-conc-coalescing-batch-loader`: DataLoader 스타일 키 중복 제거·요청 병합 배치 로더 (`ResilienceFlowKit.coalescingBatchLoader()`)
+- `skill-conc-double-buffer-swapper`: 무잠금 읽기·원자적 스왑 더블 버퍼 스위처 (`ResilienceFlowKit.doubleBufferSwapper()`)
+- `skill-conc-read-copy-update-rcu-holder`: 에포크 기반 RCU(Read-Copy-Update) 불변 스냅샷 홀더 (`ResilienceFlowKit.rcuHolder()`)
+- `skill-conc-lock-free-treiber-stack`: `AtomicReference` CAS 기반 락프리 Treiber LIFO 스택 (`ResilienceFlowKit.treiberStack()`)

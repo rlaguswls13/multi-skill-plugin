@@ -389,4 +389,23 @@ class ProbabilisticSketchKitTest {
         pearson.add(2, 4);
         assertEquals(1.0, pearson.pearsonCorrelation(), 1e-9);
     }
+
+    @Test
+    void batch6ProbabilisticSkillsThroughFacade() {
+        assertEquals(1.0, ProbabilisticSketchKit.spearmanCorrelation(new double[]{1, 2, 3}, new double[]{10, 50, 99}), 1e-9);
+
+        var ewma = ProbabilisticSketchKit.ewmaAnomalyDetector(0.2, 3.0, 3);
+        ewma.observe(10); ewma.observe(11); ewma.observe(9); ewma.observe(10);
+        assertTrue(ewma.observe(100).anomaly());
+
+        var cusum = ProbabilisticSketchKit.cusumDetector(10.0, 0.5, 5.0);
+        cusum.update(13.0); cusum.update(13.0);
+        assertTrue(cusum.update(13.0).detected());
+
+        var hw = ProbabilisticSketchKit.holtWintersForecaster(0.3, 0.2, 0.2, 2);
+        assertEquals(2, hw.forecast(new double[]{10, 20, 12, 22, 14, 24}, 2).length);
+
+        var ab = ProbabilisticSketchKit.evaluateAbTestChiSquare(100, 1000, 160, 1000, 0.05);
+        assertTrue(ab.statisticallySignificant());
+    }
 }

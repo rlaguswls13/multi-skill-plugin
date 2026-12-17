@@ -185,3 +185,11 @@ Built JAR artifacts are placed under `modules/<skill-name>/build/libs/<skill-nam
 | 23 | `skill-prob-bernoulli-poisson-sampler` | `BernoulliPoissonSampler` | 베르누이/포아송 확률 스트림 샘플러 |
 | 24 | `skill-prob-zipfian-distribution-gen` | `ZipfianGenerator` | 멱법칙(Zipfian) 편향 트래픽 분포 생성기 |
 | 25 | `skill-prob-online-covariance-pearson` | `OnlinePearsonCovariance` | 단일 패스 온라인 공분산 및 피어슨 상관계수 계산기 |
+
+
+## Batch 6 추가 모듈 (총 30개 모듈)
+- `skill-prob-spearman-rank-correlation`: 평균 순위 타이 처리를 지원하는 스피어만 순위 상관계수 (`ProbabilisticSketchKit.spearmanCorrelation()`)
+- `skill-prob-ewma-anomaly-detector`: 지수가중이동평균·분산 기반 실시간 이상치 탐지기 (`ProbabilisticSketchKit.ewmaAnomalyDetector()`)
+- `skill-prob-cusum-changepoint-detector`: 양방향 Page CUSUM 평균 이동 변화점 탐지기 (`ProbabilisticSketchKit.cusumDetector()`)
+- `skill-prob-holt-winters-forecaster`: Holt-Winters 가법 삼중 지수 평활 시계열 예측기 (`ProbabilisticSketchKit.holtWintersForecaster()`)
+- `skill-prob-ab-test-chi-square-eval`: 2x2 분할표 카이제곱 통계량·p-value·리프트 A/B 테스트 평가기 (`ProbabilisticSketchKit.evaluateAbTestChiSquare()`)

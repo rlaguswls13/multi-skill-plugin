@@ -32,4 +32,10 @@ dependencies {
     api project(':modules:skill-prob-bernoulli-poisson-sampler')
     api project(':modules:skill-prob-zipfian-distribution-gen')
     api project(':modules:skill-prob-online-covariance-pearson')
+    // Batch 6
+    api project(':modules:skill-prob-spearman-rank-correlation')
+    api project(':modules:skill-prob-ewma-anomaly-detector')
+    api project(':modules:skill-prob-cusum-changepoint-detector')
+    api project(':modules:skill-prob-holt-winters-forecaster')
+    api project(':modules:skill-prob-ab-test-chi-square-eval')
 }

@@ -449,4 +449,28 @@ class ResilienceFlowKitTest {
         String val = ResilienceFlowKit.runWithDeadline(java.time.Instant.now().plusSeconds(10), () -> "in-time");
         assertEquals("in-time", val);
     }
+
+    @Test
+    void batch6ResilienceSkillsThroughFacade() throws Exception {
+        var outcome = ResilienceFlowKit.<String>fallbackChain()
+                .addStep("p", () -> { throw new RuntimeException("boom"); })
+                .addStep("b", () -> "ok")
+                .execute();
+        assertEquals("ok", outcome.value());
+
+        var loader = ResilienceFlowKit.<String, String>coalescingBatchLoader(4, keys -> Map.of("k1", "v1"));
+        var f = loader.load("k1");
+        loader.dispatch();
+        assertEquals("v1", f.join());
+
+        var db = ResilienceFlowKit.doubleBufferSwapper("A", "B");
+        assertEquals("B", db.swap());
+
+        var rcu = ResilienceFlowKit.rcuHolder(1);
+        assertEquals(2, rcu.update(v -> v + 1).value());
+
+        var stack = ResilienceFlowKit.<String>treiberStack();
+        stack.push("top");
+        assertEquals(Optional.of("top"), stack.pop());
+    }
 }

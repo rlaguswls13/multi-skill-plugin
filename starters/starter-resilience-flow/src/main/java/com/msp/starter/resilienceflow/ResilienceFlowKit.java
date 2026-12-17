@@ -351,4 +351,35 @@ public final class ResilienceFlowKit {
     public static <T> T runWithDeadline(java.time.Instant deadline, java.util.function.Supplier<T> action) {
         return com.msp.conc.deadline.DeadlinePropagator.runWithDeadline(deadline, action);
     }
+
+    // --- 26. Fallback Chain Orchestrator (Batch 6) ---
+
+    public static <T> com.msp.conc.fallback.FallbackChainOrchestrator<T> fallbackChain() {
+        return new com.msp.conc.fallback.FallbackChainOrchestrator<>();
+    }
+
+    // --- 27. Coalescing Batch Loader (Batch 6) ---
+
+    public static <K, V> com.msp.conc.batchloader.CoalescingBatchLoader<K, V> coalescingBatchLoader(
+            int maxBatchSize, java.util.function.Function<java.util.List<K>, java.util.Map<K, V>> fetcher) {
+        return new com.msp.conc.batchloader.CoalescingBatchLoader<>(maxBatchSize, fetcher);
+    }
+
+    // --- 28. Double-Buffer Swapper (Batch 6) ---
+
+    public static <T> com.msp.conc.doublebuf.DoubleBufferSwapper<T> doubleBufferSwapper(T front, T back) {
+        return new com.msp.conc.doublebuf.DoubleBufferSwapper<>(front, back);
+    }
+
+    // --- 29. Read-Copy-Update (RCU) Holder (Batch 6) ---
+
+    public static <T> com.msp.conc.rcu.ReadCopyUpdateHolder<T> rcuHolder(T initialValue) {
+        return new com.msp.conc.rcu.ReadCopyUpdateHolder<>(initialValue);
+    }
+
+    // --- 30. Lock-Free Treiber Stack (Batch 6) ---
+
+    public static <T> com.msp.conc.treiber.LockFreeTreiberStack<T> treiberStack() {
+        return new com.msp.conc.treiber.LockFreeTreiberStack<>();
+    }
 }

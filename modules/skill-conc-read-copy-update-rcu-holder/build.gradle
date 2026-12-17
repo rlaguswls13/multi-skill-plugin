@@ -1,0 +1,5 @@
+plugins {
+    id 'java-library'
+}
+
+description = 'Read-Copy-Update (RCU) immutable snapshot holder with CAS update and versioned epoch tracking'
