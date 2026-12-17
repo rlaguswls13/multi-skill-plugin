@@ -170,3 +170,11 @@ boolean ok = HttpProtocolKit.matchesRsqlQuery("status==ACTIVE;amount=ge=100", re
 String uri = HttpProtocolKit.expandUriTemplate("/v1/users/{id}{?lang}", Map.of("id", 7, "lang", "ko"));
 byte[] wire = HttpProtocolKit.encodeChunkedTransfer(body, 1024, Map.of("X-Checksum", "sha256"));
 ```
+
+
+## Batch 6 추가 모듈 (총 30개 모듈)
+- `skill-http-websocket-frame-rfc6455-codec`: RFC 6455 WebSocket 바이너리 프레임 인코더/디코더 (`HttpProtocolKit.encodeWebSocketFrame()`, `decodeWebSocketFrame()`)
+- `skill-http-websocket-handshake-key`: RFC 6455 `Sec-WebSocket-Key` / `Sec-WebSocket-Accept` 핸드셰이크 키 검증 (`HttpProtocolKit.computeWebSocketAccept()`)
+- `skill-http-csp-policy-builder-validator`: CSP Level 3 헤더 빌더·파서 및 보안 감사 (`HttpProtocolKit.newCspPolicyBuilder()`)
+- `skill-http-hsts-preload-header-builder`: RFC 6797 HSTS 헤더 빌더 및 Preload 적격성 검사 (`HttpProtocolKit.recommendedHstsPreload()`)
+- `skill-http-permissions-policy-builder`: W3C `Permissions-Policy` 구조화 헤더 빌더·파서 (`HttpProtocolKit.newPermissionsPolicyBuilder()`)

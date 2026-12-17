@@ -1,0 +1,5 @@
+plugins {
+    id 'java-library'
+}
+
+description = 'SHA-256 hashed scoped API key store with prefix lookup, expiration, revocation, and constant-time match'

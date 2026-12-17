@@ -1,0 +1,5 @@
+plugins {
+    id 'java-library'
+}
+
+description = 'RFC 6455 Sec-WebSocket-Key / Sec-WebSocket-Accept handshake generator and validator'

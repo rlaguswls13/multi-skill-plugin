@@ -454,4 +454,28 @@ class CryptoPkiKitTest {
         assertTrue(CryptoPkiKit.jwtMatchesAudience(List.of("api-v1"), "api-v1"));
         assertTrue(CryptoPkiKit.jwtHasScope(List.of("orders:*"), "orders:read"));
     }
+
+    @Test
+    void batch6CryptoSkillsThroughFacade() {
+        var pkce = CryptoPkiKit.generatePkceS256();
+        assertTrue(CryptoPkiKit.verifyPkceS256(pkce.codeVerifier(), pkce.codeChallenge()));
+
+        Clock fixed = Clock.fixed(Instant.parse("2026-01-01T00:00:00Z"), ZoneOffset.UTC);
+        var binder = CryptoPkiKit.newOAuth2StateNonceBinder("0123456789abcdef".getBytes(StandardCharsets.UTF_8), fixed);
+        var bound = binder.issue("sess-1", java.time.Duration.ofMinutes(5));
+        assertEquals(bound.nonce(), binder.verify(bound.stateToken(), "sess-1").nonce());
+
+        var cache = CryptoPkiKit.newOAuth2IntrospectionCache(fixed, java.time.Duration.ofSeconds(60), java.time.Duration.ofSeconds(5), 16);
+        var resp = cache.getOrIntrospect("tok-1", t -> new com.msp.crypto.introspection.OAuth2IntrospectionCache.IntrospectionResponse(
+                true, "u1", "c1", Set.of("read"), fixed.instant().plusSeconds(30), java.util.Map.of()));
+        assertTrue(resp.active());
+
+        var saml = CryptoPkiKit.parseSamlAssertion(
+                "<Assertion ID=\"_1\"><Issuer>https://idp</Issuer><Subject><NameID>bob</NameID></Subject></Assertion>");
+        assertEquals("bob", saml.nameId());
+
+        var store = CryptoPkiKit.newScopedApiKeyHashStore(fixed);
+        var issued = store.issue("sk_live", Set.of("read"), fixed.instant().plusSeconds(3600));
+        assertTrue(store.authenticate(issued.rawSecretKey(), "read").isPresent());
+    }
 }

@@ -513,4 +513,50 @@ public final class CryptoPkiKit {
     public static boolean jwtHasScope(java.util.Collection<String> grantedScopes, String requiredScope) {
         return com.msp.crypto.jwtaudscope.JwtAudienceScopeMatcher.hasScope(grantedScopes, requiredScope);
     }
+
+    // -------------------------------------------------------------------------
+    // 26. OAuth2 PKCE S256 Verifier (Batch 6)
+    // -------------------------------------------------------------------------
+
+    public static com.msp.crypto.pkce.OAuth2PkceVerifier.PkcePair generatePkceS256() {
+        return com.msp.crypto.pkce.OAuth2PkceVerifier.generateS256();
+    }
+
+    public static boolean verifyPkceS256(String codeVerifier, String codeChallenge) {
+        return com.msp.crypto.pkce.OAuth2PkceVerifier.verify(
+                codeVerifier, codeChallenge, com.msp.crypto.pkce.OAuth2PkceVerifier.Method.S256);
+    }
+
+    // -------------------------------------------------------------------------
+    // 27. OAuth2 State & Nonce Binder (Batch 6)
+    // -------------------------------------------------------------------------
+
+    public static com.msp.crypto.statenonce.OAuth2StateNonceBinder newOAuth2StateNonceBinder(byte[] secretKey, Clock clock) {
+        return new com.msp.crypto.statenonce.OAuth2StateNonceBinder(secretKey, clock);
+    }
+
+    // -------------------------------------------------------------------------
+    // 28. OAuth2 Introspection Cache (Batch 6)
+    // -------------------------------------------------------------------------
+
+    public static com.msp.crypto.introspection.OAuth2IntrospectionCache newOAuth2IntrospectionCache(
+            Clock clock, java.time.Duration maxPositiveTtl, java.time.Duration negativeTtl, int maxEntries) {
+        return new com.msp.crypto.introspection.OAuth2IntrospectionCache(clock, maxPositiveTtl, negativeTtl, maxEntries);
+    }
+
+    // -------------------------------------------------------------------------
+    // 29. SAML 2.0 Assertion XML Parser (Batch 6)
+    // -------------------------------------------------------------------------
+
+    public static com.msp.crypto.saml.SamlAssertionXmlParser.SamlAssertion parseSamlAssertion(String xml) {
+        return com.msp.crypto.saml.SamlAssertionXmlParser.parse(xml);
+    }
+
+    // -------------------------------------------------------------------------
+    // 30. Scoped API Key Hash Store (Batch 6)
+    // -------------------------------------------------------------------------
+
+    public static com.msp.crypto.scopedapikey.ScopedApiKeyHashStore newScopedApiKeyHashStore(Clock clock) {
+        return new com.msp.crypto.scopedapikey.ScopedApiKeyHashStore(clock);
+    }
 }

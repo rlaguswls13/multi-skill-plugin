@@ -35,4 +35,10 @@ dependencies {
     api project(':modules:skill-http-form-urlencoded-strict-codec')
     api project(':modules:skill-http-multipart-byteranges-builder')
     api project(':modules:skill-http-chunked-transfer-codec')
+    // Batch 6
+    api project(':modules:skill-http-websocket-frame-rfc6455-codec')
+    api project(':modules:skill-http-websocket-handshake-key')
+    api project(':modules:skill-http-csp-policy-builder-validator')
+    api project(':modules:skill-http-hsts-preload-header-builder')
+    api project(':modules:skill-http-permissions-policy-builder')
 }

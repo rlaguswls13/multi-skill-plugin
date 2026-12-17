@@ -189,3 +189,11 @@ String jwt = CryptoPkiKit.signJwtEdDsa("{\"sub\":\"user-1\"}", edKeyPair.getPriv
 var verified = CryptoPkiKit.verifyJwtEdDsa(jwt, edKeyPair.getPublic());
 boolean allowed = CryptoPkiKit.jwtHasScope(List.of("orders:*"), "orders:read");
 ```
+
+
+## Batch 6 추가 모듈 (총 30개 모듈)
+- `skill-crypto-oauth2-pkce-s256-verifier`: RFC 7636 PKCE `S256` code_verifier/code_challenge 생성 및 상수시간 검증 (`CryptoPkiKit.generatePkceS256()`, `verifyPkceS256()`)
+- `skill-crypto-oauth2-state-nonce-binder`: HMAC-SHA256 기반 OAuth2 CSRF `state` 및 OIDC `nonce` 무상태 바인딩 (`CryptoPkiKit.newOAuth2StateNonceBinder()`)
+- `skill-crypto-oauth2-introspection-cache`: RFC 7662 토큰 인트로스펙션 응답 캐시 (`active`/`exp` TTL + 네거티브 캐싱, `CryptoPkiKit.newOAuth2IntrospectionCache()`)
+- `skill-crypto-saml-assertion-xml-parser`: XXE 차단 SAML 2.0 Assertion 핵심 클레임/속성 파서 (`CryptoPkiKit.parseSamlAssertion()`)
+- `skill-crypto-api-key-scoped-hash-store`: SHA-256 해시 기반 스코프 API 키 저장소 및 상수시간 검증 (`CryptoPkiKit.newScopedApiKeyHashStore()`)
