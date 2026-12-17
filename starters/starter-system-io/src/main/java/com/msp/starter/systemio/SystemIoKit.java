@@ -383,4 +383,46 @@ public final class SystemIoKit {
     public static com.msp.sys.gcmonitor.JvmGcPauseMonitor newGcPauseMonitor() {
         return new com.msp.sys.gcmonitor.JvmGcPauseMonitor();
     }
+
+    // -------------------------------------------------------------------------
+    // 26. JVM Metaspace & Direct Memory Probe (Batch 6)
+    // -------------------------------------------------------------------------
+
+    public static com.msp.sys.offheap.JvmMetaspaceDirectMemProbe.OffHeapSnapshot sampleOffHeapMemory() {
+        return com.msp.sys.offheap.JvmMetaspaceDirectMemProbe.sample();
+    }
+
+    // -------------------------------------------------------------------------
+    // 27. JVM Flag Args Inspector (Batch 6)
+    // -------------------------------------------------------------------------
+
+    public static com.msp.sys.jvmflags.JvmFlagArgsInspector.ParsedJvmArgs parseJvmArgs(List<String> args) {
+        return com.msp.sys.jvmflags.JvmFlagArgsInspector.parse(args);
+    }
+
+    // -------------------------------------------------------------------------
+    // 28. OS Distro & Arch Detector (Batch 6)
+    // -------------------------------------------------------------------------
+
+    public static com.msp.sys.osdetect.OsDistroArchDetector.PlatformInfo detectHostPlatform() {
+        return com.msp.sys.osdetect.OsDistroArchDetector.detectCurrent();
+    }
+
+    // -------------------------------------------------------------------------
+    // 29. Shell Command Escaper (Batch 6)
+    // -------------------------------------------------------------------------
+
+    public static String escapeShellArg(String arg, com.msp.sys.shellescape.ShellCommandEscaper.ShellDialect dialect) {
+        return com.msp.sys.shellescape.ShellCommandEscaper.escapeArg(arg, dialect);
+    }
+
+    // -------------------------------------------------------------------------
+    // 30. Process Supervisor Restart Policy (Batch 6)
+    // -------------------------------------------------------------------------
+
+    public static com.msp.sys.procsup.ProcessSupervisorRestartPolicy newProcessSupervisorPolicy(
+            int maxRestarts, java.time.Duration window, java.time.Duration initialBackoff,
+            java.time.Duration maxBackoff, java.time.Clock clock) {
+        return new com.msp.sys.procsup.ProcessSupervisorRestartPolicy(maxRestarts, window, initialBackoff, maxBackoff, clock);
+    }
 }

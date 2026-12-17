@@ -35,4 +35,10 @@ dependencies {
     api project(':modules:skill-sys-classpath-resource-scanner')
     api project(':modules:skill-sys-proc-cpu-mem-sampler')
     api project(':modules:skill-sys-jvm-gc-pause-monitor')
+    // Batch 6
+    api project(':modules:skill-sys-jvm-metaspace-direct-mem')
+    api project(':modules:skill-sys-jvm-flag-args-inspector')
+    api project(':modules:skill-sys-os-distro-arch-detector')
+    api project(':modules:skill-sys-shell-command-escaper')
+    api project(':modules:skill-sys-process-supervisor-restart')
 }

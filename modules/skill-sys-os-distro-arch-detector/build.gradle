@@ -1,0 +1,5 @@
+plugins {
+    id 'java-library'
+}
+
+description = 'Normalized OS family, CPU architecture, and Linux /etc/os-release distro detector'

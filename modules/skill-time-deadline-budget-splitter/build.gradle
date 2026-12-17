@@ -1,0 +1,5 @@
+plugins {
+    id 'java-library'
+}
+
+description = 'Proportional RPC deadline budget splitter with reserve margin and per-hop min/max clamping'

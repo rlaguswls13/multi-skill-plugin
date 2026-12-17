@@ -1,0 +1,5 @@
+plugins {
+    id 'java-library'
+}
+
+description = 'Grandfather-Father-Son (GFS) backup and snapshot retention tier policy evaluator'

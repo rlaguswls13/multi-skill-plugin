@@ -32,4 +32,10 @@ dependencies {
     api project(':modules:skill-time-lamport-vector-clock')
     api project(':modules:skill-time-ntp-sntp-packet-codec')
     api project(':modules:skill-time-monotonic-clock-abstraction')
+    // Batch 6
+    api project(':modules:skill-time-sliding-calendar-bucket')
+    api project(':modules:skill-time-retention-tier-policy')
+    api project(':modules:skill-time-deadline-budget-splitter')
+    api project(':modules:skill-time-maintenance-window-planner')
+    api project(':modules:skill-time-countdown-milestone-tracker')
 }
