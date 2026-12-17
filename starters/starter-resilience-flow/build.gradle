@@ -32,4 +32,10 @@ dependencies {
     api project(':modules:skill-conc-bulkhead-threadpool-isolation')
     api project(':modules:skill-conc-retry-budget-token-guard')
     api project(':modules:skill-conc-timeout-deadline-propagator')
+    // Batch 6
+    api project(':modules:skill-conc-fallback-chain-orchestrator')
+    api project(':modules:skill-conc-coalescing-batch-loader')
+    api project(':modules:skill-conc-double-buffer-swapper')
+    api project(':modules:skill-conc-read-copy-update-rcu-holder')
+    api project(':modules:skill-conc-lock-free-treiber-stack')
 }

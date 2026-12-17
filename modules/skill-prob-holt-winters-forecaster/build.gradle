@@ -1,0 +1,5 @@
+plugins {
+    id 'java-library'
+}
+
+description = 'Holt-Winters additive triple exponential smoothing time-series forecaster'

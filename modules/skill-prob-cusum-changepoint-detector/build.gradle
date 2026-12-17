@@ -1,0 +1,5 @@
+plugins {
+    id 'java-library'
+}
+
+description = 'Two-sided Page CUSUM (Cumulative Sum) drift and mean-shift changepoint detector'

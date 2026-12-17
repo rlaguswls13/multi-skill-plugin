@@ -1,0 +1,5 @@
+plugins {
+    id 'java-library'
+}
+
+description = 'DataLoader-style request coalescing and key deduplicating batch loader'

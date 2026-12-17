@@ -1,0 +1,5 @@
+plugins {
+    id 'java-library'
+}
+
+description = 'Lock-free Treiber LIFO stack using AtomicReference CAS loops'

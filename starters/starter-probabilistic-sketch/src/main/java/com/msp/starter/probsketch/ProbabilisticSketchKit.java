@@ -380,4 +380,49 @@ public final class ProbabilisticSketchKit {
     public static com.msp.prob.pearson.OnlinePearsonCovariance onlinePearson() {
         return new com.msp.prob.pearson.OnlinePearsonCovariance();
     }
+
+    // -------------------------------------------------------------------------
+    // 26. Spearman Rank Correlation (Batch 6)
+    // -------------------------------------------------------------------------
+
+    public static double spearmanCorrelation(double[] x, double[] y) {
+        return com.msp.prob.spearman.SpearmanRankCorrelation.correlation(x, y);
+    }
+
+    // -------------------------------------------------------------------------
+    // 27. EWMA Streaming Anomaly Detector (Batch 6)
+    // -------------------------------------------------------------------------
+
+    public static com.msp.prob.ewma.EwmaAnomalyDetector ewmaAnomalyDetector(
+            double alpha, double zThreshold, int warmupCount) {
+        return new com.msp.prob.ewma.EwmaAnomalyDetector(alpha, zThreshold, warmupCount);
+    }
+
+    // -------------------------------------------------------------------------
+    // 28. Two-Sided CUSUM Changepoint Detector (Batch 6)
+    // -------------------------------------------------------------------------
+
+    public static com.msp.prob.cusum.CusumChangepointDetector cusumDetector(
+            double targetMean, double slackK, double thresholdH) {
+        return new com.msp.prob.cusum.CusumChangepointDetector(targetMean, slackK, thresholdH);
+    }
+
+    // -------------------------------------------------------------------------
+    // 29. Holt-Winters Forecaster (Batch 6)
+    // -------------------------------------------------------------------------
+
+    public static com.msp.prob.holtwinters.HoltWintersForecaster holtWintersForecaster(
+            double alpha, double beta, double gamma, int seasonLength) {
+        return new com.msp.prob.holtwinters.HoltWintersForecaster(alpha, beta, gamma, seasonLength);
+    }
+
+    // -------------------------------------------------------------------------
+    // 30. A/B Test Chi-Square Evaluator (Batch 6)
+    // -------------------------------------------------------------------------
+
+    public static com.msp.prob.chisquare.AbTestChiSquareEvaluator.EvaluationResult evaluateAbTestChiSquare(
+            long controlConv, long controlTrials, long treatmentConv, long treatmentTrials, double alpha) {
+        return com.msp.prob.chisquare.AbTestChiSquareEvaluator.evaluate(
+                controlConv, controlTrials, treatmentConv, treatmentTrials, alpha);
+    }
 }

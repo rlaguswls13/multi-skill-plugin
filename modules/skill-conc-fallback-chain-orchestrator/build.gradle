@@ -1,0 +1,5 @@
+plugins {
+    id 'java-library'
+}
+
+description = 'Ordered fallback chain orchestrator with exception filtering and execution trace'
