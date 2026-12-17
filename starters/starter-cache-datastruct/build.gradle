@@ -31,4 +31,10 @@ dependencies {
     api project(':modules:skill-ds-bplus-tree-in-memory')
     api project(':modules:skill-ds-skiplist-concurrent-ordered')
     api project(':modules:skill-ds-treap-randomized-bst')
+    // Batch 6
+    api project(':modules:skill-ds-avl-balanced-tree-ranked')
+    api project(':modules:skill-ds-segment-tree-lazy-prop')
+    api project(':modules:skill-ds-fibonacci-pairing-heap')
+    api project(':modules:skill-ds-min-max-double-ended-heap')
+    api project(':modules:skill-ds-indexed-priority-queue')
 }

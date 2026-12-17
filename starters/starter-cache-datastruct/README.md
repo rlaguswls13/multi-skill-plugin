@@ -234,3 +234,11 @@ Optional<String> user = neg.get("user:999999", key -> findUserInDb(key));
 | 23 | `skill-ds-bplus-tree-in-memory` | `InMemoryBPlusTree` | 리프 연결 범위 검색 지원 인메모리 B+Tree |
 | 24 | `skill-ds-skiplist-concurrent-ordered` | `OrderedSkipList` | 확률적 레벨 정렬 SkipList |
 | 25 | `skill-ds-treap-randomized-bst` | `RandomizedTreap` | 랜덤 우선순위 균형 이진 탐색 트리(Treap, k-th 순서통계) |
+
+
+## Batch 6 추가 모듈 (총 30개 모듈)
+- `skill-ds-avl-balanced-tree-ranked`: O(log n) 삽입·순위·k번째 원소 조회 지원 Order-Statistic AVL 트리 (`CacheDataStructKit.newAvlRankedTree()`)
+- `skill-ds-segment-tree-lazy-prop`: 지연 전파(Lazy Propagation) 구간 합/갱신 세그먼트 트리 (`CacheDataStructKit.newLazySegmentTree()`)
+- `skill-ds-fibonacci-pairing-heap`: O(1) 삽입·병합(Meld) 지원 페어링 힙 (`CacheDataStructKit.newPairingHeap()`)
+- `skill-ds-min-max-double-ended-heap`: O(1) 최소/최대 조회 및 O(log n) 양방향 추출 Min-Max 힙 (`CacheDataStructKit.newMinMaxHeap()`)
+- `skill-ds-indexed-priority-queue`: O(log n) 키 우선순위 동적 갱신·삭제 지원 인덱싱 우선순위 큐 (`CacheDataStructKit.newIndexedPriorityQueue()`)

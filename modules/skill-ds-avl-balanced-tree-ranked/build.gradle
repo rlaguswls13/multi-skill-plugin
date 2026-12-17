@@ -1,0 +1,5 @@
+plugins {
+    id 'java-library'
+}
+
+description = 'Order-statistic AVL balanced binary search tree supporting O(log n) insert, rank, and k-th smallest queries'

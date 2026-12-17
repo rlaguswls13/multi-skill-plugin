@@ -330,4 +330,34 @@ public final class CacheDataStructKit {
     public static <K extends Comparable<K>> com.msp.ds.treap.RandomizedTreap<K> newRandomizedTreap(java.util.Random rng) {
         return new com.msp.ds.treap.RandomizedTreap<>(rng);
     }
+
+    // --- 26. Order-Statistic AVL Tree (Batch 6) ---
+
+    public static <K extends Comparable<K>> com.msp.ds.avltree.AvlRankedTree<K> newAvlRankedTree() {
+        return new com.msp.ds.avltree.AvlRankedTree<>();
+    }
+
+    // --- 27. Lazy-Propagation Segment Tree (Batch 6) ---
+
+    public static com.msp.ds.segtree.LazySegmentTree newLazySegmentTree(long[] initial) {
+        return new com.msp.ds.segtree.LazySegmentTree(initial);
+    }
+
+    // --- 28. Mergeable Pairing Heap (Batch 6) ---
+
+    public static <T extends Comparable<T>> com.msp.ds.pairingheap.PairingHeap<T> newPairingHeap() {
+        return new com.msp.ds.pairingheap.PairingHeap<>();
+    }
+
+    // --- 29. Double-Ended Min-Max Heap (Batch 6) ---
+
+    public static <T extends Comparable<T>> com.msp.ds.minmaxheap.MinMaxHeap<T> newMinMaxHeap() {
+        return new com.msp.ds.minmaxheap.MinMaxHeap<>();
+    }
+
+    // --- 30. Indexed Priority Queue (Batch 6) ---
+
+    public static <K, P extends Comparable<P>> com.msp.ds.indexedpq.IndexedPriorityQueue<K, P> newIndexedPriorityQueue() {
+        return new com.msp.ds.indexedpq.IndexedPriorityQueue<>();
+    }
 }
