@@ -1,0 +1,5 @@
+plugins {
+    id 'java-library'
+}
+
+description = 'Lazy-propagation Segment Tree supporting O(log n) range-add updates and range-sum queries'

@@ -1,0 +1,5 @@
+plugins {
+    id 'java-library'
+}
+
+description = 'Double-ended Min-Max Heap supporting O(1) peekMin/peekMax and O(log n) pollMin/pollMax'

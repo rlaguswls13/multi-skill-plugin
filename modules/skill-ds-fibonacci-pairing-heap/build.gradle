@@ -1,0 +1,5 @@
+plugins {
+    id 'java-library'
+}
+
+description = 'Mergeable Pairing Heap (practical Fibonacci-heap alternative) with O(1) insert/merge and O(log n) extractMin'

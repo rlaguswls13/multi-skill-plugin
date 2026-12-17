@@ -31,4 +31,10 @@ dependencies {
     api project(':modules:skill-msg-approval-workflow-chain')
     api project(':modules:skill-msg-long-running-process-manager')
     api project(':modules:skill-msg-delay-queue-tiered-scheduler')
+    // Batch 6
+    api project(':modules:skill-msg-priority-topic-dispatcher')
+    api project(':modules:skill-msg-broadcast-fanout-hub')
+    api project(':modules:skill-msg-request-reply-correlator')
+    api project(':modules:skill-msg-schema-envelope-registry')
+    api project(':modules:skill-msg-poison-pill-quarantine')
 }

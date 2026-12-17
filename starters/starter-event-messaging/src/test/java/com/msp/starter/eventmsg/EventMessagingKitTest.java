@@ -522,4 +522,28 @@ class EventMessagingKitTest {
         sched.scheduleTier("m1", "x", 0, t0);
         assertEquals(1, sched.drainDue(t0.plusSeconds(5)).size());
     }
+
+    @Test
+    void batch6MessagingSkillsViaFacade() {
+        var pd = EventMessagingKit.<String>newPriorityTopicDispatcher();
+        pd.publish("t", 1, "low");
+        pd.publish("t", 9, "high");
+        assertEquals("high", pd.poll("t").orElseThrow().payload());
+
+        var hub = EventMessagingKit.<String>newBroadcastFanoutHub();
+        hub.subscribe("sub1", m -> {});
+        assertEquals(1, hub.broadcast("hi").deliveredCount());
+
+        var corr = EventMessagingKit.<String>newRequestReplyCorrelator();
+        var fut = corr.register("c1", Duration.ofSeconds(5));
+        assertTrue(corr.complete("c1", "ok"));
+        assertEquals("ok", fut.join());
+
+        var reg = EventMessagingKit.newSchemaEnvelopeRegistry();
+        reg.register("ev", java.util.Set.of("id"));
+        assertEquals(1, reg.wrapAndValidate("ev", 1, Map.of("id", 1)).schemaVersion());
+
+        var pq = EventMessagingKit.<String>newPoisonPillQuarantine(1);
+        assertTrue(pq.recordFailure("m1", "bad", "err"));
+    }
 }

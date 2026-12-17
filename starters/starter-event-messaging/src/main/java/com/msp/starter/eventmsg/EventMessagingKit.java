@@ -300,4 +300,34 @@ public final class EventMessagingKit {
     public static <T> com.msp.msg.delaysched.TieredDelayScheduler<T> newTieredDelayScheduler(List<Duration> tiers) {
         return new com.msp.msg.delaysched.TieredDelayScheduler<>(tiers);
     }
+
+    // --- 26. Priority Topic Dispatcher (Batch 6) ---
+
+    public static <T> com.msp.msg.prioritytopic.PriorityTopicDispatcher<T> newPriorityTopicDispatcher() {
+        return new com.msp.msg.prioritytopic.PriorityTopicDispatcher<>();
+    }
+
+    // --- 27. Broadcast Fan-Out Hub (Batch 6) ---
+
+    public static <T> com.msp.msg.fanout.BroadcastFanoutHub<T> newBroadcastFanoutHub() {
+        return new com.msp.msg.fanout.BroadcastFanoutHub<>();
+    }
+
+    // --- 28. Request-Reply Correlator (Batch 6) ---
+
+    public static <R> com.msp.msg.reqreply.RequestReplyCorrelator<R> newRequestReplyCorrelator() {
+        return new com.msp.msg.reqreply.RequestReplyCorrelator<>();
+    }
+
+    // --- 29. Schema Envelope Registry (Batch 6) ---
+
+    public static com.msp.msg.schemaenv.SchemaEnvelopeRegistry newSchemaEnvelopeRegistry() {
+        return new com.msp.msg.schemaenv.SchemaEnvelopeRegistry();
+    }
+
+    // --- 30. Poison-Pill Quarantine (Batch 6) ---
+
+    public static <T> com.msp.msg.poisonpill.PoisonPillQuarantine<T> newPoisonPillQuarantine(int maxFailures) {
+        return new com.msp.msg.poisonpill.PoisonPillQuarantine<>(maxFailures);
+    }
 }

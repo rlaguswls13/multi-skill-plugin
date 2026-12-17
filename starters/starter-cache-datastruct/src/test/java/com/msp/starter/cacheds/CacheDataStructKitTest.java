@@ -415,4 +415,28 @@ class CacheDataStructKitTest {
         treap.insert(10);
         assertEquals(10, treap.kthSmallest(0));
     }
+
+    @Test
+    void testBatch6DataStructSkillsViaFacade() {
+        var avl = CacheDataStructKit.<Integer>newAvlRankedTree();
+        avl.insert(20); avl.insert(10); avl.insert(30);
+        assertEquals(20, avl.select(1));
+
+        var seg = CacheDataStructKit.newLazySegmentTree(new long[]{1, 2, 3});
+        seg.rangeAdd(0, 2, 10);
+        assertEquals(36L, seg.rangeSum(0, 2));
+
+        var ph = CacheDataStructKit.<Integer>newPairingHeap();
+        ph.insert(5); ph.insert(2);
+        assertEquals(Optional.of(2), ph.extractMin());
+
+        var mm = CacheDataStructKit.<Integer>newMinMaxHeap();
+        mm.offer(10); mm.offer(1); mm.offer(50);
+        assertEquals(Optional.of(1), mm.pollMin());
+        assertEquals(Optional.of(50), mm.pollMax());
+
+        var ipq = CacheDataStructKit.<String, Integer>newIndexedPriorityQueue();
+        ipq.put("a", 10); ipq.put("b", 5); ipq.put("a", 1);
+        assertEquals("a", ipq.pollMin().orElseThrow().key());
+    }
 }

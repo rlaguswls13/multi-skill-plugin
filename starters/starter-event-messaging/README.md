@@ -271,3 +271,11 @@ Built JAR artifacts are placed under `modules/<skill-name>/build/libs/<skill-nam
 | 23 | `skill-msg-approval-workflow-chain` | `ApprovalWorkflowChain` | 다단계 정족수(M-of-N) 결재 승인 워크플로우 엔진 |
 | 24 | `skill-msg-long-running-process-manager` | `ProcessManagerEngine` | 코릴레이션 ID 기반 장기 실행 프로세스 매니저(EIP) |
 | 25 | `skill-msg-delay-queue-tiered-scheduler` | `TieredDelayScheduler` | 다단계 지연 티어 기반 지연 메시지 스케줄러 |
+
+
+## Batch 6 추가 모듈 (총 30개 모듈)
+- `skill-msg-priority-topic-dispatcher`: 토픽별 우선순위·FIFO 타이브레이킹 메시지 디스패처 (`EventMessagingKit.newPriorityTopicDispatcher()`)
+- `skill-msg-broadcast-fanout-hub`: 구독자 장애 격리 인메모리 브로드캐스트 팬아웃 허브 (`EventMessagingKit.newBroadcastFanoutHub()`)
+- `skill-msg-request-reply-correlator`: 비동기 상관 ID(`CompletableFuture`) 요청-응답 매칭·타임아웃 관리기 (`EventMessagingKit.newRequestReplyCorrelator()`)
+- `skill-msg-schema-envelope-registry`: 버전별 메시지 스키마 하위 호환성 검사·봉투 래핑 레지스트리 (`EventMessagingKit.newSchemaEnvelopeRegistry()`)
+- `skill-msg-poison-pill-quarantine`: 반복 실패 독극물 메시지 자동 격리 및 해제 금고 (`EventMessagingKit.newPoisonPillQuarantine()`)

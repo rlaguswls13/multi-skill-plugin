@@ -1,0 +1,5 @@
+plugins {
+    id 'java-library'
+}
+
+description = 'Async Request-Reply correlation ID manager with CompletableFuture matching and timeout expiry'

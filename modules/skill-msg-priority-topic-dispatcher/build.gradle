@@ -1,0 +1,5 @@
+plugins {
+    id 'java-library'
+}
+
+description = 'Priority-ordered per-topic message dispatcher with FIFO tie-breaking and subscriber dispatch'
