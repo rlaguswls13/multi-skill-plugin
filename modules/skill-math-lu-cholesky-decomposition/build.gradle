@@ -1,0 +1,5 @@
+plugins {
+    id 'java-library'
+}
+
+description = 'LU decomposition with partial pivoting (Ax=b solver, determinant) and Cholesky LL^T decomposition'

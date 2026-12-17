@@ -1,0 +1,5 @@
+plugins {
+    id 'java-library'
+}
+
+description = 'XSS-safe HTML syntax highlighter with keyword, string, number, and comment tokenization'

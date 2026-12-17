@@ -332,4 +332,37 @@ public final class DslTemplateKit {
     public static String formatNamedPrintf(String template, Map<String, ?> values) {
         return com.msp.dsl.namedprintf.NamedPrintfFormatter.format(template, values);
     }
+
+    // ==================== 26. Code Pretty Printer (Batch 6) ====================
+    public static String prettyPrintCode(String source, int indentSpaces) {
+        return com.msp.dsl.prettyprint.CodeFormatterPrettyPrinter.format(source, indentSpaces);
+    }
+
+    // ==================== 27. Source Map v3 VLQ Codec (Batch 6) ====================
+    public static String encodeSourceMapVlq(int... values) {
+        return com.msp.dsl.sourcemap.SourceMapV3VlqCodec.encodeSegment(values);
+    }
+
+    public static int[] decodeSourceMapVlq(String encoded) {
+        return com.msp.dsl.sourcemap.SourceMapV3VlqCodec.decodeSegment(encoded);
+    }
+
+    // ==================== 28. Syntax Highlighter HTML (Batch 6) ====================
+    public static String highlightJavaHtml(String code) {
+        return com.msp.dsl.highlighter.SyntaxHighlighterHtml.highlightJava(code);
+    }
+
+    // ==================== 29. Java Record Code Generator (Batch 6) ====================
+    public static String generateJavaRecord(
+            String packageName, String recordName,
+            List<com.msp.dsl.recordgen.JavaRecordCodeGenerator.FieldSpec> fields) {
+        return com.msp.dsl.recordgen.JavaRecordCodeGenerator.generate(packageName, recordName, fields);
+    }
+
+    // ==================== 30. OpenAPI Client Stub Generator (Batch 6) ====================
+    public static String generateOpenApiClientStub(
+            String packageName, String interfaceName,
+            List<com.msp.dsl.clientstub.OpenApiClientStubGenerator.EndpointSpec> endpoints) {
+        return com.msp.dsl.clientstub.OpenApiClientStubGenerator.generateClientInterface(packageName, interfaceName, endpoints);
+    }
 }

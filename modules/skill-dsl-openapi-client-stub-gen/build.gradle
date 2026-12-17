@@ -1,0 +1,5 @@
+plugins {
+    id 'java-library'
+}
+
+description = 'Pure Java HTTP client interface stub generator from OpenAPI-style endpoint descriptors'

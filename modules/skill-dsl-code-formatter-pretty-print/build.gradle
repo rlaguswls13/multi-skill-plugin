@@ -1,0 +1,5 @@
+plugins {
+    id 'java-library'
+}
+
+description = 'Brace-structured C/Java/JSON-like code pretty-printer and indentation formatter'

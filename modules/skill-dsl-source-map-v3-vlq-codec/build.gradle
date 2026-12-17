@@ -1,0 +1,5 @@
+plugins {
+    id 'java-library'
+}
+
+description = 'Source Map v3 Base64-VLQ encoder/decoder and mapping segment codec'

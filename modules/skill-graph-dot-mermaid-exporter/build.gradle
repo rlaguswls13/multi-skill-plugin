@@ -1,0 +1,5 @@
+plugins {
+    id 'java-library'
+}
+
+description = 'Graphviz DOT and Mermaid flowchart/graph exporter for directed and undirected weighted graphs'
