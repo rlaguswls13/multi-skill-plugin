@@ -1,0 +1,5 @@
+plugins {
+    id 'java-library'
+}
+
+description = 'FIFO, LIFO, and Weighted-Average inventory COGS and valuation engine using BigDecimal'

@@ -1,0 +1,5 @@
+plugins {
+    id 'java-library'
+}
+
+description = 'Epsilon-differential privacy Laplace noise mechanism with privacy budget accounting'

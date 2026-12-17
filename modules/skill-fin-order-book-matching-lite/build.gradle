@@ -1,0 +1,5 @@
+plugins {
+    id 'java-library'
+}
+
+description = 'Price-time priority limit order book matching engine (BUY/SELL matching, partial fills, best bid/ask)'

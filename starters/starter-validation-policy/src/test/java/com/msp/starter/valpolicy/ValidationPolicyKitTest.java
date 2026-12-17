@@ -465,4 +465,21 @@ class ValidationPolicyKitTest {
         assertTrue(ValidationPolicyKit.isSpdxSatisfied("MIT OR Apache-2.0", java.util.Set.of("MIT")));
         assertEquals("<b>hi</b>", ValidationPolicyKit.sanitizeHtmlBasic("<b>hi</b><script>x()</script>"));
     }
+
+    @Test
+    void batch6ValidationSkillsViaFacade() {
+        assertFalse(ValidationPolicyKit.inspectCss("background: url(javascript:alert(1))").safe());
+
+        byte[] png = {(byte) 0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A};
+        assertTrue(ValidationPolicyKit.matchesFileMagicMime(png, "image/png"));
+
+        byte[] gif = {'G', 'I', 'F', '8', '9', 'a', 0x64, 0x00, 0x64, 0x00};
+        assertTrue(ValidationPolicyKit.checkImageBomb(gif, 500, 500, 250_000).safe());
+
+        assertTrue(ValidationPolicyKit.satisfiesKAnonymity(
+                List.of(Map.of("zip", "062**"), Map.of("zip", "062**")), List.of("zip"), 2));
+
+        var dp = ValidationPolicyKit.newDifferentialPrivacy(1.0, new java.util.Random(1L));
+        assertTrue(Double.isFinite(dp.addLaplaceNoise(10.0, 1.0, 0.5)));
+    }
 }

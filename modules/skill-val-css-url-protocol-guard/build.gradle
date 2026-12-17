@@ -1,0 +1,5 @@
+plugins {
+    id 'java-library'
+}
+
+description = 'CSS url() / @import / expression() protocol sanitizer and allowlist guard against CSS-based XSS'

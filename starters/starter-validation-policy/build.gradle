@@ -31,4 +31,10 @@ dependencies {
     api project(':modules:skill-val-e164-international-phone')
     api project(':modules:skill-val-license-spdx-expression')
     api project(':modules:skill-val-xss-html-whitelist-sanitizer')
+    // Batch 6
+    api project(':modules:skill-val-css-url-protocol-guard')
+    api project(':modules:skill-val-file-magic-mime-verifier')
+    api project(':modules:skill-val-image-dimension-bomb-guard')
+    api project(':modules:skill-val-k-anonymity-generalizer')
+    api project(':modules:skill-val-differential-privacy-laplace')
 }

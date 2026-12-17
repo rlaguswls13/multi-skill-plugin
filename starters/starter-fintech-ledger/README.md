@@ -198,3 +198,11 @@ Built JAR artifacts are placed under `modules/<skill-name>/build/libs/<skill-nam
 | 23 | `skill-fin-invoice-number-sequencer` | `InvoiceNumberSequencer` | 월별 리셋·프리픽스·체크디지트 인보이스 채번기 |
 | 24 | `skill-fin-subscription-mrr-arr-calc` | `SubscriptionMrrArrCalc` | SaaS 구독 MRR/ARR/NDR 지표 계산기 |
 | 25 | `skill-fin-depreciation-asset-calc` | `AssetDepreciationCalc` | 고정자산 감가상각(정액/이중체감/연수합계법) 스케줄러 |
+
+
+## Batch 6 추가 모듈 (총 30개 모듈)
+- `skill-fin-fifo-lifo-avg-inventory`: FIFO/LIFO/이동평균법 재고 원가(COGS)·기말재고 평가 엔진 (`FintechLedgerKit.newInventoryCosting()`)
+- `skill-fin-order-book-matching-lite`: 가격-시간 우선순위 지정가 호가창 매칭 엔진 (`FintechLedgerKit.newOrderBook()`)
+- `skill-fin-ohlcv-candlestick-builder`: 틱 스트림 기반 OHLCV 캔들스틱 집계 빌더 (`FintechLedgerKit.newOhlcvBuilder()`)
+- `skill-fin-technical-indicators-ta`: SMA, EMA, Wilder RSI, 볼린저 밴드 기술적 지표 (`FintechLedgerKit.sma()`, `rsi()`)
+- `skill-fin-vwap-twap-execution-calc`: VWAP/TWAP 및 체결 슬리피지(bps) 계산기 (`FintechLedgerKit.vwap()`)

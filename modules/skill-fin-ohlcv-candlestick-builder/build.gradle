@@ -1,0 +1,5 @@
+plugins {
+    id 'java-library'
+}
+
+description = 'Tick-to-OHLCV candlestick bar aggregator across configurable time intervals'
