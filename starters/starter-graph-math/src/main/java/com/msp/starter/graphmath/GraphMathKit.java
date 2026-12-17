@@ -370,4 +370,38 @@ public final class GraphMathKit {
         return com.msp.graph.simanneal.SimulatedAnnealingOptimizer.minimize(
                 initial, energy, neighbor, initTemp, coolingRate, maxIterations, rng);
     }
+
+    // 26. Genetic Algorithm Optimizer (Batch 6)
+    public static <G> com.msp.graph.genetic.GeneticAlgorithmLite.EvolutionResult<G> geneticMaximize(
+            int popSize, int generations, double mutationRate, int eliteCount,
+            java.util.function.Supplier<G> randomGenome, java.util.function.ToDoubleFunction<G> fitnessFn,
+            java.util.function.BiFunction<G, G, G> crossoverFn, java.util.function.Function<G, G> mutateFn,
+            java.util.Random rng) {
+        return com.msp.graph.genetic.GeneticAlgorithmLite.maximize(
+                popSize, generations, mutationRate, eliteCount, randomGenome, fitnessFn, crossoverFn, mutateFn, rng);
+    }
+
+    // 27. Constraint Backtracking CSP Solver (Batch 6)
+    public static <V, D> com.msp.graph.csp.ConstraintBacktrackCsp<V, D> newCspSolver() {
+        return new com.msp.graph.csp.ConstraintBacktrackCsp<>();
+    }
+
+    // 28. Graphviz DOT & Mermaid Exporter (Batch 6)
+    public static com.msp.graph.graphexport.GraphDotMermaidExporter newGraphExporter(boolean directed) {
+        return new com.msp.graph.graphexport.GraphDotMermaidExporter(directed);
+    }
+
+    // 29. Sparse Matrix CSR (Batch 6)
+    public static com.msp.math.sparsecrs.SparseMatrixCsr sparseMatrixFromDense(double[][] dense) {
+        return com.msp.math.sparsecrs.SparseMatrixCsr.fromDense(dense);
+    }
+
+    // 30. LU & Cholesky Decomposition (Batch 6)
+    public static double[] solveLinearSystemLu(double[][] a, double[] b) {
+        return com.msp.math.decomp.LuCholeskyDecomposition.solveLu(a, b);
+    }
+
+    public static double[][] choleskyDecompose(double[][] spd) {
+        return com.msp.math.decomp.LuCholeskyDecomposition.cholesky(spd);
+    }
 }

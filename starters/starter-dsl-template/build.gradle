@@ -31,4 +31,10 @@ dependencies {
     api project(':modules:skill-dsl-unit-price-formula-sandbox')
     api project(':modules:skill-dsl-mustache-i18n-icu-formatter')
     api project(':modules:skill-dsl-printf-named-formatter')
+    // Batch 6
+    api project(':modules:skill-dsl-code-formatter-pretty-print')
+    api project(':modules:skill-dsl-source-map-v3-vlq-codec')
+    api project(':modules:skill-dsl-syntax-highlighter-html')
+    api project(':modules:skill-dsl-java-record-code-generator')
+    api project(':modules:skill-dsl-openapi-client-stub-gen')
 }

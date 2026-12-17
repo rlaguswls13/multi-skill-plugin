@@ -31,4 +31,10 @@ dependencies {
     api project(':modules:skill-graph-interval-scheduling-max')
     api project(':modules:skill-graph-simplex-linear-prog-lite')
     api project(':modules:skill-graph-simulated-annealing-opt')
+    // Batch 6
+    api project(':modules:skill-graph-genetic-algorithm-lite')
+    api project(':modules:skill-graph-constraint-backtrack-csp')
+    api project(':modules:skill-graph-dot-mermaid-exporter')
+    api project(':modules:skill-math-sparse-matrix-csr-ops')
+    api project(':modules:skill-math-lu-cholesky-decomposition')
 }

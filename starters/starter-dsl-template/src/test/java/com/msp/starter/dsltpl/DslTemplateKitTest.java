@@ -301,4 +301,15 @@ class DslTemplateKitTest {
         assertEquals("1 item", DslTemplateKit.formatIcuMessage("{n, plural, one {# item} other {# items}}", Map.of("n", 1)));
         assertEquals("Hi Kim", DslTemplateKit.formatNamedPrintf("Hi %(u)s", Map.of("u", "Kim")));
     }
+
+    @Test
+    void batch6DslSkillsViaFacade() {
+        assertEquals("a {\n  b;\n}", DslTemplateKit.prettyPrintCode("a{b;}", 2));
+        assertArrayEquals(new int[]{0, 1, -1}, DslTemplateKit.decodeSourceMapVlq(DslTemplateKit.encodeSourceMapVlq(0, 1, -1)));
+        assertTrue(DslTemplateKit.highlightJavaHtml("return 1;").contains("hl-keyword"));
+        assertTrue(DslTemplateKit.generateJavaRecord("p", "Item", List.of(
+                new com.msp.dsl.recordgen.JavaRecordCodeGenerator.FieldSpec("String", "id", true))).contains("public record Item"));
+        assertTrue(DslTemplateKit.generateOpenApiClientStub("p", "Api", List.of(
+                new com.msp.dsl.clientstub.OpenApiClientStubGenerator.EndpointSpec("ping", "GET", "/ping", null, "String"))).contains("String ping();"));
+    }
 }

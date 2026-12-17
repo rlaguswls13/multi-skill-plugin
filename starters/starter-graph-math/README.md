@@ -207,3 +207,11 @@ Built JAR artifacts are placed under `modules/<skill-name>/build/libs/<skill-nam
 | 23 | `skill-graph-interval-scheduling-max` | `WeightedIntervalScheduler` | O(N log N) 가중치 최대 구간 스케줄링 최적화기 |
 | 24 | `skill-graph-simplex-linear-prog-lite` | `SimplexLpSolverLite` | 표준형 선형 계획법(LP) 단체법(Simplex) 최대화 솔버 |
 | 25 | `skill-graph-simulated-annealing-opt` | `SimulatedAnnealingOptimizer` | 범용 모의 담금질(Simulated Annealing) 메타휴리스틱 최적화기 |
+
+
+## Batch 6 추가 모듈 (총 30개 모듈)
+- `skill-graph-genetic-algorithm-lite`: 엘리티즘·토너먼트 선택 제네릭 유전 알고리즘 최적화기 (`GraphMathKit.geneticMaximize()`)
+- `skill-graph-constraint-backtrack-csp`: MRV 휴리스틱 기반 제약 충족 문제(CSP) 백트래킹 솔버 (`GraphMathKit.newCspSolver()`)
+- `skill-graph-dot-mermaid-exporter`: Graphviz DOT / Mermaid Flowchart 그래프 익스포터 (`GraphMathKit.newGraphExporter()`)
+- `skill-math-sparse-matrix-csr-ops`: CSR 희소 행렬 변환·SpMV 곱셈·전치 엔진 (`GraphMathKit.sparseMatrixFromDense()`)
+- `skill-math-lu-cholesky-decomposition`: 부분 피벗 LU 선형방정식 해법 및 Cholesky `LL^T` 분해 (`GraphMathKit.solveLinearSystemLu()`, `choleskyDecompose()`)

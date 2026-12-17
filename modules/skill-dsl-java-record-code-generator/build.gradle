@@ -1,0 +1,5 @@
+plugins {
+    id 'java-library'
+}
+
+description = 'Pure Java 21 immutable record source-code generator with compact constructor null-guards'

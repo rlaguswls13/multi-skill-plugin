@@ -408,4 +408,25 @@ class GraphMathKitTest {
         var sa = GraphMathKit.simulatedAnnealingMinimize(5.0, x -> x * x, x -> x * 0.5, 5.0, 0.9, 30, rng);
         assertTrue(sa.bestEnergy() < 1.0);
     }
+
+    @Test
+    void batch6GraphAndMathViaFacade() {
+        var rng = new java.util.Random(7L);
+        var ga = GraphMathKit.geneticMaximize(6, 5, 0.1, 1, () -> 10, x -> x, (a, b) -> a, x -> x, rng);
+        assertEquals(10.0, ga.bestFitness(), 1e-9);
+
+        var csp = GraphMathKit.<String, Integer>newCspSolver()
+                .addVariable("A", List.of(1, 2)).addVariable("B", List.of(1, 2))
+                .addAllDifferent(List.of("A", "B")).solve().orElseThrow();
+        assertNotEquals(csp.get("A"), csp.get("B"));
+
+        assertTrue(GraphMathKit.newGraphExporter(true).addEdge("a", "b", "go").toMermaidFlowchart("LR").contains("a -->|\"go\"| b"));
+
+        var csr = GraphMathKit.sparseMatrixFromDense(new double[][]{{2, 0}, {0, 3}});
+        assertArrayEquals(new double[]{4.0, 9.0}, csr.multiplyVector(new double[]{2.0, 3.0}), 1e-9);
+
+        assertArrayEquals(new double[]{2.0, 1.0}, GraphMathKit.solveLinearSystemLu(
+                new double[][]{{1, 1}, {2, -1}}, new double[]{3, 3}), 1e-9);
+        assertEquals(2.0, GraphMathKit.choleskyDecompose(new double[][]{{4, 0}, {0, 9}})[0][0], 1e-9);
+    }
 }

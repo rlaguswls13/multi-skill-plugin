@@ -1,0 +1,5 @@
+plugins {
+    id 'java-library'
+}
+
+description = 'Compressed Sparse Row (CSR) sparse matrix builder, SpMV multiplication, and CSR transpose'

@@ -185,3 +185,11 @@ Built JAR artifacts are located at `modules/<skill-name>/build/libs/<skill-name>
 | 23 | `skill-dsl-unit-price-formula-sandbox` | `UnitPriceFormulaSandbox` | 화이트리스트 변수·연산 예산 제한 단가 수식 샌드박스 |
 | 24 | `skill-dsl-mustache-i18n-icu-formatter` | `IcuMessageFormatterLite` | ICU 스타일 `plural`/`select` 다국어 메시지 포맷터 |
 | 25 | `skill-dsl-printf-named-formatter` | `NamedPrintfFormatter` | Python 스타일 이름 기반 `%(key)s` Printf 포맷터 |
+
+
+## Batch 6 추가 모듈 (총 30개 모듈)
+- `skill-dsl-code-formatter-pretty-print`: 중괄호 구조화 코드 프리티 프린터 (`DslTemplateKit.prettyPrintCode()`)
+- `skill-dsl-source-map-v3-vlq-codec`: Source Map v3 Base64-VLQ 인코더/디코더 (`DslTemplateKit.encodeSourceMapVlq()`, `decodeSourceMapVlq()`)
+- `skill-dsl-syntax-highlighter-html`: XSS 안전 HTML 문법 하이라이터 (`DslTemplateKit.highlightJavaHtml()`)
+- `skill-dsl-java-record-code-generator`: Java 21 불변 `record` 소스코드 생성기 (`DslTemplateKit.generateJavaRecord()`)
+- `skill-dsl-openapi-client-stub-gen`: OpenAPI 엔드포인트 기반 Java HTTP 클라이언트 스텁 생성기 (`DslTemplateKit.generateOpenApiClientStub()`)
