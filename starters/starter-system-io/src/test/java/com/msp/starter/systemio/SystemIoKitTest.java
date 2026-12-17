@@ -416,4 +416,19 @@ class SystemIoKitTest {
         assertTrue(SystemIoKit.sampleProcessResources().pid() > 0);
         assertTrue(SystemIoKit.newGcPauseMonitor().pollDelta().deltaCollections() >= 0);
     }
+
+    @Test
+    void batch6SystemIoSkillsThroughFacade() {
+        assertTrue(SystemIoKit.sampleOffHeapMemory().totalOffHeapUsedBytes() > 0);
+        assertEquals("2g", SystemIoKit.parseJvmArgs(List.of("-Xmx2g")).xmx());
+        assertTrue(SystemIoKit.detectHostPlatform().osFamily()
+                != com.msp.sys.osdetect.OsDistroArchDetector.OsFamily.UNKNOWN);
+        assertEquals("'a b'", SystemIoKit.escapeShellArg("a b",
+                com.msp.sys.shellescape.ShellCommandEscaper.ShellDialect.POSIX_SH));
+
+        var sup = SystemIoKit.newProcessSupervisorPolicy(
+                2, java.time.Duration.ofMinutes(1), java.time.Duration.ofSeconds(1),
+                java.time.Duration.ofSeconds(5), java.time.Clock.systemUTC());
+        assertEquals(com.msp.sys.procsup.ProcessSupervisorRestartPolicy.Action.RESTART, sup.onProcessCrash(1).action());
+    }
 }

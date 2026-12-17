@@ -209,3 +209,11 @@ Built JAR artifacts are placed under `modules/<skill-name>/build/libs/<skill-nam
 | 23 | `skill-time-lamport-vector-clock` | `LamportVectorClock` | 분산 Lamport 논리 시계 및 Vector Clock 인과관계 비교기 |
 | 24 | `skill-time-ntp-sntp-packet-codec` | `SntpPacketCodec` | RFC 4330 SNTP/NTP 48바이트 바이너리 패킷 코덱 |
 | 25 | `skill-time-monotonic-clock-abstraction` | `MonotonicClock` | 단조 증가 시계 추상화 및 결정론적 `Fake` 테스트 시계 |
+
+
+## Batch 6 추가 모듈 (총 30개 모듈)
+- `skill-time-sliding-calendar-bucket`: 타임존 인식 시/일/주/월 슬라이딩 캘린더 버킷 생성기 (`CronSchedulingKit.calendarBucketOf()`)
+- `skill-time-retention-tier-policy`: GFS(일간·주간·월간) 스냅샷 보존·정리 정책 평가기 (`CronSchedulingKit.retentionTierPolicy()`)
+- `skill-time-deadline-budget-splitter`: 분산 RPC 홉별 가중치 기반 데드라인 예산 분배기 (`CronSchedulingKit.splitDeadlineBudget()`)
+- `skill-time-maintenance-window-planner`: 블랙아웃 제외 정기 점검 윈도우 플래너 (`CronSchedulingKit.maintenanceWindowPlanner()`)
+- `skill-time-countdown-milestone-tracker`: 마감 카운트다운·진척률·초과 상태 마일스톤 추적기 (`CronSchedulingKit.milestoneTracker()`)

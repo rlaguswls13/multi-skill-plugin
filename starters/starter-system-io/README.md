@@ -216,3 +216,11 @@ Built JAR artifacts are placed under `modules/<skill-name>/build/libs/<skill-nam
 | 23 | `skill-sys-classpath-resource-scanner` | `ClasspathResourceScanner` | 디렉터리/JAR 기반 클래스패스 리소스 스캐너 |
 | 24 | `skill-sys-proc-cpu-mem-sampler` | `ProcessCpuMemSampler` | JVM/OS 프로세스 CPU 및 힙/논힙 메모리 스냅샷 샘플러 |
 | 25 | `skill-sys-jvm-gc-pause-monitor` | `JvmGcPauseMonitor` | `GarbageCollectorMXBean` 기반 GC 횟수·정지 시간 델타 모니터 |
+
+
+## Batch 6 추가 모듈 (총 30개 모듈)
+- `skill-sys-jvm-metaspace-direct-mem`: JMX 기반 Metaspace 및 Direct/Mapped BufferPool 오프힙 프로브 (`SystemIoKit.sampleOffHeapMemory()`)
+- `skill-sys-jvm-flag-args-inspector`: `-Xmx`/`-Xms`/`-D`/`-XX` JVM 실행 인자 파서 (`SystemIoKit.parseJvmArgs()`)
+- `skill-sys-os-distro-arch-detector`: 정규화 OS 계열·CPU 아키텍처 및 `/etc/os-release` 감지기 (`SystemIoKit.detectHostPlatform()`)
+- `skill-sys-shell-command-escaper`: POSIX sh / PowerShell / Windows CMD 인젝션 방지 이스케이퍼 (`SystemIoKit.escapeShellArg()`)
+- `skill-sys-process-supervisor-restart`: 슬라이딩 크래시 윈도우·지수 백오프 프로세스 슈퍼바이저 (`SystemIoKit.newProcessSupervisorPolicy()`)

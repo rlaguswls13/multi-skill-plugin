@@ -480,4 +480,40 @@ public final class CronSchedulingKit {
     public static com.msp.time.monotonic.MonotonicClock.Fake fakeMonotonicClock(long initialNanos) {
         return com.msp.time.monotonic.MonotonicClock.fake(initialNanos);
     }
+
+    // --- 26. Sliding Calendar Bucket (Batch 6) ---
+
+    public static com.msp.time.calbucket.SlidingCalendarBucket.Bucket calendarBucketOf(
+            Instant instant, ZoneId zone, com.msp.time.calbucket.SlidingCalendarBucket.Granularity granularity) {
+        return com.msp.time.calbucket.SlidingCalendarBucket.bucketOf(instant, zone, granularity);
+    }
+
+    // --- 27. GFS Retention Tier Policy (Batch 6) ---
+
+    public static com.msp.time.retention.RetentionTierPolicy retentionTierPolicy(
+            int keepDaily, int keepWeekly, int keepMonthly, ZoneId zone) {
+        return new com.msp.time.retention.RetentionTierPolicy(keepDaily, keepWeekly, keepMonthly, zone);
+    }
+
+    // --- 28. Deadline Budget Splitter (Batch 6) ---
+
+    public static Map<String, Duration> splitDeadlineBudget(
+            Duration totalRemaining, Duration reserve,
+            List<com.msp.time.budgetsplit.DeadlineBudgetSplitter.HopSpec> hops) {
+        return com.msp.time.budgetsplit.DeadlineBudgetSplitter.split(totalRemaining, reserve, hops);
+    }
+
+    // --- 29. Maintenance Window Planner (Batch 6) ---
+
+    public static com.msp.time.maintwindow.MaintenanceWindowPlanner maintenanceWindowPlanner(
+            com.msp.time.maintwindow.MaintenanceWindowPlanner.WindowSpec spec, Set<LocalDate> blackoutDates) {
+        return new com.msp.time.maintwindow.MaintenanceWindowPlanner(spec, blackoutDates);
+    }
+
+    // --- 30. Countdown Milestone Tracker (Batch 6) ---
+
+    public static com.msp.time.milestone.CountdownMilestoneTracker milestoneTracker(
+            java.time.Clock clock, Duration dueSoonThreshold) {
+        return new com.msp.time.milestone.CountdownMilestoneTracker(clock, dueSoonThreshold);
+    }
 }

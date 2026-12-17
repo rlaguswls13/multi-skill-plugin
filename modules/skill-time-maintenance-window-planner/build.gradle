@@ -1,0 +1,5 @@
+plugins {
+    id 'java-library'
+}
+
+description = 'Recurring maintenance window planner with blackout exclusion and next-safe-window finder'

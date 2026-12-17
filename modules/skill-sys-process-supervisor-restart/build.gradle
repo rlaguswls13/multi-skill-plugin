@@ -1,0 +1,5 @@
+plugins {
+    id 'java-library'
+}
+
+description = 'Erlang/systemd-style process crash supervisor with sliding crash-intensity window and exponential restart backoff'

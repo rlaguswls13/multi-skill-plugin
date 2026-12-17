@@ -1,0 +1,5 @@
+plugins {
+    id 'java-library'
+}
+
+description = 'Timezone-aware sliding calendar bucket generator (hour/day/week/month) and key resolver'

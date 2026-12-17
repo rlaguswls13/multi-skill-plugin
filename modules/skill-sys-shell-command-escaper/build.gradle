@@ -1,0 +1,5 @@
+plugins {
+    id 'java-library'
+}
+
+description = 'POSIX sh, PowerShell, and Windows CMD command argument escaper preventing shell injection'

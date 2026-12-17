@@ -372,4 +372,30 @@ class CronSchedulingKitTest {
         mc.advance(Duration.ofMillis(50));
         assertEquals(Duration.ofMillis(50), mc.elapsedSince(0L));
     }
+
+    @Test
+    void batch6TimeSkillsThroughFacade() {
+        var bucket = CronSchedulingKit.calendarBucketOf(
+                Instant.parse("2026-03-15T12:00:00Z"), ZoneOffset.UTC,
+                com.msp.time.calbucket.SlidingCalendarBucket.Granularity.DAILY);
+        assertEquals("2026-03-15", bucket.label());
+
+        var ret = CronSchedulingKit.retentionTierPolicy(1, 0, 0, ZoneOffset.UTC)
+                .evaluate(List.of(new com.msp.time.retention.RetentionTierPolicy.Snapshot("s1", Instant.parse("2026-01-01T00:00:00Z"))));
+        assertEquals(1, ret.keep().size());
+
+        var budget = CronSchedulingKit.splitDeadlineBudget(Duration.ofMillis(500), Duration.ofMillis(100), List.of(
+                new com.msp.time.budgetsplit.DeadlineBudgetSplitter.HopSpec("db", 1.0, Duration.ofMillis(10), Duration.ofMillis(500))));
+        assertEquals(Duration.ofMillis(400), budget.get("db"));
+
+        var mw = CronSchedulingKit.maintenanceWindowPlanner(
+                new com.msp.time.maintwindow.MaintenanceWindowPlanner.WindowSpec(
+                        Set.of(java.time.DayOfWeek.SUNDAY), LocalTime.of(2, 0), Duration.ofHours(1), ZoneOffset.UTC), Set.of());
+        assertTrue(mw.isInMaintenance(Instant.parse("2026-01-04T02:30:00Z")));
+
+        var mt = CronSchedulingKit.milestoneTracker(
+                java.time.Clock.fixed(Instant.parse("2026-01-01T12:00:00Z"), ZoneOffset.UTC), Duration.ofHours(1));
+        mt.register("rel", Instant.parse("2026-01-01T00:00:00Z"), Instant.parse("2026-01-02T00:00:00Z"));
+        assertEquals(0.5, mt.evaluate("rel").progressRatio(), 1e-9);
+    }
 }
