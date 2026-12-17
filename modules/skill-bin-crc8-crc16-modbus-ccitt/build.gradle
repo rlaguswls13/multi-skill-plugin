@@ -1,0 +1,5 @@
+plugins {
+    id 'java-library'
+}
+
+description = 'CRC-8 (SMBus), CRC-16/MODBUS, and CRC-16/CCITT-FALSE industrial protocol checksum calculators'

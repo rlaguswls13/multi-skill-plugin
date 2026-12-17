@@ -32,4 +32,10 @@ dependencies {
     api project(':modules:skill-bin-slip-rfc1055-frame-codec')
     api project(':modules:skill-bin-length-prefixed-frame-codec')
     api project(':modules:skill-bin-bit-reader-writer-stream')
+    // Batch 6
+    api project(':modules:skill-bin-endian-struct-packer')
+    api project(':modules:skill-bin-fnv1a-cityhash-lite')
+    api project(':modules:skill-bin-crc8-crc16-modbus-ccitt')
+    api project(':modules:skill-bin-adler32-fletcher-checksum')
+    api project(':modules:skill-bin-luhn-verhoeff-damm-check')
 }

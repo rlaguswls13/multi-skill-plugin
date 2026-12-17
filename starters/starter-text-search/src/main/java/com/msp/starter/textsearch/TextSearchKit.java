@@ -335,4 +335,30 @@ public final class TextSearchKit {
     public static com.msp.text.tfidf.TfIdfVectorizer newTfIdfVectorizer() {
         return new com.msp.text.tfidf.TfIdfVectorizer();
     }
+
+    // 26. TextRank Sentence Summarizer (Batch 6)
+    public static List<com.msp.text.textrank.TextRankSummarizer.RankedSentence> summarizeTextRank(
+            List<String> sentences, int topK) {
+        return com.msp.text.textrank.TextRankSummarizer.summarize(sentences, topK);
+    }
+
+    // 27. RAKE Keyword Extractor (Batch 6)
+    public static List<com.msp.text.rake.RakeKeywordExtractor.KeywordPhrase> extractRakeKeywords(String text, int topK) {
+        return new com.msp.text.rake.RakeKeywordExtractor().extract(text, topK);
+    }
+
+    // 28. Sentence Boundary Splitter (Batch 6)
+    public static List<String> splitSentences(String text) {
+        return com.msp.text.sentences.SentenceBoundarySplitter.split(text);
+    }
+
+    // 29. Language Trigram Detector (Batch 6)
+    public static com.msp.text.langdetect.LanguageTrigramDetector.DetectionResult detectLanguage(String text) {
+        return com.msp.text.langdetect.LanguageTrigramDetector.detect(text);
+    }
+
+    // 30. Readability Score Analyzer (Batch 6)
+    public static com.msp.text.readability.ReadabilityScoreAnalyzer.ReadabilityMetrics analyzeReadability(String text) {
+        return com.msp.text.readability.ReadabilityScoreAnalyzer.analyze(text);
+    }
 }

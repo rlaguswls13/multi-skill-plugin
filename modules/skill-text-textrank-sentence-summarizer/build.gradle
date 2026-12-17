@@ -1,0 +1,5 @@
+plugins {
+    id 'java-library'
+}
+
+description = 'Extractive TextRank sentence summarizer using word-overlap similarity graph and PageRank damping'

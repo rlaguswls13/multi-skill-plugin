@@ -274,4 +274,14 @@ class TextSearchKitTest {
         tfidf.addDocument("java search");
         assertTrue(tfidf.vectorize("java search").containsKey("java"));
     }
+
+    @Test
+    void batch6TextSkillsThroughFacade() {
+        var sents = TextSearchKit.splitSentences("Dr. Kim builds Java tools. Java tools improve speed.");
+        assertEquals(2, sents.size());
+        assertEquals(1, TextSearchKit.summarizeTextRank(sents, 1).size());
+        assertFalse(TextSearchKit.extractRakeKeywords("Linear algebra and modular architecture.", 2).isEmpty());
+        assertEquals("ko", TextSearchKit.detectLanguage("한글 언어 감지 테스트").languageCode());
+        assertTrue(TextSearchKit.analyzeReadability("The cat sat on the mat.").fleschReadingEase() > 50.0);
+    }
 }

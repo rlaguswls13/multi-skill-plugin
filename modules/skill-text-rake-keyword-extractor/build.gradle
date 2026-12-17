@@ -1,0 +1,5 @@
+plugins {
+    id 'java-library'
+}
+
+description = 'RAKE (Rapid Automatic Keyword Extraction) phrase scorer using word degree-to-frequency ratios'

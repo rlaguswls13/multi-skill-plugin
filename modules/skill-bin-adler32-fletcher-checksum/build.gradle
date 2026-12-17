@@ -1,0 +1,5 @@
+plugins {
+    id 'java-library'
+}
+
+description = 'Adler-32, Fletcher-16, and Fletcher-32 fast position-sensitive checksum calculators'

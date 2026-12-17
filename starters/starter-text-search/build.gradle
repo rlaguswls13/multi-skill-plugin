@@ -32,4 +32,10 @@ dependencies {
     api project(':modules:skill-text-porter-stemmer-english')
     api project(':modules:skill-text-stopword-multilang-filter')
     api project(':modules:skill-text-tfidf-document-vectorizer')
+    // Batch 6
+    api project(':modules:skill-text-textrank-sentence-summarizer')
+    api project(':modules:skill-text-rake-keyword-extractor')
+    api project(':modules:skill-text-sentence-boundary-splitter')
+    api project(':modules:skill-text-language-trigram-detector')
+    api project(':modules:skill-text-readability-score-analyzer')
 }

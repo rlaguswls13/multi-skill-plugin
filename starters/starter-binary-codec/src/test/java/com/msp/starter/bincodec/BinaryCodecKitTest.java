@@ -342,4 +342,15 @@ class BinaryCodecKitTest {
         bw.writeBits(0b1101, 4);
         assertEquals(0b1101L, BinaryCodecKit.bitReader(bw.toByteArray()).readBits(4));
     }
+
+    @Test
+    void batch6BinarySkillsThroughFacade() {
+        byte[] packed = BinaryCodecKit.packStruct(">BH", 7, 1024);
+        assertEquals(1024, BinaryCodecKit.unpackStruct(">BH", packed).get(1).intValue());
+        assertEquals(0x85944171f73967e8L, BinaryCodecKit.fnv1a64("foobar"));
+        assertEquals(0x4B37, BinaryCodecKit.crc16Modbus("123456789".getBytes(StandardCharsets.US_ASCII)));
+        assertEquals(0x11E60398L, BinaryCodecKit.adler32("Wikipedia".getBytes(StandardCharsets.US_ASCII)));
+        assertTrue(BinaryCodecKit.isValidLuhn("79927398713"));
+        assertTrue(BinaryCodecKit.isValidDamm("5724"));
+    }
 }

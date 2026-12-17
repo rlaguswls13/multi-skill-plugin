@@ -194,3 +194,11 @@ UuXxCodec.DecodedFile xxFile = BinaryCodecKit.xxDecode(xx);
 | 23 | `skill-bin-slip-rfc1055-frame-codec` | `SlipFrameCodec` | RFC 1055 SLIP 바이트 스터핑 프레임 코덱 |
 | 24 | `skill-bin-length-prefixed-frame-codec` | `LengthPrefixedFrameCodec` | 2/4바이트 길이 프리픽스 TCP 프레임 코덱 |
 | 25 | `skill-bin-bit-reader-writer-stream` | `BitStreamCodec` | 임의 비트 폭(1~64bit) MSB 비트 스트림 코덱 |
+
+
+## Batch 6 추가 모듈 (총 30개 모듈)
+- `skill-bin-endian-struct-packer`: Python `struct.pack/unpack` 스타일 빅/리틀 엔디언 바이너리 패커 (`BinaryCodecKit.packStruct()`, `unpackStruct()`)
+- `skill-bin-fnv1a-cityhash-lite`: FNV-1a 32/64-bit 및 고속 64-bit 비암호화 해시 (`BinaryCodecKit.fnv1a64()`)
+- `skill-bin-crc8-crc16-modbus-ccitt`: CRC-8/SMBus, CRC-16/MODBUS, CRC-16/CCITT-FALSE 체크섬 (`BinaryCodecKit.crc16Modbus()`)
+- `skill-bin-adler32-fletcher-checksum`: Adler-32 / Fletcher-16 / Fletcher-32 체크섬 (`BinaryCodecKit.adler32()`)
+- `skill-bin-luhn-verhoeff-damm-check`: Luhn / Verhoeff / Damm 체크디지트 생성·검증기 (`BinaryCodecKit.isValidLuhn()`, `isValidDamm()`)
