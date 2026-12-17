@@ -1,0 +1,5 @@
+plugins {
+    id 'java-library'
+}
+
+description = 'SQL:2011 temporal AS OF / BETWEEN SYSTEM_TIME and valid-time predicate query builder'

@@ -397,4 +397,42 @@ public final class NetworkGeoKit {
     public static com.msp.net.mqtt.MqttV311PacketCodec.PublishPacket decodeMqttPublish(byte[] packet) {
         return com.msp.net.mqtt.MqttV311PacketCodec.decodePublish(packet);
     }
+
+    // --- 26. RFC 5424 Syslog Codec (Batch 6) ---
+
+    public static String encodeSyslog5424(com.msp.net.syslog5424.SyslogRfc5424Codec.SyslogMessage msg) {
+        return com.msp.net.syslog5424.SyslogRfc5424Codec.encode(msg);
+    }
+
+    public static com.msp.net.syslog5424.SyslogRfc5424Codec.SyslogMessage parseSyslog5424(String line) {
+        return com.msp.net.syslog5424.SyslogRfc5424Codec.parse(line);
+    }
+
+    // --- 27. Bandwidth Rate Throttler (Batch 6) ---
+
+    public static com.msp.net.bwthrottle.BandwidthRateThrottler newBandwidthThrottler(long bytesPerSecond, long burstBytes) {
+        return new com.msp.net.bwthrottle.BandwidthRateThrottler(bytesPerSecond, burstBytes);
+    }
+
+    // --- 28. Generic Connection Pool (Batch 6) ---
+
+    public static <T> com.msp.net.connpool.GenericConnectionPool<T> newConnectionPool(
+            int maxTotal, Duration maxIdle, java.util.function.Supplier<T> factory,
+            java.util.function.Predicate<T> validator, java.util.function.Consumer<T> destroyer) {
+        return new com.msp.net.connpool.GenericConnectionPool<>(
+                maxTotal, maxIdle, factory, validator, destroyer, java.time.Clock.systemUTC());
+    }
+
+    // --- 29. Keepalive Heartbeat Tracker (Batch 6) ---
+
+    public static com.msp.net.heartbeat.KeepaliveHeartbeatTracker newHeartbeatTracker(
+            java.time.Clock clock, Duration interval, int suspectMisses, int deadMisses) {
+        return new com.msp.net.heartbeat.KeepaliveHeartbeatTracker(clock, interval, suspectMisses, deadMisses);
+    }
+
+    // --- 30. Geo H3-Lite Hex Grid (Batch 6) ---
+
+    public static com.msp.net.hexgrid.GeoHexGridLite.HexCell latLonToHex(double lat, double lon, int resolution) {
+        return com.msp.net.hexgrid.GeoHexGridLite.latLonToHex(lat, lon, resolution);
+    }
 }

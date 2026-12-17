@@ -363,4 +363,26 @@ class NetworkGeoKitTest {
         var mqtt = NetworkGeoKit.decodeMqttPublish(NetworkGeoKit.encodeMqttPublish("t/1", 1, false, 7, "hi".getBytes()));
         assertEquals("t/1", mqtt.topic());
     }
+
+    @Test
+    void batch6NetworkSkillsThroughFacade() {
+        var sys = NetworkGeoKit.parseSyslog5424("<34>1 2026-01-01T00:00:00Z h a - - - ok");
+        assertEquals("ok", sys.message());
+
+        var bw = NetworkGeoKit.newBandwidthThrottler(1000, 500);
+        assertTrue(bw.tryAcquire(500));
+
+        try (var pool = NetworkGeoKit.newConnectionPool(2, Duration.ofMinutes(1), () -> "c", c -> true, c -> {})) {
+            try (var lease = pool.borrow()) {
+                assertEquals("c", lease.get());
+            }
+        }
+
+        var hb = NetworkGeoKit.newHeartbeatTracker(java.time.Clock.systemUTC(), Duration.ofSeconds(5), 1, 2);
+        hb.recordHeartbeat("p1");
+        assertEquals(com.msp.net.heartbeat.KeepaliveHeartbeatTracker.PeerStatus.ALIVE, hb.inspect("p1").status());
+
+        var hex = NetworkGeoKit.latLonToHex(37.5665, 126.9780, 6);
+        assertEquals(6, com.msp.net.hexgrid.GeoHexGridLite.neighbors(hex).size());
+    }
 }

@@ -34,4 +34,10 @@ dependencies {
     api project(':modules:skill-net-redis-resp3-wire-codec')
     api project(':modules:skill-net-memcached-text-protocol-codec')
     api project(':modules:skill-net-mqtt-v311-packet-codec')
+    // Batch 6
+    api project(':modules:skill-net-syslog-rfc5424-codec')
+    api project(':modules:skill-net-bandwidth-rate-throttler')
+    api project(':modules:skill-net-connection-pool-generic')
+    api project(':modules:skill-net-keepalive-heartbeat-tracker')
+    api project(':modules:skill-net-geo-h3-hex-grid-lite')
 }

@@ -1,0 +1,5 @@
+plugins {
+    id 'java-library'
+}
+
+description = 'Nested Set Model (Modified Preorder Tree Traversal) lft/rgt calculator and integrity validator'

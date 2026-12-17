@@ -1,0 +1,5 @@
+plugins {
+    id 'java-library'
+}
+
+description = 'Peer keepalive heartbeat tracker with missed-beat SUSPECT/DEAD state transitions and deterministic clock'

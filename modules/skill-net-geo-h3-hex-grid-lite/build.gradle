@@ -1,0 +1,5 @@
+plugins {
+    id 'java-library'
+}
+
+description = 'Lightweight hexagonal spatial grid (H3-inspired axial hex) encoder, k-ring neighbor finder, and hex distance calculator'

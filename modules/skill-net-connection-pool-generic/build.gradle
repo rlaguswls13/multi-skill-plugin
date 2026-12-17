@@ -1,0 +1,5 @@
+plugins {
+    id 'java-library'
+}
+
+description = 'Generic bounded connection/object pool with health validation, idle eviction, and AutoCloseable lease'

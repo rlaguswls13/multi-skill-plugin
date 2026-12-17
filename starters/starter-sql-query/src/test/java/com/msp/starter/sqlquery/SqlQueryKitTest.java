@@ -409,4 +409,28 @@ class SqlQueryKitTest {
                 com.msp.sql.pivot.PivotCrosstabQueryBuilder.Aggregate.SUM, "amt");
         assertTrue(pivot.contains("SUM(CASE WHEN q = 'Q1'"));
     }
+
+    @Test
+    void batch6SqlSkillsThroughFacade() {
+        var tq = SqlQueryKit.buildTemporalAsOf("prices", List.of("sku"),
+                Instant.parse("2026-01-01T00:00:00Z"),
+                com.msp.sql.temporal.TemporalAsOfQueryBuilder.Dialect.ANSI_SYSTEM_TIME);
+        assertTrue(tq.sql().contains("FOR SYSTEM_TIME AS OF ?"));
+
+        var ct = SqlQueryKit.newClosureTable();
+        ct.addRoot("r");
+        ct.addChild("r", "c");
+        assertEquals(List.of("c"), ct.descendantsOf("r"));
+
+        var mp = SqlQueryKit.newMaterializedPathHelper();
+        assertEquals("/r/c/", mp.childPath(mp.rootPath("r"), "c"));
+
+        var ns = SqlQueryKit.computeNestedSet(new com.msp.sql.nestedset.NestedSetCalculator.TreeNode(
+                "r", List.of(com.msp.sql.nestedset.NestedSetCalculator.TreeNode.leaf("c"))));
+        assertEquals(4, ns.get("r").rgt());
+
+        String fts = SqlQueryKit.newFulltextQueryBuilder().must("java").mustNot("old")
+                .build(com.msp.sql.fulltext.FulltextBooleanQueryBuilder.Engine.POSTGRES_TSQUERY);
+        assertEquals("java & !old", fts);
+    }
 }

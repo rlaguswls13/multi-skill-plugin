@@ -167,3 +167,11 @@ Built JAR artifacts are placed under `modules/<skill-name>/build/libs/<skill-nam
 | 23 | `skill-net-redis-resp3-wire-codec` | `Resp3WireCodec` | Redis RESP2/RESP3 와이어 프로토콜 코덱 |
 | 24 | `skill-net-memcached-text-protocol-codec` | `MemcachedTextCodec` | Memcached ASCII 텍스트 프로토콜 명령/응답 코덱 |
 | 25 | `skill-net-mqtt-v311-packet-codec` | `MqttV311PacketCodec` | MQTT v3.1.1 CONNECT/PUBLISH/PINGREQ 패킷 코덱 |
+
+
+## Batch 6 추가 모듈 (총 30개 모듈)
+- `skill-net-syslog-rfc5424-codec`: RFC 5424 구조화 Syslog 인코더/파서 (`NetworkGeoKit.encodeSyslog5424()`, `parseSyslog5424()`)
+- `skill-net-bandwidth-rate-throttler`: 바이트 단위 토큰 버킷 대역폭 스로틀러 (`NetworkGeoKit.newBandwidthThrottler()`)
+- `skill-net-connection-pool-generic`: 헬스체크·유휴 만료·`AutoCloseable` 리스 지원 제네릭 커넥션 풀 (`NetworkGeoKit.newConnectionPool()`)
+- `skill-net-keepalive-heartbeat-tracker`: 피어 하트비트 누락 기반 `ALIVE`/`SUSPECT`/`DEAD` 추적기 (`NetworkGeoKit.newHeartbeatTracker()`)
+- `skill-net-geo-h3-hex-grid-lite`: 경량 육각 공간 인덱스(Hex Cell) 인코더·k-Ring 이웃 탐색 (`NetworkGeoKit.latLonToHex()`)

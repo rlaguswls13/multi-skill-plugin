@@ -1,0 +1,5 @@
+plugins {
+    id 'java-library'
+}
+
+description = 'SQL full-text boolean search query translator for PostgreSQL tsquery, MySQL BOOLEAN MODE, and SQLite FTS5'
