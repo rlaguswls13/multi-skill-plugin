@@ -453,4 +453,24 @@ class ObservabilityDiagKitTest {
                 .build();
         assertTrue(tl.toMarkdown().contains("INC-9"));
     }
+
+    @Test
+    void batch6ObservabilitySkillsThroughFacade() {
+        var fg = ObservabilityDiagKit.newFlamegraphExporter();
+        fg.recordStack(List.of("main", "work"), 2);
+        assertTrue(fg.exportFoldedText().contains("main;work 2"));
+
+        var prof = ObservabilityDiagKit.newCallTreeProfiler();
+        try (var ignored = prof.enter("op")) {}
+        assertEquals(1, prof.roots().size());
+
+        var alloc = ObservabilityDiagKit.newAllocationRateTracker(java.time.Duration.ofSeconds(1));
+        alloc.recordAllocatedBytes(1024);
+        assertEquals(1024L, alloc.snapshot().bytesInWindow());
+
+        var sat = ObservabilityDiagKit.newThreadPoolSaturationProbe().evaluate(1, 10, 0, 10);
+        assertEquals(com.msp.obs.poolprobe.ThreadPoolSaturationProbe.SaturationLevel.HEALTHY, sat.level());
+
+        assertTrue(ObservabilityDiagKit.estimateObjectGraphSize(List.of("a", "b")).estimatedBytes() > 0);
+    }
 }

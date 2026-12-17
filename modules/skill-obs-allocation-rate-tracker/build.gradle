@@ -1,0 +1,5 @@
+plugins {
+    id 'java-library'
+}
+
+description = 'Sliding-window memory allocation rate (bytes/sec) tracker with deterministic nanosecond clock'

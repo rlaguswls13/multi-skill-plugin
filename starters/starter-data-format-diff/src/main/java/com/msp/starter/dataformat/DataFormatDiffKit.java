@@ -352,4 +352,38 @@ public final class DataFormatDiffKit {
     public static com.msp.fmt.mimeemail.MultipartMimeEmailParser.MimeMessage parseMimeEmail(String rawEmail) {
         return com.msp.fmt.mimeemail.MultipartMimeEmailParser.parse(rawEmail);
     }
+
+    // --- 26. HAR Archive Analyzer (Batch 6) ---
+
+    public static com.msp.fmt.har.HarArchiveAnalyzer.HarSummary analyzeHarJson(String harJson, int topSlowest) {
+        return com.msp.fmt.har.HarArchiveAnalyzer.analyze(
+                com.msp.fmt.har.HarArchiveAnalyzer.parseEntries(harJson), topSlowest);
+    }
+
+    // --- 27. OpenAPI 3.x Spec Lite Validator (Batch 6) ---
+
+    public static com.msp.fmt.openapi.OpenApiSpecLiteValidator.ValidationReport validateOpenApiSpec(
+            Map<String, Object> spec) {
+        return com.msp.fmt.openapi.OpenApiSpecLiteValidator.validate(spec);
+    }
+
+    // --- 28. Swagger Path Diff Checker (Batch 6) ---
+
+    public static com.msp.fmt.swaggerdiff.SwaggerPathDiffChecker.DiffReport diffSwaggerPaths(
+            Map<String, java.util.Set<String>> before, Map<String, java.util.Set<String>> after) {
+        return com.msp.fmt.swaggerdiff.SwaggerPathDiffChecker.diff(before, after);
+    }
+
+    // --- 29. GraphQL SDL Schema Diff (Batch 6) ---
+
+    public static List<com.msp.fmt.gqldiff.GraphQlSdlSchemaDiff.SchemaChange> diffGraphQlSdl(
+            String oldSdl, String newSdl) {
+        return com.msp.fmt.gqldiff.GraphQlSdlSchemaDiff.diff(oldSdl, newSdl);
+    }
+
+    // --- 30. Protobuf Proto3 Parser Lite (Batch 6) ---
+
+    public static com.msp.fmt.proto3.Proto3ParserLite.ProtoFile parseProto3(String protoSource) {
+        return com.msp.fmt.proto3.Proto3ParserLite.parse(protoSource);
+    }
 }
