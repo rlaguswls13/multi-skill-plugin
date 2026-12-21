@@ -31,4 +31,10 @@ dependencies {
     api project(':modules:skill-test-mutation-operator-lite')
     api project(':modules:skill-test-boundary-value-generator')
     api project(':modules:skill-test-state-machine-model-check')
+    // Batch 6
+    api project(':modules:skill-test-idempotency-contract-probe')
+    api project(':modules:skill-test-backward-compat-json-probe')
+    api project(':modules:skill-test-table-driven-case-runner')
+    api project(':modules:skill-test-deep-object-diff-asserter')
+    api project(':modules:skill-test-sql-query-count-asserter')
 }

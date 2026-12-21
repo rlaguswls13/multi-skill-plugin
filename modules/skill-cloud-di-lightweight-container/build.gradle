@@ -1,0 +1,5 @@
+plugins {
+    id 'java-library'
+}
+
+description = 'Zero-reflection lightweight Dependency Injection container supporting singletons, prototypes, and cycle detection'

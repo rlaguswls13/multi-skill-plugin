@@ -1,0 +1,5 @@
+plugins {
+    id 'java-library'
+}
+
+description = 'DAG-ordered module startup and reverse-order graceful shutdown lifecycle orchestrator'

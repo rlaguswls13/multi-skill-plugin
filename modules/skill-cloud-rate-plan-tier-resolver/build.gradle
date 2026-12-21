@@ -1,0 +1,5 @@
+plugins {
+    id 'java-library'
+}
+
+description = 'Multi-tenant SaaS API rate-plan tier resolver with per-tenant overrides and endpoint multipliers'

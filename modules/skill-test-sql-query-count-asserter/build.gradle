@@ -1,0 +1,5 @@
+plugins {
+    id 'java-library'
+}
+
+description = 'SQL query count and N+1 regression asserter categorizing SELECT/INSERT/UPDATE/DELETE budgets'

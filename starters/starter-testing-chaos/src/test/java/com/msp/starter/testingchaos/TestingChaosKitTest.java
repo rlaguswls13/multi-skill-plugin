@@ -329,6 +329,20 @@ class TestingChaosKitTest {
         assertTrue(TestingChaosKit.modelCheck(0, s -> s < 2 ? List.of(s + 1) : List.of(), s -> s < 5, 10).invariantHeld());
     }
 
+    @Test
+    void batch6TestingSkillsViaFacade() {
+        assertTrue(TestingChaosKit.verifyIdempotency(3, () -> "ok", () -> 1).idempotent());
+        assertTrue(TestingChaosKit.checkJsonBackwardCompat(
+                java.util.Map.of("id", 1), java.util.Map.of("id", 1, "v", 2)).compatible());
+        assertTrue(TestingChaosKit.runTableCases(List.of(
+                new com.msp.test.tabletest.TableDrivenCaseRunner.TestCase<>("c1", 2, 4)), x -> x * 2).allPassed());
+        assertTrue(TestingChaosKit.deepDiff(List.of(1, 2), List.of(1, 2)).isEmpty());
+
+        var sql = TestingChaosKit.newSqlQueryCountAsserter();
+        sql.record("SELECT 1");
+        sql.assertMaxSelects(1);
+    }
+
     private static boolean runSafely(ChaosMonkey monkey) {
         try {
             monkey.maybeFault();

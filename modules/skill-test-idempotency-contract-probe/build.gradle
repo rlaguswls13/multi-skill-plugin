@@ -1,0 +1,5 @@
+plugins {
+    id 'java-library'
+}
+
+description = 'Idempotency contract test probe verifying repeated invocation stability and side-effect invariance'
