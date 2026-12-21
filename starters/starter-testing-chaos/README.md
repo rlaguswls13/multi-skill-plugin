@@ -156,3 +156,11 @@ Built JAR artifacts are placed under `modules/<skill-name>/build/libs/<skill-nam
 | 23 | `skill-test-mutation-operator-lite` | `MutationOperatorLite` | 연산자 변이(Mutation) 생성 및 킬 스코어 평가기 |
 | 24 | `skill-test-boundary-value-generator` | `BoundaryValueGenerator` | 수치/문자열 길이 경계값 분석(BVA) 테스트 벡터 생성기 |
 | 25 | `skill-test-state-machine-model-check` | `StateMachineModelChecker` | BFS 상태 공간 불변식 검증 및 데드락 모델 체커 |
+
+
+## Batch 6 추가 모듈 (총 30개 모듈)
+- `skill-test-idempotency-contract-probe`: 반복 호출 결과·상태 불변성 멱등성 계약 프로브 (`TestingChaosKit.verifyIdempotency()`)
+- `skill-test-backward-compat-json-probe`: JSON Map 페이로드 하위 호환성(삭제/타입변경) 검증 프로브 (`TestingChaosKit.checkJsonBackwardCompat()`)
+- `skill-test-table-driven-case-runner`: Go 스타일 테이블 주도 테스트 케이스 일괄 실행기 (`TestingChaosKit.runTableCases()`)
+- `skill-test-deep-object-diff-asserter`: 재귀 JSONPath 스타일 중첩 객체/Map/List Diff 검증기 (`TestingChaosKit.deepDiff()`)
+- `skill-test-sql-query-count-asserter`: DML 분류 및 N+1 회귀 탐지 SQL 쿼리 수 검증기 (`TestingChaosKit.newSqlQueryCountAsserter()`)

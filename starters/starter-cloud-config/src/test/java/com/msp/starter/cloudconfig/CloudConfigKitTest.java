@@ -334,4 +334,25 @@ class CloudConfigKitTest {
         assertEquals("kr", CloudConfigKit.parseHclTfvars("region = \"kr\"").get("region"));
         assertTrue(CloudConfigKit.matchesEnvProfile("!local & prod", java.util.Set.of("prod")));
     }
+
+    @Test
+    void batch6CloudSkillsViaFacade() {
+        var di = CloudConfigKit.newDiContainer().registerInstance(String.class, "v");
+        assertEquals("v", di.resolve(String.class));
+
+        var spi = CloudConfigKit.newSpiLoaderGuard(java.util.Set.of("com.msp."), 1, 2);
+        assertEquals(1, spi.load(List.of(
+                new com.msp.cloud.spiguard.PluginSpiLoaderGuard.ProviderCandidate<>("com.msp.P", 1, () -> "p"))).loaded().size());
+
+        var lg = CloudConfigKit.newModuleLifecycleGraph().register("a", java.util.Set.of(), () -> {}, () -> {});
+        assertEquals(List.of("a"), lg.startAll());
+
+        var ccr = CloudConfigKit.newCircuitConfigReloader(
+                new com.msp.cloud.circuitcfg.CircuitConfigReloader.CircuitConfig(1, 0.5, 5, Duration.ofSeconds(10), 2));
+        assertEquals(2L, ccr.reload(0.3, 5, Duration.ofSeconds(10), 2).version());
+
+        var rp = CloudConfigKit.newRatePlanTierResolver()
+                .defineTier("PRO", new com.msp.cloud.rateplan.RatePlanTierResolver.RateLimitQuota(100, 20, 5));
+        assertEquals(100, rp.resolve("t1", "PRO", "/x").requestsPerMinute());
+    }
 }

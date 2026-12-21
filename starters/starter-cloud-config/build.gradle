@@ -31,4 +31,10 @@ dependencies {
     api project(':modules:skill-cloud-helm-values-deep-merger')
     api project(':modules:skill-cloud-terraform-hcl-kv-reader')
     api project(':modules:skill-cloud-env-profile-activator')
+    // Batch 6
+    api project(':modules:skill-cloud-di-lightweight-container')
+    api project(':modules:skill-cloud-plugin-spi-loader-guard')
+    api project(':modules:skill-cloud-module-lifecycle-graph')
+    api project(':modules:skill-cloud-circuit-config-reloader')
+    api project(':modules:skill-cloud-rate-plan-tier-resolver')
 }

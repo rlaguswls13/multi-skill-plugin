@@ -1,0 +1,5 @@
+plugins {
+    id 'java-library'
+}
+
+description = 'Fault-isolated SPI plugin loader guard with package allowlist and version compatibility checks'

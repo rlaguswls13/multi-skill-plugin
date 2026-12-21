@@ -288,4 +288,33 @@ public final class TestingChaosKit {
             S initial, java.util.function.Function<S, List<S>> nexts, java.util.function.Predicate<S> invariant, int maxStates) {
         return com.msp.test.modelcheck.StateMachineModelChecker.check(initial, nexts, invariant, maxStates);
     }
+
+    // --- 26. Idempotency Contract Probe (Batch 6) ---
+    public static <R, S> com.msp.test.idempprobe.IdempotencyContractProbe.ProbeReport<R, S> verifyIdempotency(
+            int repeatCount, Supplier<R> operation, Supplier<S> stateSnapshotter) {
+        return com.msp.test.idempprobe.IdempotencyContractProbe.verify(repeatCount, operation, stateSnapshotter);
+    }
+
+    // --- 27. Backward-Compat JSON Probe (Batch 6) ---
+    public static com.msp.test.jsoncompat.BackwardCompatJsonProbe.CompatReport checkJsonBackwardCompat(
+            java.util.Map<String, ?> baseline, java.util.Map<String, ?> candidate) {
+        return com.msp.test.jsoncompat.BackwardCompatJsonProbe.check(baseline, candidate);
+    }
+
+    // --- 28. Table-Driven Case Runner (Batch 6) ---
+    public static <I, O> com.msp.test.tabletest.TableDrivenCaseRunner.RunReport runTableCases(
+            List<com.msp.test.tabletest.TableDrivenCaseRunner.TestCase<I, O>> cases,
+            java.util.function.Function<I, O> fn) {
+        return com.msp.test.tabletest.TableDrivenCaseRunner.run(cases, fn);
+    }
+
+    // --- 29. Deep Object Diff Asserter (Batch 6) ---
+    public static List<com.msp.test.deepdiff.DeepObjectDiffAsserter.DiffEntry> deepDiff(Object expected, Object actual) {
+        return com.msp.test.deepdiff.DeepObjectDiffAsserter.diff(expected, actual);
+    }
+
+    // --- 30. SQL Query Count Asserter (Batch 6) ---
+    public static com.msp.test.sqlcount.SqlQueryCountAsserter newSqlQueryCountAsserter() {
+        return new com.msp.test.sqlcount.SqlQueryCountAsserter();
+    }
 }

@@ -171,3 +171,11 @@ Built JAR artifacts are placed under `modules/<skill-name>/build/libs/<skill-nam
 | 23 | `skill-cloud-helm-values-deep-merger` | `HelmValuesDeepMerger` | Helm `values.yaml` 계층적 딥 머지 및 null 키 삭제기 |
 | 24 | `skill-cloud-terraform-hcl-kv-reader` | `HclTfvarsReader` | Terraform `.tfvars` / HCL 키-값·리스트·맵 경량 파서 |
 | 25 | `skill-cloud-env-profile-activator` | `EnvProfileActivator` | 다중 프로파일(`!`, `&`, `|`) 활성화 표현식 평가기 |
+
+
+## Batch 6 추가 모듈 (총 30개 모듈)
+- `skill-cloud-di-lightweight-container`: 무리플렉션 경량 싱글톤/프로토타입 DI 컨테이너 (`CloudConfigKit.newDiContainer()`)
+- `skill-cloud-plugin-spi-loader-guard`: 패키지 허용목록·API 버전·장애 격리 SPI 로더 가드 (`CloudConfigKit.newSpiLoaderGuard()`)
+- `skill-cloud-module-lifecycle-graph`: DAG 위상 기동·역순 종료·자동 롤백 모듈 수명주기 그래프 (`CloudConfigKit.newModuleLifecycleGraph()`)
+- `skill-cloud-circuit-config-reloader`: 검증·이력·롤백 지원 서킷브레이커 설정 핫 리로더 (`CloudConfigKit.newCircuitConfigReloader()`)
+- `skill-cloud-rate-plan-tier-resolver`: 멀티테넌트 요금제·개별 오버라이드·엔드포인트 가중치 쿼터 리졸버 (`CloudConfigKit.newRatePlanTierResolver()`)

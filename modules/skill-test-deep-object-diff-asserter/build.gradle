@@ -1,0 +1,5 @@
+plugins {
+    id 'java-library'
+}
+
+description = 'Recursive deep object/Map/List diff asserter with JSONPath-style mismatch reporting'

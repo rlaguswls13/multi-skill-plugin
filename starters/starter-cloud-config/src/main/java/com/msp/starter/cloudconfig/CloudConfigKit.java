@@ -311,4 +311,31 @@ public final class CloudConfigKit {
     public static boolean matchesEnvProfile(String expression, java.util.Set<String> activeProfiles) {
         return com.msp.cloud.profile.EnvProfileActivator.matches(expression, activeProfiles);
     }
+
+    // 26. Lightweight DI Container (Batch 6)
+    public static com.msp.cloud.di.LightweightDiContainer newDiContainer() {
+        return new com.msp.cloud.di.LightweightDiContainer();
+    }
+
+    // 27. Plugin SPI Loader Guard (Batch 6)
+    public static com.msp.cloud.spiguard.PluginSpiLoaderGuard newSpiLoaderGuard(
+            java.util.Set<String> allowedPrefixes, int minApi, int maxApi) {
+        return new com.msp.cloud.spiguard.PluginSpiLoaderGuard(allowedPrefixes, minApi, maxApi);
+    }
+
+    // 28. Module Lifecycle Graph (Batch 6)
+    public static com.msp.cloud.lifecycle.ModuleLifecycleGraph newModuleLifecycleGraph() {
+        return new com.msp.cloud.lifecycle.ModuleLifecycleGraph();
+    }
+
+    // 29. Circuit Config Reloader (Batch 6)
+    public static com.msp.cloud.circuitcfg.CircuitConfigReloader newCircuitConfigReloader(
+            com.msp.cloud.circuitcfg.CircuitConfigReloader.CircuitConfig initial) {
+        return new com.msp.cloud.circuitcfg.CircuitConfigReloader(initial);
+    }
+
+    // 30. Rate-Plan Tier Resolver (Batch 6)
+    public static com.msp.cloud.rateplan.RatePlanTierResolver newRatePlanTierResolver() {
+        return new com.msp.cloud.rateplan.RatePlanTierResolver();
+    }
 }

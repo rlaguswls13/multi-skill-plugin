@@ -1,0 +1,5 @@
+plugins {
+    id 'java-library'
+}
+
+description = 'Backward-compatibility JSON payload contract probe detecting removed keys and incompatible type changes'
