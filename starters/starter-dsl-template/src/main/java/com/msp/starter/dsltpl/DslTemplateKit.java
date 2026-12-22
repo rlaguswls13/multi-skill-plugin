@@ -365,4 +365,29 @@ public final class DslTemplateKit {
             List<com.msp.dsl.clientstub.OpenApiClientStubGenerator.EndpointSpec> endpoints) {
         return com.msp.dsl.clientstub.OpenApiClientStubGenerator.generateClientInterface(packageName, interfaceName, endpoints);
     }
+
+    // ==================== 31. GraphQL Query Builder DSL (Batch 7) ====================
+    public static com.msp.dsl.gqlbuilder.GraphQlQueryBuilderDsl graphqlQuery(String operationName) {
+        return com.msp.dsl.gqlbuilder.GraphQlQueryBuilderDsl.query(operationName);
+    }
+
+    // ==================== 32. PlantUML Class Builder (Batch 7) ====================
+    public static com.msp.dsl.plantuml.PlantUmlClassBuilder newPlantUmlBuilder() {
+        return new com.msp.dsl.plantuml.PlantUmlClassBuilder();
+    }
+
+    // ==================== 33. Markdown Document Builder (Batch 7) ====================
+    public static com.msp.dsl.mdbuilder.MarkdownDocumentBuilder newMarkdownBuilder() {
+        return new com.msp.dsl.mdbuilder.MarkdownDocumentBuilder();
+    }
+
+    // ==================== 34. HTML Tag DSL Builder (Batch 7) ====================
+    public static com.msp.dsl.htmldsl.HtmlTagDslBuilder htmlElement(String tag) {
+        return com.msp.dsl.htmldsl.HtmlTagDslBuilder.el(tag);
+    }
+
+    // ==================== 35. XML Fluent Stream Builder (Batch 7) ====================
+    public static com.msp.dsl.xmldsl.XmlFluentStreamBuilder xmlElement(String name) {
+        return com.msp.dsl.xmldsl.XmlFluentStreamBuilder.element(name);
+    }
 }

@@ -312,4 +312,14 @@ class DslTemplateKitTest {
         assertTrue(DslTemplateKit.generateOpenApiClientStub("p", "Api", List.of(
                 new com.msp.dsl.clientstub.OpenApiClientStubGenerator.EndpointSpec("ping", "GET", "/ping", null, "String"))).contains("String ping();"));
     }
+
+    @Test
+    void batch7DslSkillsViaFacade() {
+        assertTrue(DslTemplateKit.graphqlQuery("Q").field("ping", f -> {}).build().contains("query Q"));
+        assertTrue(DslTemplateKit.newPlantUmlBuilder().addType(
+                com.msp.dsl.plantuml.PlantUmlClassBuilder.TypeKind.CLASS, "A", null).build().contains("class A"));
+        assertTrue(DslTemplateKit.newMarkdownBuilder().heading(1, "Doc").build().startsWith("# Doc"));
+        assertEquals("<div>&lt;x&gt;</div>", DslTemplateKit.htmlElement("div").text("<x>").render());
+        assertEquals("<a id=\"1\"/>", DslTemplateKit.xmlElement("a").attr("id", "1").render());
+    }
 }

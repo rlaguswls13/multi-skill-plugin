@@ -404,4 +404,30 @@ public final class GraphMathKit {
     public static double[][] choleskyDecompose(double[][] spd) {
         return com.msp.math.decomp.LuCholeskyDecomposition.cholesky(spd);
     }
+
+    // 31. Householder QR & Power Eigenvalue (Batch 7)
+    public static com.msp.math.qreigen.QrEigenvaluePowerSolver.QrResult qrDecompose(double[][] matrix) {
+        return com.msp.math.qreigen.QrEigenvaluePowerSolver.decomposeQr(matrix);
+    }
+
+    // 32. Low-Rank SVD Approximator (Batch 7)
+    public static com.msp.math.svdlite.LowRankSvdApproximator.SvdResult svdLowRank(
+            double[][] matrix, int rank, int maxIterations) {
+        return com.msp.math.svdlite.LowRankSvdApproximator.decompose(matrix, rank, maxIterations);
+    }
+
+    // 33. 1D Cooley-Tukey FFT (Batch 7)
+    public static com.msp.math.fft1d.CooleyTukeyFft1D.Complex[] fft1d(double[] signal) {
+        return com.msp.math.fft1d.CooleyTukeyFft1D.fft(signal);
+    }
+
+    // 34. Polynomial Newton-Raphson Solver (Batch 7)
+    public static com.msp.math.polynewton.PolynomialNewtonSolver polynomial(double... descendingCoeffs) {
+        return new com.msp.math.polynewton.PolynomialNewtonSolver(descendingCoeffs);
+    }
+
+    // 35. Natural Cubic Spline Interpolator (Batch 7)
+    public static com.msp.math.cubicspline.NaturalCubicSplineInterpolator fitCubicSpline(double[] x, double[] y) {
+        return com.msp.math.cubicspline.NaturalCubicSplineInterpolator.fit(x, y);
+    }
 }

@@ -37,4 +37,10 @@ dependencies {
     api project(':modules:skill-dsl-syntax-highlighter-html')
     api project(':modules:skill-dsl-java-record-code-generator')
     api project(':modules:skill-dsl-openapi-client-stub-gen')
+    // Batch 7
+    api project(':modules:skill-dsl-graphql-query-builder-dsl')
+    api project(':modules:skill-dsl-plantuml-class-builder')
+    api project(':modules:skill-dsl-markdown-document-builder')
+    api project(':modules:skill-dsl-html-tag-dsl-builder')
+    api project(':modules:skill-dsl-xml-fluent-stream-builder')
 }

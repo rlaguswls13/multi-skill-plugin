@@ -193,3 +193,10 @@ Built JAR artifacts are located at `modules/<skill-name>/build/libs/<skill-name>
 - `skill-dsl-syntax-highlighter-html`: XSS 안전 HTML 문법 하이라이터 (`DslTemplateKit.highlightJavaHtml()`)
 - `skill-dsl-java-record-code-generator`: Java 21 불변 `record` 소스코드 생성기 (`DslTemplateKit.generateJavaRecord()`)
 - `skill-dsl-openapi-client-stub-gen`: OpenAPI 엔드포인트 기반 Java HTTP 클라이언트 스텁 생성기 (`DslTemplateKit.generateOpenApiClientStub()`)
+
+## Batch 7 Expansion (Modules #31–#35)
+- `skill-dsl-graphql-query-builder-dsl`: `DslTemplateKit.graphqlQuery(name)` — 타입 안전 플루언트 GraphQL 쿼리/뮤테이션 문자열 빌더
+- `skill-dsl-plantuml-class-builder`: `DslTemplateKit.newPlantUmlBuilder()` — PlantUML 클래스 다이어그램 빌더
+- `skill-dsl-markdown-document-builder`: `DslTemplateKit.newMarkdownBuilder()` — 제목·표·콜아웃·코드블록 안전 이스케이프 마크다운 빌더
+- `skill-dsl-html-tag-dsl-builder`: `DslTemplateKit.htmlElement(tag)` — XSS 자동 이스케이프 적용 플루언트 HTML DOM 빌더
+- `skill-dsl-xml-fluent-stream-builder`: `DslTemplateKit.xmlElement(name)` — 네임스페이스·CDATA 지원 스트리밍 XML 플루언트 빌더
