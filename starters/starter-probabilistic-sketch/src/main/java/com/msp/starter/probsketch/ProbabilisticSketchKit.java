@@ -425,4 +425,48 @@ public final class ProbabilisticSketchKit {
         return com.msp.prob.chisquare.AbTestChiSquareEvaluator.evaluate(
                 controlConv, controlTrials, treatmentConv, treatmentTrials, alpha);
     }
+
+    // -------------------------------------------------------------------------
+    // 31. Welch t-Test Evaluator (Batch 7)
+    // -------------------------------------------------------------------------
+
+    public static com.msp.prob.welch.WelchTTestEvaluator.TTestResult evaluateWelchTTest(
+            double[] sampleA, double[] sampleB, double alpha) {
+        return com.msp.prob.welch.WelchTTestEvaluator.evaluate(sampleA, sampleB, alpha);
+    }
+
+    // -------------------------------------------------------------------------
+    // 32. Bayesian Beta-Binomial A/B Evaluator (Batch 7)
+    // -------------------------------------------------------------------------
+
+    public static com.msp.prob.bayesianab.BayesianBetaAbEvaluator.BayesianResult evaluateBayesianAb(
+            long controlSuccess, long controlTrials, long treatmentSuccess, long treatmentTrials) {
+        return com.msp.prob.bayesianab.BayesianBetaAbEvaluator.evaluate(
+                controlSuccess, controlTrials, treatmentSuccess, treatmentTrials);
+    }
+
+    // -------------------------------------------------------------------------
+    // 33. A/B Test Sample Size Calculator (Batch 7)
+    // -------------------------------------------------------------------------
+
+    public static long requiredProportionSampleSize(double baselineRate, double mde, double alpha, double power) {
+        return com.msp.prob.samplesize.AbTestSampleSizeCalculator.forProportions(baselineRate, mde, alpha, power);
+    }
+
+    // -------------------------------------------------------------------------
+    // 34. Epsilon-Greedy Bandit (Batch 7)
+    // -------------------------------------------------------------------------
+
+    public static com.msp.prob.epsgreedy.EpsilonGreedyBandit epsilonGreedyBandit(
+            List<String> arms, double epsilon, java.util.Random random) {
+        return new com.msp.prob.epsgreedy.EpsilonGreedyBandit(arms, epsilon, random);
+    }
+
+    // -------------------------------------------------------------------------
+    // 35. UCB1 Bandit Selector (Batch 7)
+    // -------------------------------------------------------------------------
+
+    public static com.msp.prob.ucb1.Ucb1BanditSelector ucb1Bandit(List<String> arms) {
+        return new com.msp.prob.ucb1.Ucb1BanditSelector(arms);
+    }
 }

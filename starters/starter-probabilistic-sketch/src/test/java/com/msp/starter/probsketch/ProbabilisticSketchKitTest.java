@@ -408,4 +408,23 @@ class ProbabilisticSketchKitTest {
         var ab = ProbabilisticSketchKit.evaluateAbTestChiSquare(100, 1000, 160, 1000, 0.05);
         assertTrue(ab.statisticallySignificant());
     }
+
+    @Test
+    void batch7ProbabilisticSkillsThroughFacade() {
+        var wt = ProbabilisticSketchKit.evaluateWelchTTest(
+                new double[]{10, 11, 10, 9, 10}, new double[]{14, 15, 14, 13, 14}, 0.05);
+        assertTrue(wt.statisticallySignificant());
+
+        var bay = ProbabilisticSketchKit.evaluateBayesianAb(50, 500, 85, 500);
+        assertTrue(bay.probTreatmentBeatsControl() > 0.98);
+
+        assertTrue(ProbabilisticSketchKit.requiredProportionSampleSize(0.10, 0.02, 0.05, 0.80) > 3000);
+
+        var eg = ProbabilisticSketchKit.epsilonGreedyBandit(List.of("a", "b"), 0.0, new java.util.Random(1));
+        eg.recordReward("b", 1.0);
+        assertEquals("b", eg.selectArm());
+
+        var ucb = ProbabilisticSketchKit.ucb1Bandit(List.of("a", "b"));
+        assertEquals("a", ucb.selectArm());
+    }
 }

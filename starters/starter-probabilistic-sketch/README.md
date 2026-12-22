@@ -193,3 +193,10 @@ Built JAR artifacts are placed under `modules/<skill-name>/build/libs/<skill-nam
 - `skill-prob-cusum-changepoint-detector`: 양방향 Page CUSUM 평균 이동 변화점 탐지기 (`ProbabilisticSketchKit.cusumDetector()`)
 - `skill-prob-holt-winters-forecaster`: Holt-Winters 가법 삼중 지수 평활 시계열 예측기 (`ProbabilisticSketchKit.holtWintersForecaster()`)
 - `skill-prob-ab-test-chi-square-eval`: 2x2 분할표 카이제곱 통계량·p-value·리프트 A/B 테스트 평가기 (`ProbabilisticSketchKit.evaluateAbTestChiSquare()`)
+
+## Batch 7 Expansion (Modules #31–#35)
+- `skill-prob-ab-test-welch-ttest-eval`: `ProbabilisticSketchKit.evaluateWelchTTest(...)` — 연속형 지표 A/B 테스트 Welch t-검정 및 p-value 계산기
+- `skill-prob-ab-test-bayesian-beta`: `ProbabilisticSketchKit.evaluateBayesianAb(...)` — 베이지안 Beta-Binomial A/B 승률·기대손실 계산기
+- `skill-prob-ab-test-sample-size-calc`: `ProbabilisticSketchKit.requiredProportionSampleSize(...)` — 검정력(Power)·MDE 기반 필요 표본 크기 계산기
+- `skill-prob-mab-epsilon-greedy-bandit`: `ProbabilisticSketchKit.epsilonGreedyBandit(...)` — Multi-Armed Bandit Epsilon-Greedy 탐색/활용 엔진
+- `skill-prob-mab-ucb1-bandit-selector`: `ProbabilisticSketchKit.ucb1Bandit(...)` — 신뢰상한(UCB1) 기반 동적 트래픽 분배 밴딧

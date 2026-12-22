@@ -222,3 +222,10 @@ Built JAR artifacts are placed under `modules/<skill-name>/build/libs/<skill-nam
 - `skill-conc-double-buffer-swapper`: 무잠금 읽기·원자적 스왑 더블 버퍼 스위처 (`ResilienceFlowKit.doubleBufferSwapper()`)
 - `skill-conc-read-copy-update-rcu-holder`: 에포크 기반 RCU(Read-Copy-Update) 불변 스냅샷 홀더 (`ResilienceFlowKit.rcuHolder()`)
 - `skill-conc-lock-free-treiber-stack`: `AtomicReference` CAS 기반 락프리 Treiber LIFO 스택 (`ResilienceFlowKit.treiberStack()`)
+
+## Batch 7 Expansion (Modules #31–#35)
+- `skill-conc-lock-free-ms-queue`: `ResilienceFlowKit.michaelScottQueue()` — Michael-Scott CAS 락프리 FIFO 큐
+- `skill-conc-hazard-epoch-reclaimer-lite`: `ResilienceFlowKit.epochReclaimer()` — 에포크 기반 안전한 지연 리소스 회수기
+- `skill-conc-lease-renewal-watchdog`: `ResilienceFlowKit.leaseRenewalWatchdog(clock)` — 임대(Lease) 기반 분산락 자동 갱신 워치독
+- `skill-conc-keyed-reentrant-mutex-pool`: `ResilienceFlowKit.keyedMutexPool()` — 키별 참조 카운트 자동 정리 뮤텍스 풀
+- `skill-conc-ordered-multi-lock-acquirer`: `ResilienceFlowKit.orderedMultiLockAcquirer()` — 키 정렬 데드락 차단 다중 락 획득기

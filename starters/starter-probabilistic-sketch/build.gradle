@@ -38,4 +38,10 @@ dependencies {
     api project(':modules:skill-prob-cusum-changepoint-detector')
     api project(':modules:skill-prob-holt-winters-forecaster')
     api project(':modules:skill-prob-ab-test-chi-square-eval')
+    // Batch 7
+    api project(':modules:skill-prob-ab-test-welch-ttest-eval')
+    api project(':modules:skill-prob-ab-test-bayesian-beta')
+    api project(':modules:skill-prob-ab-test-sample-size-calc')
+    api project(':modules:skill-prob-mab-epsilon-greedy-bandit')
+    api project(':modules:skill-prob-mab-ucb1-bandit-selector')
 }

@@ -473,4 +473,27 @@ class ResilienceFlowKitTest {
         stack.push("top");
         assertEquals(Optional.of("top"), stack.pop());
     }
+
+    @Test
+    void batch7ResilienceSkillsThroughFacade() {
+        var q = ResilienceFlowKit.<String>michaelScottQueue();
+        q.enqueue("m1");
+        assertEquals(Optional.of("m1"), q.dequeue());
+
+        var eb = ResilienceFlowKit.epochReclaimer();
+        int[] freed = {0};
+        eb.retire(() -> freed[0]++);
+        assertEquals(1, eb.advanceAndReclaim());
+
+        var wd = ResilienceFlowKit.leaseRenewalWatchdog(java.time.Clock.systemUTC());
+        wd.register("k1", Duration.ofSeconds(10), 0.5, () -> true);
+        assertTrue(wd.isHeld("k1"));
+
+        var pool = ResilienceFlowKit.<String>keyedMutexPool();
+        assertEquals("ok", pool.withLock("u1", () -> "ok"));
+        assertEquals(0, pool.activeKeyCount());
+
+        var multi = ResilienceFlowKit.orderedMultiLockAcquirer();
+        assertEquals("done", multi.withLocks(List.of("b", "a"), () -> "done"));
+    }
 }
