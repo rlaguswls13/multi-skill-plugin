@@ -516,4 +516,36 @@ public final class CronSchedulingKit {
             java.time.Clock clock, Duration dueSoonThreshold) {
         return new com.msp.time.milestone.CountdownMilestoneTracker(clock, dueSoonThreshold);
     }
+
+    // --- 31. ISO-8601 Workweek Calculator (Batch 7) ---
+
+    public static com.msp.time.isoweek.Iso8601WorkweekCalculator.IsoWeekDate isoWeekDate(LocalDate date) {
+        return com.msp.time.isoweek.Iso8601WorkweekCalculator.fromLocalDate(date);
+    }
+
+    // --- 32. Fiscal 4-4-5 Calendar (Batch 7) ---
+
+    public static com.msp.time.fiscal445.FiscalQuarter445Calendar fiscal445Calendar(
+            int baseFiscalYear, LocalDate start, com.msp.time.fiscal445.FiscalQuarter445Calendar.Pattern pattern) {
+        return new com.msp.time.fiscal445.FiscalQuarter445Calendar(baseFiscalYear, start, pattern);
+    }
+
+    // --- 33. KRX/NYSE Market Trading Hours (Batch 7) ---
+
+    public static com.msp.time.market.MarketTradingHoursCalculator.Session marketSession(
+            com.msp.time.market.MarketTradingHoursCalculator.Market market, Instant instant, Set<LocalDate> holidays) {
+        return com.msp.time.market.MarketTradingHoursCalculator.classify(market, instant, holidays);
+    }
+
+    // --- 34. Solar Sunrise/Sunset Calculator (Batch 7) ---
+
+    public static com.msp.time.solar.SunriseSunsetSolarCalc.SolarTimes solarTimes(double lat, double lon, LocalDate date) {
+        return com.msp.time.solar.SunriseSunsetSolarCalc.calculate(lat, lon, date);
+    }
+
+    // --- 35. Moon Phase Calculator (Batch 7) ---
+
+    public static com.msp.time.moon.MoonPhaseCalculator.LunarInfo moonPhase(LocalDate utcDate) {
+        return com.msp.time.moon.MoonPhaseCalculator.calculate(utcDate);
+    }
 }

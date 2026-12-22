@@ -41,4 +41,10 @@ dependencies {
     api project(':modules:skill-sys-os-distro-arch-detector')
     api project(':modules:skill-sys-shell-command-escaper')
     api project(':modules:skill-sys-process-supervisor-restart')
+    // Batch 7
+    api project(':modules:skill-sys-process-output-ring-capture')
+    api project(':modules:skill-sys-stdin-tty-prompt-helper')
+    api project(':modules:skill-sys-cli-progress-bar-renderer')
+    api project(':modules:skill-sys-cli-tree-visualizer')
+    api project(':modules:skill-sys-cli-diff-side-by-side')
 }

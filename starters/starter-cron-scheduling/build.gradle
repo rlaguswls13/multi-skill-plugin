@@ -38,4 +38,10 @@ dependencies {
     api project(':modules:skill-time-deadline-budget-splitter')
     api project(':modules:skill-time-maintenance-window-planner')
     api project(':modules:skill-time-countdown-milestone-tracker')
+    // Batch 7
+    api project(':modules:skill-time-workweek-iso8601-calculator')
+    api project(':modules:skill-time-fiscal-quarter-445-calendar')
+    api project(':modules:skill-time-market-trading-hours-krx')
+    api project(':modules:skill-time-sunrise-sunset-solar-calc')
+    api project(':modules:skill-time-moon-phase-calculator')
 }
