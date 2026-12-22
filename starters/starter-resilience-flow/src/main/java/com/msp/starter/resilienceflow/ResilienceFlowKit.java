@@ -382,4 +382,34 @@ public final class ResilienceFlowKit {
     public static <T> com.msp.conc.treiber.LockFreeTreiberStack<T> treiberStack() {
         return new com.msp.conc.treiber.LockFreeTreiberStack<>();
     }
+
+    // --- 31. Michael-Scott Lock-Free FIFO Queue (Batch 7) ---
+
+    public static <T> com.msp.conc.msqueue.MichaelScottLockFreeQueue<T> michaelScottQueue() {
+        return new com.msp.conc.msqueue.MichaelScottLockFreeQueue<>();
+    }
+
+    // --- 32. Epoch-Based Deferred Reclaimer (Batch 7) ---
+
+    public static com.msp.conc.epochreclaim.EpochReclaimerLite epochReclaimer() {
+        return new com.msp.conc.epochreclaim.EpochReclaimerLite();
+    }
+
+    // --- 33. Lease Renewal Watchdog (Batch 7) ---
+
+    public static com.msp.conc.leasewatchdog.LeaseRenewalWatchdog leaseRenewalWatchdog(java.time.Clock clock) {
+        return new com.msp.conc.leasewatchdog.LeaseRenewalWatchdog(clock);
+    }
+
+    // --- 34. Keyed Reentrant Mutex Pool (Batch 7) ---
+
+    public static <K> com.msp.conc.keyedmutex.KeyedReentrantMutexPool<K> keyedMutexPool() {
+        return new com.msp.conc.keyedmutex.KeyedReentrantMutexPool<>();
+    }
+
+    // --- 35. Ordered Multi-Lock Acquirer (Batch 7) ---
+
+    public static com.msp.conc.multilock.OrderedMultiLockAcquirer orderedMultiLockAcquirer() {
+        return new com.msp.conc.multilock.OrderedMultiLockAcquirer();
+    }
 }

@@ -1,0 +1,1 @@
+description = 'Keyed reentrant mutex pool with automatic idle key cleanup'

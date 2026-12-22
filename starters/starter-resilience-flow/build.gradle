@@ -38,4 +38,10 @@ dependencies {
     api project(':modules:skill-conc-double-buffer-swapper')
     api project(':modules:skill-conc-read-copy-update-rcu-holder')
     api project(':modules:skill-conc-lock-free-treiber-stack')
+    // Batch 7
+    api project(':modules:skill-conc-lock-free-ms-queue')
+    api project(':modules:skill-conc-hazard-epoch-reclaimer-lite')
+    api project(':modules:skill-conc-lease-renewal-watchdog')
+    api project(':modules:skill-conc-keyed-reentrant-mutex-pool')
+    api project(':modules:skill-conc-ordered-multi-lock-acquirer')
 }
