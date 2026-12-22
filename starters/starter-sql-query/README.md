@@ -203,3 +203,10 @@ Built JAR artifacts are placed under `modules/<skill-name>/build/libs/<skill-nam
 - `skill-sql-materialized-path-helper`: Materialized Path 경로 빌더·서브트리 LIKE·리페어런트 헬퍼 (`SqlQueryKit.newMaterializedPathHelper()`)
 - `skill-sql-nested-set-model-calculator`: Nested Set(MPTT) `lft`/`rgt` 계산기 및 무결성 검증기 (`SqlQueryKit.computeNestedSet()`)
 - `skill-sql-fulltext-boolean-query-builder`: PostgreSQL/MySQL/SQLite FTS5 풀텍스트 불리언 쿼리 빌더 (`SqlQueryKit.newFulltextQueryBuilder()`)
+
+## Batch 7 Expansion (Modules #31–#35)
+- `skill-sql-tsquery-sanitizer-builder`: `SqlQueryKit.buildSafeTsQuery(...)` — PostgreSQL `to_tsquery` 안전 토큰 변환·이스케이퍼
+- `skill-sql-range-partition-ddl-planner`: `SqlQueryKit.planMonthlyRangePartitions(...)` — 월별/일별 RANGE 파티션 DDL 자동 생성·보관주기 계산기
+- `skill-sql-hash-shard-consistent-mapper`: `SqlQueryKit.newHashShardMapper(nodes)` — 논리 샤드(1024개) → 물리 DB 노드 매핑 라우터
+- `skill-sql-cdc-row-diff-extractor`: `SqlQueryKit.extractCdcRowDiff(...)` — Before/After Row 맵 비교 및 변경 컬럼(CDC) 추출기
+- `skill-sql-audit-trigger-ddl-generator`: `SqlQueryKit.generateAuditTriggerDdl(...)` — 테이블 변경 이력 감사 트리거 DDL 방언별 생성기

@@ -385,4 +385,23 @@ class NetworkGeoKitTest {
         var hex = NetworkGeoKit.latLonToHex(37.5665, 126.9780, 6);
         assertEquals(6, com.msp.net.hexgrid.GeoHexGridLite.neighbors(hex).size());
     }
+
+    @Test
+    void batch7NetworkGeoSkillsThroughFacade() {
+        var cell = NetworkGeoKit.encodeHilbertCell(37.5665, 126.9780, 10);
+        assertEquals(10, cell.level());
+
+        var dest = NetworkGeoKit.geoDestination(0.0, 0.0, 0.0, 111_195.0);
+        assertEquals(1.0, dest.latitude(), 0.02);
+
+        double dist = NetworkGeoKit.vincentyDistanceMeters(37.5665, 126.9780, 35.1796, 129.0756);
+        assertTrue(dist > 320_000.0 && dist < 330_000.0);
+
+        var geom = NetworkGeoKit.parseWkt("POINT (126.978 37.5665)");
+        assertEquals("POINT (126.978 37.5665)", geom.toWkt());
+
+        String geoJson = NetworkGeoKit.encodeGeoJsonFeature(
+                com.msp.net.geojson.GeoJsonFeatureCodec.Feature.point("p1", 126.978, 37.5665, java.util.Map.of("city", "Seoul")));
+        assertTrue(geoJson.contains("\"city\":\"Seoul\""));
+    }
 }

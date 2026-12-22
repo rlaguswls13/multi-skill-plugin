@@ -40,4 +40,10 @@ dependencies {
     api project(':modules:skill-net-connection-pool-generic')
     api project(':modules:skill-net-keepalive-heartbeat-tracker')
     api project(':modules:skill-net-geo-h3-hex-grid-lite')
+    // Batch 7
+    api project(':modules:skill-net-geo-s2-hilbert-cell-lite')
+    api project(':modules:skill-net-geo-bearing-destination-calc')
+    api project(':modules:skill-net-geo-vincenty-ellipsoid-dist')
+    api project(':modules:skill-net-geo-wkt-geometry-parser')
+    api project(':modules:skill-net-geo-geojson-feature-codec')
 }

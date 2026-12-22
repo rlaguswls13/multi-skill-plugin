@@ -473,4 +473,50 @@ public final class SqlQueryKit {
     public static com.msp.sql.fulltext.FulltextBooleanQueryBuilder newFulltextQueryBuilder() {
         return new com.msp.sql.fulltext.FulltextBooleanQueryBuilder();
     }
+
+    // -------------------------------------------------------------------------
+    // 31. PostgreSQL tsquery Sanitizer Builder (Batch 7)
+    // -------------------------------------------------------------------------
+
+    public static String buildSafeTsQuery(
+            String rawInput, com.msp.sql.tsquery.TsQuerySanitizerBuilder.JoinMode mode, boolean prefixMatch) {
+        return com.msp.sql.tsquery.TsQuerySanitizerBuilder.buildTsQuery(rawInput, mode, prefixMatch);
+    }
+
+    // -------------------------------------------------------------------------
+    // 32. RANGE Partition DDL Planner (Batch 7)
+    // -------------------------------------------------------------------------
+
+    public static List<com.msp.sql.partition.RangePartitionDdlPlanner.PartitionPlan> planMonthlyRangePartitions(
+            String table, java.time.YearMonth startMonth, int months,
+            com.msp.sql.partition.RangePartitionDdlPlanner.Dialect dialect) {
+        return com.msp.sql.partition.RangePartitionDdlPlanner.planMonthly(table, startMonth, months, dialect);
+    }
+
+    // -------------------------------------------------------------------------
+    // 33. Hash Shard Consistent Mapper (Batch 7)
+    // -------------------------------------------------------------------------
+
+    public static com.msp.sql.hashshard.HashShardConsistentMapper newHashShardMapper(List<String> physicalNodes) {
+        return new com.msp.sql.hashshard.HashShardConsistentMapper(physicalNodes);
+    }
+
+    // -------------------------------------------------------------------------
+    // 34. CDC Row Diff Extractor (Batch 7)
+    // -------------------------------------------------------------------------
+
+    public static com.msp.sql.cdcdiff.CdcRowDiffExtractor.RowDiff extractCdcRowDiff(
+            Map<String, ?> before, Map<String, ?> after, java.util.Set<String> ignoredColumns) {
+        return com.msp.sql.cdcdiff.CdcRowDiffExtractor.diff(before, after, ignoredColumns);
+    }
+
+    // -------------------------------------------------------------------------
+    // 35. Audit Trigger DDL Generator (Batch 7)
+    // -------------------------------------------------------------------------
+
+    public static String generateAuditTriggerDdl(
+            String sourceTable, String auditTable, String pkColumn,
+            com.msp.sql.audittrigger.AuditTriggerDdlGenerator.Dialect dialect) {
+        return com.msp.sql.audittrigger.AuditTriggerDdlGenerator.generate(sourceTable, auditTable, pkColumn, dialect);
+    }
 }

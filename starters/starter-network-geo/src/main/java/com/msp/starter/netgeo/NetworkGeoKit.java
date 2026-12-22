@@ -435,4 +435,36 @@ public final class NetworkGeoKit {
     public static com.msp.net.hexgrid.GeoHexGridLite.HexCell latLonToHex(double lat, double lon, int resolution) {
         return com.msp.net.hexgrid.GeoHexGridLite.latLonToHex(lat, lon, resolution);
     }
+
+    // --- 31. S2 Hilbert Cell Indexer (Batch 7) ---
+
+    public static com.msp.net.s2hilbert.S2HilbertCellLite.CellId encodeHilbertCell(double lat, double lon, int level) {
+        return com.msp.net.s2hilbert.S2HilbertCellLite.encode(lat, lon, level);
+    }
+
+    // --- 32. Geo Bearing & Destination Calc (Batch 7) ---
+
+    public static com.msp.net.geobearing.GeoBearingDestinationCalc.GeoPoint geoDestination(
+            double lat, double lon, double bearingDegrees, double distanceMeters) {
+        return com.msp.net.geobearing.GeoBearingDestinationCalc.destination(
+                new com.msp.net.geobearing.GeoBearingDestinationCalc.GeoPoint(lat, lon), bearingDegrees, distanceMeters);
+    }
+
+    // --- 33. WGS-84 Vincenty Ellipsoid Distance (Batch 7) ---
+
+    public static double vincentyDistanceMeters(double lat1, double lon1, double lat2, double lon2) {
+        return com.msp.net.vincenty.VincentyEllipsoidDistance.distanceMeters(lat1, lon1, lat2, lon2);
+    }
+
+    // --- 34. WKT Geometry Parser (Batch 7) ---
+
+    public static com.msp.net.wkt.WktGeometryParser.Geometry parseWkt(String wkt) {
+        return com.msp.net.wkt.WktGeometryParser.parse(wkt);
+    }
+
+    // --- 35. RFC 7946 GeoJSON Feature Codec (Batch 7) ---
+
+    public static String encodeGeoJsonFeature(com.msp.net.geojson.GeoJsonFeatureCodec.Feature feature) {
+        return com.msp.net.geojson.GeoJsonFeatureCodec.toGeoJson(feature);
+    }
 }

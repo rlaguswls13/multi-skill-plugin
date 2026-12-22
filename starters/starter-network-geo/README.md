@@ -175,3 +175,10 @@ Built JAR artifacts are placed under `modules/<skill-name>/build/libs/<skill-nam
 - `skill-net-connection-pool-generic`: 헬스체크·유휴 만료·`AutoCloseable` 리스 지원 제네릭 커넥션 풀 (`NetworkGeoKit.newConnectionPool()`)
 - `skill-net-keepalive-heartbeat-tracker`: 피어 하트비트 누락 기반 `ALIVE`/`SUSPECT`/`DEAD` 추적기 (`NetworkGeoKit.newHeartbeatTracker()`)
 - `skill-net-geo-h3-hex-grid-lite`: 경량 육각 공간 인덱스(Hex Cell) 인코더·k-Ring 이웃 탐색 (`NetworkGeoKit.latLonToHex()`)
+
+## Batch 7 Expansion (Modules #31–#35)
+- `skill-net-geo-s2-hilbert-cell-lite`: `NetworkGeoKit.encodeHilbertCell(lat, lon, level)` — 구면 힐베르트 곡선 기반 2D 공간 셀 인덱서
+- `skill-net-geo-bearing-destination-calc`: `NetworkGeoKit.geoDestination(lat, lon, bearing, dist)` — 방위각 및 거리 기반 목적지 좌표 계산기
+- `skill-net-geo-vincenty-ellipsoid-dist`: `NetworkGeoKit.vincentyDistanceMeters(...)` — WGS-84 타원체 Vincenty 고정밀 측지 거리 계산기
+- `skill-net-geo-wkt-geometry-parser`: `NetworkGeoKit.parseWkt(wkt)` — Well-Known Text(POINT/LINESTRING/POLYGON) 파서/라이터
+- `skill-net-geo-geojson-feature-codec`: `NetworkGeoKit.encodeGeoJsonFeature(feature)` — RFC 7946 GeoJSON Feature/Collection 경량 코덱
