@@ -29,11 +29,8 @@ jobs:
     - name: Grant Execute Permission for Gradlew
       run: chmod +x gradlew
 
-    - name: Run JUnit 5 Tests across all Modules & Starters
-      run: ./gradlew test --no-daemon
-
-    - name: Build Standalone JARs for all Modules & Starters
-      run: ./gradlew jar --no-daemon
+    - name: Run JUnit 5 Tests & Build Standalone JARs across all Modules & Starters
+      run: ./gradlew test jar --no-daemon --max-workers=4 --console=plain
 
     - name: Verify Standalone JARs Count
       run: |

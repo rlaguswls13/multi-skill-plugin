@@ -248,7 +248,7 @@ class ResilienceTest {
         void concurrentExecution() throws InterruptedException {
             CircuitBreaker cb = Resilience.circuitBreaker("concurrent-cb")
                     .failureRateThreshold(60.0)
-                    .minimumCalls(10)
+                    .minimumCalls(20)
                     .slidingWindowSize(20)
                     .build();
 
