@@ -472,4 +472,21 @@ class DataFormatDiffKitTest {
         assertFalse(DataFormatDiffKit.diffGraphQlSdl("type A { id: ID! }", "type A { id: String }").isEmpty());
         assertEquals("proto3", DataFormatDiffKit.parseProto3("syntax = \"proto3\"; message M { int32 a = 1; }").syntax());
     }
+
+    @Test
+    void batch7DataFormatSkillsThroughFacade() {
+        var v1 = new com.msp.fmt.avrocompat.AvroSchemaCompatChecker.RecordSchema("R", List.of(
+                new com.msp.fmt.avrocompat.AvroSchemaCompatChecker.Field("id", "int", false)));
+        var v2 = new com.msp.fmt.avrocompat.AvroSchemaCompatChecker.RecordSchema("R", List.of(
+                new com.msp.fmt.avrocompat.AvroSchemaCompatChecker.Field("id", "long", false)));
+        assertTrue(DataFormatDiffKit.checkAvroCompatibility(v1, v2,
+                com.msp.fmt.avrocompat.AvroSchemaCompatChecker.Mode.BACKWARD).compatible());
+
+        var tbl = DataFormatDiffKit.parseMarkdownTable("| A | B |\n| --- | --- |\n| 1 | 2 |");
+        assertEquals("2", tbl.rows().get(0).get("B"));
+
+        assertEquals("Title", DataFormatDiffKit.parseAsciiDoc("= Title\n== Sec").title());
+        assertEquals(1, DataFormatDiffKit.parseRst("Head\n====\n.. note::\n   hi").directives().size());
+        assertEquals("a\nc", DataFormatDiffKit.applyUnifiedDiff("a\nb", "@@ -1,2 +1,2 @@\n a\n-b\n+c\n"));
+    }
 }

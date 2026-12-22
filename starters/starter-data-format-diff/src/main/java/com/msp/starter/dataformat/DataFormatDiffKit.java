@@ -386,4 +386,38 @@ public final class DataFormatDiffKit {
     public static com.msp.fmt.proto3.Proto3ParserLite.ProtoFile parseProto3(String protoSource) {
         return com.msp.fmt.proto3.Proto3ParserLite.parse(protoSource);
     }
+
+    // --- 31. Avro Schema Compatibility Checker (Batch 7) ---
+
+    public static com.msp.fmt.avrocompat.AvroSchemaCompatChecker.CompatibilityResult checkAvroCompatibility(
+            com.msp.fmt.avrocompat.AvroSchemaCompatChecker.RecordSchema oldSchema,
+            com.msp.fmt.avrocompat.AvroSchemaCompatChecker.RecordSchema newSchema,
+            com.msp.fmt.avrocompat.AvroSchemaCompatChecker.Mode mode) {
+        return com.msp.fmt.avrocompat.AvroSchemaCompatChecker.check(oldSchema, newSchema, mode);
+    }
+
+    // --- 32. GFM Markdown Table Parser (Batch 7) ---
+
+    public static com.msp.fmt.mdtable.MarkdownTableParser.ParsedTable parseMarkdownTable(String markdownTable) {
+        return com.msp.fmt.mdtable.MarkdownTableParser.parse(markdownTable);
+    }
+
+    // --- 33. AsciiDoc Header & TOC Parser (Batch 7) ---
+
+    public static com.msp.fmt.asciidoc.AsciiDocHeaderTocParser.ParsedAsciiDoc parseAsciiDoc(String adoc) {
+        return com.msp.fmt.asciidoc.AsciiDocHeaderTocParser.parse(adoc);
+    }
+
+    // --- 34. reStructuredText Directive Parser (Batch 7) ---
+
+    public static com.msp.fmt.rst.RstDirectiveParserLite.ParsedRst parseRst(String rst) {
+        return com.msp.fmt.rst.RstDirectiveParserLite.parse(rst);
+    }
+
+    // --- 35. GNU Unified Diff Patch Applier (Batch 7) ---
+
+    public static String applyUnifiedDiff(String originalText, String diffText) {
+        var patch = com.msp.fmt.unifieddiff.UnifiedDiffPatchApplier.parse(diffText);
+        return com.msp.fmt.unifieddiff.UnifiedDiffPatchApplier.apply(originalText, patch);
+    }
 }

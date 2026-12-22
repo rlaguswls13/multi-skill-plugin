@@ -473,4 +473,29 @@ class ObservabilityDiagKitTest {
 
         assertTrue(ObservabilityDiagKit.estimateObjectGraphSize(List.of("a", "b")).estimatedBytes() > 0);
     }
+
+    @Test
+    void batch7ObservabilitySkillsThroughFacade() {
+        var canary = ObservabilityDiagKit.newLeakCanary(java.time.Clock.systemUTC(), java.time.Duration.ZERO);
+        Object pinned = new Object();
+        canary.watch(pinned, "pin");
+        assertEquals(1, canary.retainedSuspects().size());
+
+        assertTrue(ObservabilityDiagKit.detectConfigDrift(Map.of("a", "1"), Map.of("a", "2")).hasDrift());
+
+        var cmp = ObservabilityDiagKit.compareCanaryMetrics(
+                new double[]{10, 11, 12, 13}, new double[]{10, 11, 12, 13}, 1.2, 1.96);
+        assertEquals(com.msp.obs.canary.CanaryMetricComparator.Verdict.PROMOTE, cmp.verdict());
+
+        Instant t0 = Instant.parse("2026-01-01T00:00:00Z");
+        var sla = ObservabilityDiagKit.evaluateSlaLedger(
+                List.of(new com.msp.obs.slaledger.SlaUptimeDowntimeLedger.ProbeEvent(t0, true)),
+                t0.plusSeconds(60), 99.9);
+        assertTrue(sla.slaMet());
+
+        var probe = ObservabilityDiagKit.newSyntheticProbeRunner(spec ->
+                new com.msp.obs.synthprobe.SyntheticHttpProbeRunner.TransportResponse(200, "OK", java.time.Duration.ofMillis(10)));
+        assertTrue(probe.runOne(new com.msp.obs.synthprobe.SyntheticHttpProbeRunner.ProbeSpec(
+                "h", "https://x", 200, "OK", java.time.Duration.ofMillis(100))).healthy());
+    }
 }

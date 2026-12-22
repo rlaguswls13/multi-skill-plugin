@@ -211,3 +211,10 @@ Built JAR artifacts are placed under `modules/<skill-name>/build/libs/<skill-nam
 - `skill-fmt-swagger-path-diff-checker`: Swagger/OpenAPI 엔드포인트 파괴적 변경 Diff 검사기 (`DataFormatDiffKit.diffSwaggerPaths()`)
 - `skill-fmt-graphql-sdl-schema-diff`: GraphQL SDL 타입/필드 파괴적 변경 감지기 (`DataFormatDiffKit.diffGraphQlSdl()`)
 - `skill-fmt-protobuf-proto3-parser-lite`: Proto3 `.proto` 스키마·메시지·필드 디스크립터 파서 (`DataFormatDiffKit.parseProto3()`)
+
+## Batch 7 Expansion (Modules #31–#35)
+- `skill-fmt-avro-schema-compat-checker`: `DataFormatDiffKit.checkAvroCompatibility(...)` — Avro 스키마 Backward/Forward/Full 호환성 검증기
+- `skill-fmt-markdown-table-parser`: `DataFormatDiffKit.parseMarkdownTable(md)` — GFM Markdown 표 → 구조화 레코드 리스트 파서
+- `skill-fmt-asciidoc-header-toc-parser`: `DataFormatDiffKit.parseAsciiDoc(adoc)` — AsciiDoc 헤더·섹션 트리·코드블록 추출기
+- `skill-fmt-rst-directive-parser-lite`: `DataFormatDiffKit.parseRst(rst)` — reStructuredText 섹션·지시어 경량 파서
+- `skill-fmt-unified-diff-patch-applier`: `DataFormatDiffKit.applyUnifiedDiff(orig, diff)` — GNU Unified Diff 파싱·검증·적용 엔진
