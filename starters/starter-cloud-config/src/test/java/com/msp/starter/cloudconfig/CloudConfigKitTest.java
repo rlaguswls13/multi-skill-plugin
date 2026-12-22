@@ -355,4 +355,31 @@ class CloudConfigKitTest {
                 .defineTier("PRO", new com.msp.cloud.rateplan.RatePlanTierResolver.RateLimitQuota(100, 20, 5));
         assertEquals(100, rp.resolve("t1", "PRO", "/x").requestsPerMinute());
     }
+
+    @Test
+    void batch7CloudSkillsViaFacade() {
+        var mg = CloudConfigKit.newMaintenanceModeGate().allowBypassIp("10.0.0.1");
+        mg.enable("upgrading", Duration.ofMinutes(5));
+        assertEquals(503, mg.evaluate("1.2.3.4", null).httpStatus());
+        assertTrue(mg.evaluate("10.0.0.1", null).allowed());
+
+        var ro = CloudConfigKit.newReadOnlyDegradeSwitch(Clock.systemUTC());
+        ro.enterReadOnly("failover");
+        assertTrue(ro.evaluateHttpMethod("GET").permitted());
+        assertFalse(ro.evaluateHttpMethod("POST").permitted());
+
+        var cost = CloudConfigKit.estimateCloudCost(
+                new com.msp.cloud.costcalc.CloudCostUnitCalculator.UsageSpec(2, 4, 10, 0, 0),
+                new com.msp.cloud.costcalc.CloudCostUnitCalculator.RateCard(
+                        new java.math.BigDecimal("0.05"), new java.math.BigDecimal("0.01"),
+                        java.math.BigDecimal.ZERO, java.math.BigDecimal.ZERO));
+        assertEquals(new java.math.BigDecimal("1.4000"), cost.totalCost());
+
+        var hpa = CloudConfigKit.newHpaSimulator(
+                new com.msp.cloud.hpasim.AutoscalerHpaSimulator.HpaPolicy(1, 5, 50.0, 0.1, Duration.ZERO, Duration.ZERO), 2);
+        assertEquals(4, hpa.evaluate(100.0, Instant.now()).desiredReplicas());
+
+        var spot = CloudConfigKit.newSpotInterruptionHandler().registerHook("save", () -> {});
+        assertTrue(spot.onInterruptionNotice(Instant.now()).allSucceeded());
+    }
 }

@@ -179,3 +179,10 @@ Built JAR artifacts are placed under `modules/<skill-name>/build/libs/<skill-nam
 - `skill-cloud-module-lifecycle-graph`: DAG 위상 기동·역순 종료·자동 롤백 모듈 수명주기 그래프 (`CloudConfigKit.newModuleLifecycleGraph()`)
 - `skill-cloud-circuit-config-reloader`: 검증·이력·롤백 지원 서킷브레이커 설정 핫 리로더 (`CloudConfigKit.newCircuitConfigReloader()`)
 - `skill-cloud-rate-plan-tier-resolver`: 멀티테넌트 요금제·개별 오버라이드·엔드포인트 가중치 쿼터 리졸버 (`CloudConfigKit.newRatePlanTierResolver()`)
+
+## Batch 7 Expansion (Modules #31–#35)
+- `skill-cloud-maintenance-mode-gate`: `CloudConfigKit.newMaintenanceModeGate()` — 점검 모드 활성화·우회 IP/토큰 허용·503 응답 게이트
+- `skill-cloud-readonly-degrade-switch`: `CloudConfigKit.newReadOnlyDegradeSwitch(clock)` — DB 장애 시 쓰기 차단·읽기 전용 디그레이드 스위치
+- `skill-cloud-cost-unit-calculator`: `CloudConfigKit.estimateCloudCost(usage, rates)` — CPU/메모리/스토리지/트래픽 클라우드 원가 추정기
+- `skill-cloud-autoscaler-hpa-simulator`: `CloudConfigKit.newHpaSimulator(policy, initial)` — 목표 사용률·쿨다운 반영 HPA 레플리카 시뮬레이터
+- `skill-cloud-spot-interruption-handler`: `CloudConfigKit.newSpotInterruptionHandler()` — 스팟 인스턴스 종료 예고 체크포인트·드레인 핸들러

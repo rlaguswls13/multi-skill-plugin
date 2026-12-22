@@ -37,4 +37,10 @@ dependencies {
     api project(':modules:skill-cloud-module-lifecycle-graph')
     api project(':modules:skill-cloud-circuit-config-reloader')
     api project(':modules:skill-cloud-rate-plan-tier-resolver')
+    // Batch 7
+    api project(':modules:skill-cloud-maintenance-mode-gate')
+    api project(':modules:skill-cloud-readonly-degrade-switch')
+    api project(':modules:skill-cloud-cost-unit-calculator')
+    api project(':modules:skill-cloud-autoscaler-hpa-simulator')
+    api project(':modules:skill-cloud-spot-interruption-handler')
 }

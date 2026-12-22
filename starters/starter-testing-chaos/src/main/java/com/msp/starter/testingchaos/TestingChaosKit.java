@@ -317,4 +317,30 @@ public final class TestingChaosKit {
     public static com.msp.test.sqlcount.SqlQueryCountAsserter newSqlQueryCountAsserter() {
         return new com.msp.test.sqlcount.SqlQueryCountAsserter();
     }
+
+    // --- 31. Log Capture Appender Spy (Batch 7) ---
+    public static com.msp.test.logspy.LogCaptureAppenderSpy attachLogSpy(String loggerName) {
+        return com.msp.test.logspy.LogCaptureAppenderSpy.attach(loggerName);
+    }
+
+    // --- 32. Stdout/Stderr Capturer (Batch 7) ---
+    public static com.msp.test.stdcapture.StdoutStderrCapturer.CapturedOutput captureStdStreams(Runnable action) {
+        return com.msp.test.stdcapture.StdoutStderrCapturer.capture(action);
+    }
+
+    // --- 33. Temp File Tree Builder (Batch 7) ---
+    public static com.msp.test.filetree.TempFileTreeBuilder newTempFileTree() {
+        return new com.msp.test.filetree.TempFileTreeBuilder();
+    }
+
+    // --- 34. Fixture Template Loader (Batch 7) ---
+    public static String interpolateFixture(String template, java.util.Map<String, ?> variables, boolean strict) {
+        return com.msp.test.fixtureloader.FixtureTemplateLoader.interpolate(template, variables, strict);
+    }
+
+    // --- 35. Golden CSV Comparator (Batch 7) ---
+    public static com.msp.test.goldencsv.GoldenCsvComparator.ComparisonResult compareGoldenCsv(
+            String expectedCsv, String actualCsv, double epsilon) {
+        return com.msp.test.goldencsv.GoldenCsvComparator.compare(expectedCsv, actualCsv, epsilon);
+    }
 }

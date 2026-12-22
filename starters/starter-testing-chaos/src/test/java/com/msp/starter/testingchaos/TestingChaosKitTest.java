@@ -343,6 +343,24 @@ class TestingChaosKitTest {
         sql.assertMaxSelects(1);
     }
 
+    @Test
+    void batch7TestingSkillsViaFacade() throws Exception {
+        try (var spy = TestingChaosKit.attachLogSpy("facade.log.test")) {
+            java.util.logging.Logger.getLogger("facade.log.test").info("ready");
+            assertTrue(spy.contains(java.util.logging.Level.INFO, "ready"));
+        }
+
+        var cap = TestingChaosKit.captureStdStreams(() -> System.out.print("ok"));
+        assertEquals("ok", cap.stdout());
+
+        try (var tree = TestingChaosKit.newTempFileTree().file("a.txt", "hi").build("k-")) {
+            assertEquals("hi", java.nio.file.Files.readString(tree.resolve("a.txt")));
+        }
+
+        assertEquals("v=1", TestingChaosKit.interpolateFixture("v={{x}}", java.util.Map.of("x", 1), true));
+        assertTrue(TestingChaosKit.compareGoldenCsv("a,b\n1,2.0", "b,a\n2.001,1", 0.01).equal());
+    }
+
     private static boolean runSafely(ChaosMonkey monkey) {
         try {
             monkey.maybeFault();

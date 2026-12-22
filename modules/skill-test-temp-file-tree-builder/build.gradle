@@ -1,0 +1,1 @@
+description = 'Declarative DSL temporary directory and file tree builder with AutoCloseable cleanup'

@@ -37,4 +37,10 @@ dependencies {
     api project(':modules:skill-test-table-driven-case-runner')
     api project(':modules:skill-test-deep-object-diff-asserter')
     api project(':modules:skill-test-sql-query-count-asserter')
+    // Batch 7
+    api project(':modules:skill-test-log-capture-appender-spy')
+    api project(':modules:skill-test-stdout-stderr-capturer')
+    api project(':modules:skill-test-temp-file-tree-builder')
+    api project(':modules:skill-test-fixture-yaml-json-loader')
+    api project(':modules:skill-test-golden-csv-comparator')
 }
