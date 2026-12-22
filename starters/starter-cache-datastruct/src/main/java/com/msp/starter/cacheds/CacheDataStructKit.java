@@ -360,4 +360,34 @@ public final class CacheDataStructKit {
     public static <K, P extends Comparable<P>> com.msp.ds.indexedpq.IndexedPriorityQueue<K, P> newIndexedPriorityQueue() {
         return new com.msp.ds.indexedpq.IndexedPriorityQueue<>();
     }
+
+    // --- 31. LRU Indexed Set (Batch 7) ---
+
+    public static <E> com.msp.ds.lruset.LruIndexedSet<E> newLruIndexedSet(int maxCapacity) {
+        return new com.msp.ds.lruset.LruIndexedSet<>(maxCapacity);
+    }
+
+    // --- 32. Bidirectional BiMap (Batch 7) ---
+
+    public static <K, V> com.msp.ds.bimap.BidirectionalBiMap<K, V> newBiMap() {
+        return new com.msp.ds.bimap.BidirectionalBiMap<>();
+    }
+
+    // --- 33. Indexed MultiMap (Batch 7) ---
+
+    public static <K, V> com.msp.ds.multimap.IndexedMultiMap<K, V> newSetMultiMap() {
+        return com.msp.ds.multimap.IndexedMultiMap.setMultiMap();
+    }
+
+    // --- 34. Sparse 2D Table (Batch 7) ---
+
+    public static <R, C, V> com.msp.ds.sparsetable.SparseTable2D<R, C, V> newSparseTable2D() {
+        return new com.msp.ds.sparsetable.SparseTable2D<>();
+    }
+
+    // --- 35. Non-Overlapping RangeMap (Batch 7) ---
+
+    public static <V> com.msp.ds.rangemap.NonOverlappingRangeMap<V> newRangeMap() {
+        return new com.msp.ds.rangemap.NonOverlappingRangeMap<>();
+    }
 }

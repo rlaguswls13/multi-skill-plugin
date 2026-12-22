@@ -1,0 +1,1 @@
+description = 'Webhook delivery queue with exponential backoff and endpoint auto-disable'

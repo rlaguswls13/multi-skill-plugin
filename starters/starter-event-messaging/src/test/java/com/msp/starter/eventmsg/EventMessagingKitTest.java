@@ -546,4 +546,32 @@ class EventMessagingKitTest {
         var pq = EventMessagingKit.<String>newPoisonPillQuarantine(1);
         assertTrue(pq.recordFailure("m1", "bad", "err"));
     }
+
+    @Test
+    void batch7MessagingSkillsViaFacade() {
+        var evs = List.of(
+                new com.msp.msg.auditdiff.EventSourcingAuditDiff.DomainEvent(1, "C", Map.of("s", "A")),
+                new com.msp.msg.auditdiff.EventSourcingAuditDiff.DomainEvent(2, "U", Map.of("s", "B")));
+        assertEquals(1, EventMessagingKit.diffEventSourcingVersions(evs, 1, 2, (st, e) -> st.putAll(e.payload())).changes().size());
+
+        var win = EventMessagingKit.<String>newOutOfOrderDedupWindow(Duration.ofSeconds(5));
+        win.ingest(new com.msp.msg.ooowindow.OutOfOrderDedupWindow.TimedEvent<>("e1", Instant.EPOCH.plusSeconds(10), "x"));
+        assertEquals(1, win.flushAll().size());
+
+        var ack = EventMessagingKit.newBatchAckOffsetTracker(0);
+        ack.ack(1);
+        assertEquals(1L, ack.ack(0).orElseThrow());
+
+        var wq = EventMessagingKit.newWebhookDeliveryQueue(java.time.Clock.systemUTC(), 3, Duration.ofSeconds(1), 2);
+        wq.enqueue("t1", "https://h", "{}");
+        assertEquals(1, wq.pollDue(5).size());
+
+        var pref = new com.msp.msg.notifrouter.NotificationChannelRouter.UserPreference(
+                java.util.Set.of(com.msp.msg.notifrouter.NotificationChannelRouter.Channel.EMAIL),
+                null, null, java.util.Set.of());
+        var rd = EventMessagingKit.routeNotificationChannels(
+                List.of(com.msp.msg.notifrouter.NotificationChannelRouter.Channel.EMAIL),
+                com.msp.msg.notifrouter.NotificationChannelRouter.Priority.NORMAL, pref, java.time.LocalTime.NOON);
+        assertEquals(1, rd.deliverNow().size());
+    }
 }

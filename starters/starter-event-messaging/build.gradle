@@ -37,4 +37,10 @@ dependencies {
     api project(':modules:skill-msg-request-reply-correlator')
     api project(':modules:skill-msg-schema-envelope-registry')
     api project(':modules:skill-msg-poison-pill-quarantine')
+    // Batch 7
+    api project(':modules:skill-msg-event-sourcing-audit-diff')
+    api project(':modules:skill-msg-out-of-order-dedup-window')
+    api project(':modules:skill-msg-batch-ack-offset-tracker')
+    api project(':modules:skill-msg-webhook-delivery-queue')
+    api project(':modules:skill-msg-notification-channel-router')
 }
