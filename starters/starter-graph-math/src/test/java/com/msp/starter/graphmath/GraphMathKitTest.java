@@ -429,4 +429,19 @@ class GraphMathKitTest {
                 new double[][]{{1, 1}, {2, -1}}, new double[]{3, 3}), 1e-9);
         assertEquals(2.0, GraphMathKit.choleskyDecompose(new double[][]{{4, 0}, {0, 9}})[0][0], 1e-9);
     }
+
+    @Test
+    void batch7GraphAndMathViaFacade() {
+        var qr = GraphMathKit.qrDecompose(new double[][]{{1, 2}, {0, 3}});
+        assertEquals(3.0, Math.abs(qr.r()[1][1]), 1e-6);
+
+        var svd = GraphMathKit.svdLowRank(new double[][]{{2, 4}, {1, 2}}, 1, 50);
+        assertEquals(4.0, svd.reconstruct()[0][1], 1e-3);
+
+        var spec = GraphMathKit.fft1d(new double[]{1, 0, -1, 0});
+        assertEquals(4, spec.length);
+
+        assertEquals(2.0, GraphMathKit.polynomial(1, 0, -4).findRoot(3.0, 1e-9, 30), 1e-6);
+        assertEquals(3.0, GraphMathKit.fitCubicSpline(new double[]{0, 1, 2}, new double[]{1, 3, 5}).interpolate(1.0), 1e-9);
+    }
 }

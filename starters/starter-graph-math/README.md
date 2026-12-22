@@ -215,3 +215,10 @@ Built JAR artifacts are placed under `modules/<skill-name>/build/libs/<skill-nam
 - `skill-graph-dot-mermaid-exporter`: Graphviz DOT / Mermaid Flowchart 그래프 익스포터 (`GraphMathKit.newGraphExporter()`)
 - `skill-math-sparse-matrix-csr-ops`: CSR 희소 행렬 변환·SpMV 곱셈·전치 엔진 (`GraphMathKit.sparseMatrixFromDense()`)
 - `skill-math-lu-cholesky-decomposition`: 부분 피벗 LU 선형방정식 해법 및 Cholesky `LL^T` 분해 (`GraphMathKit.solveLinearSystemLu()`, `choleskyDecompose()`)
+
+## Batch 7 Expansion (Modules #31–#35)
+- `skill-math-qr-eigenvalue-power`: `GraphMathKit.qrDecompose(matrix)` — Householder QR 분해 및 Power Iteration 고유값 계산기
+- `skill-math-svd-low-rank-lite`: `GraphMathKit.svdLowRank(matrix, rank, iters)` — 추천/차원축소용 경량 특이값 분해(SVD) 근사기
+- `skill-math-fft-cooley-tukey-1d`: `GraphMathKit.fft1d(signal)` — 1차원 고속 푸리에 변환(FFT/IFFT) 신호·주기 분석기
+- `skill-math-polynomial-root-newton`: `GraphMathKit.polynomial(coeffs...)` — Horner 다항식 평가·미분·적분 및 Newton-Raphson 근 찾기
+- `skill-math-cubic-spline-interpolator`: `GraphMathKit.fitCubicSpline(x, y)` — 자연 3차 스플라인(Cubic Spline) 곡선 보간기

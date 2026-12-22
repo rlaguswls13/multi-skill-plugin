@@ -37,4 +37,10 @@ dependencies {
     api project(':modules:skill-graph-dot-mermaid-exporter')
     api project(':modules:skill-math-sparse-matrix-csr-ops')
     api project(':modules:skill-math-lu-cholesky-decomposition')
+    // Batch 7
+    api project(':modules:skill-math-qr-eigenvalue-power')
+    api project(':modules:skill-math-svd-low-rank-lite')
+    api project(':modules:skill-math-fft-cooley-tukey-1d')
+    api project(':modules:skill-math-polynomial-root-newton')
+    api project(':modules:skill-math-cubic-spline-interpolator')
 }
