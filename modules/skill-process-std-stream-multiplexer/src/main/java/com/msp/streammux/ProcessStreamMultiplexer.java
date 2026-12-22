@@ -82,9 +82,9 @@ public final class ProcessStreamMultiplexer implements AutoCloseable {
         try (BufferedReader reader = new BufferedReader(new InputStreamReader(source.stream(), source.charset()))) {
             String line;
             while (!closed.get() && (line = reader.readLine()) != null) {
-                long seq = sequence.incrementAndGet();
-                StreamLine streamLine = new StreamLine(seq, source.tag(), source.type(), Instant.now(), line);
                 synchronized (sinkLock) {
+                    long seq = sequence.incrementAndGet();
+                    StreamLine streamLine = new StreamLine(seq, source.tag(), source.type(), Instant.now(), line);
                     sink.accept(streamLine);
                 }
             }
