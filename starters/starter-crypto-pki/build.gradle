@@ -38,4 +38,10 @@ dependencies {
     api project(':modules:skill-crypto-oauth2-introspection-cache')
     api project(':modules:skill-crypto-saml-assertion-xml-parser')
     api project(':modules:skill-crypto-api-key-scoped-hash-store')
+    // Batch 7
+    api project(':modules:skill-crypto-secret-zeroizer-guard')
+    api project(':modules:skill-crypto-key-version-ring-manager')
+    api project(':modules:skill-crypto-format-preserving-feistel')
+    api project(':modules:skill-crypto-deterministic-siv-token')
+    api project(':modules:skill-crypto-blind-index-hmac-builder')
 }

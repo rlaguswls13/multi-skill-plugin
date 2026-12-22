@@ -559,4 +559,44 @@ public final class CryptoPkiKit {
     public static com.msp.crypto.scopedapikey.ScopedApiKeyHashStore newScopedApiKeyHashStore(Clock clock) {
         return new com.msp.crypto.scopedapikey.ScopedApiKeyHashStore(clock);
     }
+
+    // -------------------------------------------------------------------------
+    // 31. Secret Zeroizer Guard (Batch 7)
+    // -------------------------------------------------------------------------
+
+    public static com.msp.crypto.zeroizer.SecretZeroizerGuard.ByteSecret guardByteSecret(byte[] secret) {
+        return com.msp.crypto.zeroizer.SecretZeroizerGuard.ByteSecret.wrap(secret);
+    }
+
+    // -------------------------------------------------------------------------
+    // 32. Key Version Ring Manager (Batch 7)
+    // -------------------------------------------------------------------------
+
+    public static com.msp.crypto.keyring.KeyVersionRingManager newKeyVersionRingManager() {
+        return new com.msp.crypto.keyring.KeyVersionRingManager();
+    }
+
+    // -------------------------------------------------------------------------
+    // 33. Format-Preserving Feistel Encryption (Batch 7)
+    // -------------------------------------------------------------------------
+
+    public static com.msp.crypto.fpe.FormatPreservingFeistel newFormatPreservingFeistel(byte[] key) {
+        return new com.msp.crypto.fpe.FormatPreservingFeistel(key);
+    }
+
+    // -------------------------------------------------------------------------
+    // 34. Deterministic SIV Tokenization (Batch 7)
+    // -------------------------------------------------------------------------
+
+    public static com.msp.crypto.sivtoken.DeterministicSivToken newDeterministicSivToken(byte[] masterKey) {
+        return new com.msp.crypto.sivtoken.DeterministicSivToken(masterKey);
+    }
+
+    // -------------------------------------------------------------------------
+    // 35. Blind Index HMAC Builder (Batch 7)
+    // -------------------------------------------------------------------------
+
+    public static com.msp.crypto.blindindex.BlindIndexHmacBuilder newBlindIndexHmacBuilder(byte[] indexKey, int outputBytes) {
+        return new com.msp.crypto.blindindex.BlindIndexHmacBuilder(indexKey, outputBytes);
+    }
 }

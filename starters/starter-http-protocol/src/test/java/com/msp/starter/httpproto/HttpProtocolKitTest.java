@@ -412,4 +412,26 @@ class HttpProtocolKitTest {
         String perms = HttpProtocolKit.newPermissionsPolicyBuilder().deny("camera").allowSelf("microphone").build();
         assertEquals("camera=(), microphone=(self)", perms);
     }
+
+    @Test
+    void batch7HttpSkillsThroughFacade() {
+        assertEquals(Optional.of("https://a.com/"),
+                HttpProtocolKit.evaluateReferrerPolicy(
+                        com.msp.http.referrer.ReferrerPolicyEvaluator.Policy.STRICT_ORIGIN_WHEN_CROSS_ORIGIN,
+                        "https://a.com/secret", "https://b.com/dest"));
+
+        var baggage = HttpProtocolKit.parseW3cBaggage("tenant=acme;tier=pro");
+        assertEquals("acme", baggage.get("tenant").value());
+        assertEquals("tenant=acme;tier=pro", HttpProtocolKit.serializeW3cBaggage(baggage));
+
+        String timing = HttpProtocolKit.newServerTimingBuilder().add("db", 12.5, "SQL").build();
+        assertEquals("db;dur=12.50;desc=\"SQL\"", timing);
+
+        String hints = HttpProtocolKit.newEarlyHintsLinkBuilder().preload("/app.css", "style").buildCombinedHeader();
+        assertEquals("</app.css>; rel=preload; as=style", hints);
+
+        var robots = HttpProtocolKit.parseRobotsTxt("User-agent: *\nDisallow: /private/\nAllow: /private/ok\n");
+        assertFalse(robots.isAllowed("Bot", "/private/x"));
+        assertTrue(robots.isAllowed("Bot", "/private/ok"));
+    }
 }

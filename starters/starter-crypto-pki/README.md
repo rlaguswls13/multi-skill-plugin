@@ -197,3 +197,10 @@ boolean allowed = CryptoPkiKit.jwtHasScope(List.of("orders:*"), "orders:read");
 - `skill-crypto-oauth2-introspection-cache`: RFC 7662 토큰 인트로스펙션 응답 캐시 (`active`/`exp` TTL + 네거티브 캐싱, `CryptoPkiKit.newOAuth2IntrospectionCache()`)
 - `skill-crypto-saml-assertion-xml-parser`: XXE 차단 SAML 2.0 Assertion 핵심 클레임/속성 파서 (`CryptoPkiKit.parseSamlAssertion()`)
 - `skill-crypto-api-key-scoped-hash-store`: SHA-256 해시 기반 스코프 API 키 저장소 및 상수시간 검증 (`CryptoPkiKit.newScopedApiKeyHashStore()`)
+
+## Batch 7 Expansion (Modules #31–#35)
+- `skill-crypto-secret-zeroizer-guard`: `CryptoPkiKit.guardByteSecret(byte[])` — AutoCloseable `byte[]`/`char[]` 메모리 즉시 소거 가드
+- `skill-crypto-key-version-ring-manager`: `CryptoPkiKit.newKeyVersionRingManager()` — 다중 버전 AES-GCM 키 링 로테이션·복호화·폐기 관리기
+- `skill-crypto-format-preserving-feistel`: `CryptoPkiKit.newFormatPreservingFeistel(key)` — Feistel 네트워크 기반 포맷 보존 암호화(FPE-Lite)
+- `skill-crypto-deterministic-siv-token`: `CryptoPkiKit.newDeterministicSivToken(masterKey)` — 검색 가능한 결정적 SIV 토큰화/역토큰화 엔진
+- `skill-crypto-blind-index-hmac-builder`: `CryptoPkiKit.newBlindIndexHmacBuilder(key, bytes)` — 암호화 DB 컬럼 검색용 정규화 Blind Index HMAC 빌더
