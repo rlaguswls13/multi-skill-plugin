@@ -38,4 +38,10 @@ dependencies {
     api project(':modules:skill-obs-allocation-rate-tracker')
     api project(':modules:skill-obs-thread-pool-saturation-probe')
     api project(':modules:skill-obs-object-graph-size-estimator')
+    // Batch 7
+    api project(':modules:skill-obs-weakref-leak-canary-lite')
+    api project(':modules:skill-obs-config-drift-detector')
+    api project(':modules:skill-obs-canary-metric-comparator')
+    api project(':modules:skill-obs-sla-uptime-downtime-ledger')
+    api project(':modules:skill-obs-synthetic-http-probe-runner')
 }

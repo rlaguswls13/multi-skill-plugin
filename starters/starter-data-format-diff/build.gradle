@@ -41,4 +41,10 @@ dependencies {
     api project(':modules:skill-fmt-swagger-path-diff-checker')
     api project(':modules:skill-fmt-graphql-sdl-schema-diff')
     api project(':modules:skill-fmt-protobuf-proto3-parser-lite')
+    // Batch 7
+    api project(':modules:skill-fmt-avro-schema-compat-checker')
+    api project(':modules:skill-fmt-markdown-table-parser')
+    api project(':modules:skill-fmt-asciidoc-header-toc-parser')
+    api project(':modules:skill-fmt-rst-directive-parser-lite')
+    api project(':modules:skill-fmt-unified-diff-patch-applier')
 }

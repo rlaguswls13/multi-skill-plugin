@@ -325,4 +325,36 @@ public final class ObservabilityDiagKit {
     public static com.msp.obs.objsize.ObjectGraphSizeEstimator.EstimateResult estimateObjectGraphSize(Object root) {
         return com.msp.obs.objsize.ObjectGraphSizeEstimator.estimate(root);
     }
+
+    // 31. WeakRef Leak Canary Lite (Batch 7)
+    public static com.msp.obs.leakcanary.WeakRefLeakCanaryLite newLeakCanary(
+            java.time.Clock clock, java.time.Duration gracePeriod) {
+        return new com.msp.obs.leakcanary.WeakRefLeakCanaryLite(clock, gracePeriod);
+    }
+
+    // 32. Config Drift Detector (Batch 7)
+    public static com.msp.obs.configdrift.ConfigDriftDetector.DriftReport detectConfigDrift(
+            Map<String, String> baseline, Map<String, String> current) {
+        return com.msp.obs.configdrift.ConfigDriftDetector.detect(baseline, current);
+    }
+
+    // 33. Canary Metric Comparator (Batch 7)
+    public static com.msp.obs.canary.CanaryMetricComparator.ComparisonReport compareCanaryMetrics(
+            double[] baseline, double[] canary, double maxRegressionRatio, double zThreshold) {
+        return com.msp.obs.canary.CanaryMetricComparator.compareLowerIsBetter(
+                baseline, canary, maxRegressionRatio, zThreshold);
+    }
+
+    // 34. SLA Uptime/Downtime Ledger (Batch 7)
+    public static com.msp.obs.slaledger.SlaUptimeDowntimeLedger.SlaSummary evaluateSlaLedger(
+            List<com.msp.obs.slaledger.SlaUptimeDowntimeLedger.ProbeEvent> events,
+            java.time.Instant windowEnd, double targetSlaPercent) {
+        return com.msp.obs.slaledger.SlaUptimeDowntimeLedger.evaluate(events, windowEnd, targetSlaPercent);
+    }
+
+    // 35. Synthetic HTTP Probe Runner (Batch 7)
+    public static com.msp.obs.synthprobe.SyntheticHttpProbeRunner newSyntheticProbeRunner(
+            com.msp.obs.synthprobe.SyntheticHttpProbeRunner.ProbeTransport transport) {
+        return new com.msp.obs.synthprobe.SyntheticHttpProbeRunner(transport);
+    }
 }

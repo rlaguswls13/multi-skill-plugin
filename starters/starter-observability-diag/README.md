@@ -188,3 +188,10 @@ Built JAR artifacts are placed under `modules/<skill-name>/build/libs/<skill-nam
 - `skill-obs-allocation-rate-tracker`: 슬라이딩 윈도우 메모리 할당률(B/s, MB/s) 추적기 (`ObservabilityDiagKit.newAllocationRateTracker()`)
 - `skill-obs-thread-pool-saturation-probe`: `ThreadPoolExecutor` 워커/큐 포화도 프로브 (`ObservabilityDiagKit.newThreadPoolSaturationProbe()`)
 - `skill-obs-object-graph-size-estimator`: 순환 참조 안전 64-bit JVM 객체 그래프 크기 추정기 (`ObservabilityDiagKit.estimateObjectGraphSize()`)
+
+## Batch 7 Expansion (Modules #31–#35)
+- `skill-obs-weakref-leak-canary-lite`: `ObservabilityDiagKit.newLeakCanary(clock, grace)` — GC 회수 실패 객체 탐지 Leak Canary
+- `skill-obs-config-drift-detector`: `ObservabilityDiagKit.detectConfigDrift(base, cur)` — 런타임 환경설정 변경(Drift) 감사 탐지기
+- `skill-obs-canary-metric-comparator`: `ObservabilityDiagKit.compareCanaryMetrics(...)` — Baseline vs Canary Mann-Whitney/P95 판정기
+- `skill-obs-sla-uptime-downtime-ledger`: `ObservabilityDiagKit.evaluateSlaLedger(...)` — 헬스 프로브 기반 가용률·다운타임·에러버짓 원장 계산기
+- `skill-obs-synthetic-http-probe-runner`: `ObservabilityDiagKit.newSyntheticProbeRunner(transport)` — 다중 엔드포인트 상태·본문·지연시간 합성 모니터링 러너
