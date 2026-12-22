@@ -229,3 +229,10 @@ Built JAR artifacts are placed under `modules/<skill-name>/build/libs/<skill-nam
 - `skill-val-image-dimension-bomb-guard`: 무디코딩 PNG/GIF/BMP 헤더 해상도·픽셀 폭탄 방어기 (`ValidationPolicyKit.checkImageBomb()`)
 - `skill-val-k-anonymity-generalizer`: 준식별자 일반화·k-익명성 동치 클래스 검증/억제기 (`ValidationPolicyKit.satisfiesKAnonymity()`)
 - `skill-val-differential-privacy-laplace`: 입실론 프라이버시 예산 회계 지원 차분 프라이버시 라플라스 메커니즘 (`ValidationPolicyKit.newDifferentialPrivacy()`)
+
+## Batch 7 Expansion (Modules #31–#35)
+- `skill-val-consent-gdpr-audit-ledger`: `ValidationPolicyKit.newGdprConsentLedger()` — GDPR/개인정보보호법 동의 버전·철회 이력 검증기
+- `skill-val-data-quality-completeness`: `ValidationPolicyKit.checkDataQuality(rows, rules)` — 테이블/배치 데이터 결측률·유일성·범위 DQ 규칙 검사기
+- `skill-val-schema-drift-field-detector`: `ValidationPolicyKit.detectSchemaDrift(schema, payload)` — 입력 페이로드 스키마 타입·필드 변화 자동 탐지기
+- `skill-val-enum-alias-lenient-parser`: `ValidationPolicyKit.newEnumAliasParser(enumType)` — 대소문자·별칭·코드 매핑 지원 관대한 Enum 파서
+- `skill-val-cron-policy-safety-guard`: `ValidationPolicyKit.evaluateCronSafety(...)` — 초당 실행·과도한 빈도 위험 크론 표현식 차단 정책 가드

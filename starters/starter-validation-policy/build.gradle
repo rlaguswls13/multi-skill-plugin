@@ -37,4 +37,10 @@ dependencies {
     api project(':modules:skill-val-image-dimension-bomb-guard')
     api project(':modules:skill-val-k-anonymity-generalizer')
     api project(':modules:skill-val-differential-privacy-laplace')
+    // Batch 7
+    api project(':modules:skill-val-consent-gdpr-audit-ledger')
+    api project(':modules:skill-val-data-quality-completeness')
+    api project(':modules:skill-val-schema-drift-field-detector')
+    api project(':modules:skill-val-enum-alias-lenient-parser')
+    api project(':modules:skill-val-cron-policy-safety-guard')
 }

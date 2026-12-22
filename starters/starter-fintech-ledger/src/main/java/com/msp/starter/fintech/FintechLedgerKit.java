@@ -470,4 +470,41 @@ public final class FintechLedgerKit {
     public static double vwap(List<com.msp.fin.vwap.VwapTwapCalculator.TradeSlice> slices) {
         return com.msp.fin.vwap.VwapTwapCalculator.vwap(slices);
     }
+
+    // --- 31. Portfolio Sharpe & Drawdown Analyzer (Batch 7) ---
+
+    public static com.msp.fin.portfolio.PortfolioSharpeDrawdownAnalyzer.PerformanceReport analyzePortfolio(
+            double[] periodicReturns, double annualRiskFreeRate, int periodsPerYear) {
+        return com.msp.fin.portfolio.PortfolioSharpeDrawdownAnalyzer.analyzeReturns(
+                periodicReturns, annualRiskFreeRate, periodsPerYear);
+    }
+
+    // --- 32. Value-at-Risk (VaR 95%/99%) Calculator (Batch 7) ---
+
+    public static com.msp.fin.varcalc.ValueAtRiskCalculator.VarReport computeVar(
+            double portfolioValue, double[] dailyReturns,
+            com.msp.fin.varcalc.ValueAtRiskCalculator.ConfidenceLevel confidence) {
+        return com.msp.fin.varcalc.ValueAtRiskCalculator.compute(portfolioValue, dailyReturns, confidence);
+    }
+
+    // --- 33. AML Velocity & Structuring Checker (Batch 7) ---
+
+    public static com.msp.fin.aml.AmlVelocityRuleChecker.AmlResult evaluateAml(
+            com.msp.fin.aml.AmlVelocityRuleChecker.Transfer candidate,
+            List<com.msp.fin.aml.AmlVelocityRuleChecker.Transfer> history,
+            com.msp.fin.aml.AmlVelocityRuleChecker.Policy policy) {
+        return com.msp.fin.aml.AmlVelocityRuleChecker.evaluate(candidate, history, policy);
+    }
+
+    // --- 34. Fraud Velocity Risk Scorer (FDS) (Batch 7) ---
+
+    public static com.msp.fin.fds.FraudVelocityRiskScorer newFraudRiskScorer(java.time.Duration window) {
+        return new com.msp.fin.fds.FraudVelocityRiskScorer(window);
+    }
+
+    // --- 35. Chargeback Dispute Tracker (Batch 7) ---
+
+    public static com.msp.fin.chargeback.ChargebackDisputeTracker newChargebackTracker(java.time.Clock clock) {
+        return new com.msp.fin.chargeback.ChargebackDisputeTracker(clock);
+    }
 }

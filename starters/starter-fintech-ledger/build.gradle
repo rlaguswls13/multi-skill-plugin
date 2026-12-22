@@ -37,4 +37,10 @@ dependencies {
     api project(':modules:skill-fin-ohlcv-candlestick-builder')
     api project(':modules:skill-fin-technical-indicators-ta')
     api project(':modules:skill-fin-vwap-twap-execution-calc')
+    // Batch 7
+    api project(':modules:skill-fin-portfolio-sharpe-drawdown')
+    api project(':modules:skill-fin-var-historical-parametric')
+    api project(':modules:skill-fin-aml-velocity-rule-checker')
+    api project(':modules:skill-fin-fraud-velocity-risk-scorer')
+    api project(':modules:skill-fin-chargeback-dispute-tracker')
 }
