@@ -284,4 +284,14 @@ class TextSearchKitTest {
         assertEquals("ko", TextSearchKit.detectLanguage("한글 언어 감지 테스트").languageCode());
         assertTrue(TextSearchKit.analyzeReadability("The cat sat on the mat.").fleschReadingEase() > 50.0);
     }
+
+    @Test
+    void batch7TextSkillsThroughFacade() {
+        var fm = TextSearchKit.parseMarkdownFrontmatter("---\ntitle: Hi\n---\nBody");
+        assertEquals("Hi", fm.metadata().get("title"));
+        assertEquals("Hello World", TextSearchKit.stripMarkdownToPlain("# **Hello** [World](https://x)"));
+        assertTrue(TextSearchKit.auditMarkdownLinks("# Intro\n[Go](#intro)").isHealthy());
+        assertTrue(TextSearchKit.generateHtmlExcerpt("<p>Fast Java engine</p>", "Java", 30).contains("<mark>Java</mark>"));
+        assertEquals("mail=[REDACTED:EMAIL]", TextSearchKit.redactPii("mail=a@b.com"));
+    }
 }

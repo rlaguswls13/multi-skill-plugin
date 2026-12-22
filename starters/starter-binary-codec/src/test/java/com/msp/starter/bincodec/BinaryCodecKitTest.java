@@ -353,4 +353,27 @@ class BinaryCodecKitTest {
         assertTrue(BinaryCodecKit.isValidLuhn("79927398713"));
         assertTrue(BinaryCodecKit.isValidDamm("5724"));
     }
+
+    @Test
+    void batch7BinarySkillsThroughFacade() {
+        var rs = BinaryCodecKit.reedSolomon(2, 1);
+        byte[][] shards = rs.encode(new byte[][]{{1, 2}, {3, 4}});
+        shards[0] = new byte[2];
+        assertArrayEquals(new byte[]{1, 2}, rs.reconstructData(shards, new boolean[]{false, true, true})[0]);
+
+        byte[] ecc = BinaryCodecKit.encodeHammingSecded("OK".getBytes(StandardCharsets.US_ASCII));
+        ecc[0] ^= 0x02;
+        assertArrayEquals("OK".getBytes(StandardCharsets.US_ASCII), BinaryCodecKit.decodeHammingSecded(ecc));
+
+        assertEquals(21, BinaryCodecKit.generateQrCode("MSP").size());
+        assertEquals(95, BinaryCodecKit.encodeEan13Barcode("4006381333931").length());
+        assertTrue(BinaryCodecKit.encodeCode128B("A1").length() > 30);
+
+        java.io.ByteArrayOutputStream png = new java.io.ByteArrayOutputStream();
+        png.writeBytes(com.msp.bin.pngmeta.PngChunkMetadataReader.PNG_SIGNATURE);
+        com.msp.bin.pngmeta.PngChunkMetadataReader.writeChunk(png, "IHDR",
+                java.nio.ByteBuffer.allocate(13).putInt(10).putInt(20).put((byte) 8).put((byte) 2).put((byte) 0).put((byte) 0).put((byte) 0).array());
+        com.msp.bin.pngmeta.PngChunkMetadataReader.writeChunk(png, "IEND", new byte[0]);
+        assertEquals(10, BinaryCodecKit.readPngIhdr(png.toByteArray()).width());
+    }
 }

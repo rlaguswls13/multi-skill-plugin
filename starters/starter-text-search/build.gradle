@@ -38,4 +38,10 @@ dependencies {
     api project(':modules:skill-text-sentence-boundary-splitter')
     api project(':modules:skill-text-language-trigram-detector')
     api project(':modules:skill-text-readability-score-analyzer')
+    // Batch 7
+    api project(':modules:skill-text-markdown-frontmatter-parser')
+    api project(':modules:skill-text-markdown-to-plain-stripper')
+    api project(':modules:skill-text-markdown-link-auditor')
+    api project(':modules:skill-text-html-text-excerpt-generator')
+    api project(':modules:skill-text-pii-regex-scanner-redactor')
 }

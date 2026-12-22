@@ -177,3 +177,10 @@ Built JAR artifacts are placed under `modules/<skill-name>/build/libs/<skill-nam
 - `skill-text-sentence-boundary-splitter`: 약어(`Dr.`, `e.g.`)·소수점 안전 문장 경계 분리기 (`TextSearchKit.splitSentences()`)
 - `skill-text-language-trigram-detector`: 유니코드 스크립트 + 트라이그램 기반 언어 감지기 (`TextSearchKit.detectLanguage()`)
 - `skill-text-readability-score-analyzer`: Flesch Reading Ease / Flesch-Kincaid / ARI 가독성 분석기 (`TextSearchKit.analyzeReadability()`)
+
+## Batch 7 Expansion (Modules #31–#35)
+- `skill-text-markdown-frontmatter-parser`: `TextSearchKit.parseMarkdownFrontmatter(md)` — Markdown YAML/TOML Frontmatter 분리 및 메타 파서
+- `skill-text-markdown-to-plain-stripper`: `TextSearchKit.stripMarkdownToPlain(md)` — Markdown 서식 제거 순수 텍스트 추출기
+- `skill-text-markdown-link-auditor`: `TextSearchKit.auditMarkdownLinks(md)` — Markdown 링크·앵커·이미지 참조 추출 및 깨진 앵커 검증기
+- `skill-text-html-text-excerpt-generator`: `TextSearchKit.generateHtmlExcerpt(html, query, maxLen)` — HTML 본문 추출 및 검색어 스니펫 하이라이터
+- `skill-text-pii-regex-scanner-redactor`: `TextSearchKit.redactPii(text)` — 이메일·전화·주민번호·카드·IP 통합 PII 탐지·치환기
