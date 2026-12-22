@@ -202,3 +202,10 @@ UuXxCodec.DecodedFile xxFile = BinaryCodecKit.xxDecode(xx);
 - `skill-bin-crc8-crc16-modbus-ccitt`: CRC-8/SMBus, CRC-16/MODBUS, CRC-16/CCITT-FALSE 체크섬 (`BinaryCodecKit.crc16Modbus()`)
 - `skill-bin-adler32-fletcher-checksum`: Adler-32 / Fletcher-16 / Fletcher-32 체크섬 (`BinaryCodecKit.adler32()`)
 - `skill-bin-luhn-verhoeff-damm-check`: Luhn / Verhoeff / Damm 체크디지트 생성·검증기 (`BinaryCodecKit.isValidLuhn()`, `isValidDamm()`)
+
+## Batch 7 Expansion (Modules #31–#35)
+- `skill-bin-reed-solomon-gf256-lite`: `BinaryCodecKit.reedSolomon(k, m)` — GF(2^8) Reed-Solomon 소거/오류 정정 부호 코덱
+- `skill-bin-hamming-ecc-74-codec`: `BinaryCodecKit.encodeHammingSecded(...)` / `decodeHammingSecded(...)` — Hamming(7,4)/SECDED 오류 정정 코덱
+- `skill-bin-qr-code-matrix-generator`: `BinaryCodecKit.generateQrCode(content)` — 순수 Java QR Code 매트릭스 및 SVG 생성기
+- `skill-bin-barcode-code128-ean13`: `BinaryCodecKit.encodeEan13Barcode(...)` / `encodeCode128B(...)` — Code128 / EAN-13 바코드 비트패턴 및 SVG 생성기
+- `skill-bin-png-chunk-metadata-reader`: `BinaryCodecKit.readPngIhdr(pngBytes)` — PNG 청크(IHDR/tEXt/IEND) CRC 검증·메타데이터 파서/스트리퍼

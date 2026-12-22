@@ -551,4 +551,52 @@ public final class BinaryCodecKit {
     public static boolean isValidDamm(String number) {
         return com.msp.bin.checkdigit.CheckDigitVerifier.isValidDamm(number);
     }
+
+    // -------------------------------------------------------------------------
+    // 31. Reed-Solomon GF(2^8) Erasure Codec (Batch 7)
+    // -------------------------------------------------------------------------
+
+    public static com.msp.bin.reedsolomon.ReedSolomonGf256Codec reedSolomon(int dataShards, int parityShards) {
+        return new com.msp.bin.reedsolomon.ReedSolomonGf256Codec(dataShards, parityShards);
+    }
+
+    // -------------------------------------------------------------------------
+    // 32. Hamming(7,4) / SECDED(8,4) Codec (Batch 7)
+    // -------------------------------------------------------------------------
+
+    public static byte[] encodeHammingSecded(byte[] data) {
+        return com.msp.bin.hamming74.HammingEcc74Codec.encodeBytesSecded(data);
+    }
+
+    public static byte[] decodeHammingSecded(byte[] encoded) {
+        return com.msp.bin.hamming74.HammingEcc74Codec.decodeBytesSecded(encoded);
+    }
+
+    // -------------------------------------------------------------------------
+    // 33. QR Code Matrix Generator (Batch 7)
+    // -------------------------------------------------------------------------
+
+    public static com.msp.bin.qrcode.QrCodeMatrixGenerator.QrMatrix generateQrCode(String content) {
+        return com.msp.bin.qrcode.QrCodeMatrixGenerator.generate(content);
+    }
+
+    // -------------------------------------------------------------------------
+    // 34. Code128-B & EAN-13 Barcode Generator (Batch 7)
+    // -------------------------------------------------------------------------
+
+    public static String encodeEan13Barcode(String digits) {
+        return com.msp.bin.barcode.BarcodeCode128Ean13.encodeEan13(digits);
+    }
+
+    public static String encodeCode128B(String text) {
+        return com.msp.bin.barcode.BarcodeCode128Ean13.encodeCode128B(text);
+    }
+
+    // -------------------------------------------------------------------------
+    // 35. PNG Chunk & Metadata Reader (Batch 7)
+    // -------------------------------------------------------------------------
+
+    public static com.msp.bin.pngmeta.PngChunkMetadataReader.IhdrInfo readPngIhdr(byte[] pngBytes) {
+        return com.msp.bin.pngmeta.PngChunkMetadataReader.readIhdr(pngBytes);
+    }
 }

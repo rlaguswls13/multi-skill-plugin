@@ -361,4 +361,29 @@ public final class TextSearchKit {
     public static com.msp.text.readability.ReadabilityScoreAnalyzer.ReadabilityMetrics analyzeReadability(String text) {
         return com.msp.text.readability.ReadabilityScoreAnalyzer.analyze(text);
     }
+
+    // 31. Markdown Frontmatter Parser (Batch 7)
+    public static com.msp.text.frontmatter.MarkdownFrontmatterParser.ParsedDocument parseMarkdownFrontmatter(String markdown) {
+        return com.msp.text.frontmatter.MarkdownFrontmatterParser.parse(markdown);
+    }
+
+    // 32. Markdown to Plain Stripper (Batch 7)
+    public static String stripMarkdownToPlain(String markdown) {
+        return com.msp.text.mdstrip.MarkdownToPlainStripper.strip(markdown);
+    }
+
+    // 33. Markdown Link Auditor (Batch 7)
+    public static com.msp.text.mdlinks.MarkdownLinkAuditor.AuditReport auditMarkdownLinks(String markdown) {
+        return com.msp.text.mdlinks.MarkdownLinkAuditor.audit(markdown);
+    }
+
+    // 34. HTML Text Excerpt Generator (Batch 7)
+    public static String generateHtmlExcerpt(String html, String query, int maxLength) {
+        return com.msp.text.htmlexcerpt.HtmlTextExcerptGenerator.generateExcerpt(html, query, maxLength);
+    }
+
+    // 35. PII Regex Scanner & Redactor (Batch 7)
+    public static String redactPii(String text) {
+        return com.msp.text.piiredactor.PiiRegexScannerRedactor.redact(text);
+    }
 }
