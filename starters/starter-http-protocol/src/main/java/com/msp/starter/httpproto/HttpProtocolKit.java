@@ -463,4 +463,39 @@ public final class HttpProtocolKit {
     public static com.msp.http.permspolicy.PermissionsPolicyBuilder newPermissionsPolicyBuilder() {
         return new com.msp.http.permspolicy.PermissionsPolicyBuilder();
     }
+
+    // ==================== 31. Referrer-Policy Evaluator (Batch 7) ====================
+
+    public static Optional<String> evaluateReferrerPolicy(
+            com.msp.http.referrer.ReferrerPolicyEvaluator.Policy policy, String sourceUrl, String targetUrl) {
+        return com.msp.http.referrer.ReferrerPolicyEvaluator.evaluate(policy, sourceUrl, targetUrl);
+    }
+
+    // ==================== 32. W3C Baggage Header Codec (Batch 7) ====================
+
+    public static Map<String, com.msp.http.baggage.W3cBaggageCodec.BaggageEntry> parseW3cBaggage(String header) {
+        return com.msp.http.baggage.W3cBaggageCodec.parse(header);
+    }
+
+    public static String serializeW3cBaggage(Map<String, com.msp.http.baggage.W3cBaggageCodec.BaggageEntry> entries) {
+        return com.msp.http.baggage.W3cBaggageCodec.serialize(entries);
+    }
+
+    // ==================== 33. W3C Server-Timing Header Builder (Batch 7) ====================
+
+    public static com.msp.http.servertiming.ServerTimingHeaderBuilder newServerTimingBuilder() {
+        return new com.msp.http.servertiming.ServerTimingHeaderBuilder();
+    }
+
+    // ==================== 34. HTTP 103 Early Hints Link Builder (Batch 7) ====================
+
+    public static com.msp.http.earlyhints.EarlyHintsLinkBuilder newEarlyHintsLinkBuilder() {
+        return new com.msp.http.earlyhints.EarlyHintsLinkBuilder();
+    }
+
+    // ==================== 35. RFC 9309 robots.txt Rule Matcher (Batch 7) ====================
+
+    public static com.msp.http.robots.RobotsTxtRuleMatcher parseRobotsTxt(String robotsTxt) {
+        return com.msp.http.robots.RobotsTxtRuleMatcher.parse(robotsTxt);
+    }
 }

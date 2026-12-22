@@ -41,4 +41,10 @@ dependencies {
     api project(':modules:skill-http-csp-policy-builder-validator')
     api project(':modules:skill-http-hsts-preload-header-builder')
     api project(':modules:skill-http-permissions-policy-builder')
+    // Batch 7
+    api project(':modules:skill-http-referrer-policy-evaluator')
+    api project(':modules:skill-http-baggage-w3c-header-codec')
+    api project(':modules:skill-http-server-timing-header-builder')
+    api project(':modules:skill-http-early-hints-103-link-builder')
+    api project(':modules:skill-http-robots-txt-rule-matcher')
 }

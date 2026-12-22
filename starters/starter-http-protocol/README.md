@@ -178,3 +178,10 @@ byte[] wire = HttpProtocolKit.encodeChunkedTransfer(body, 1024, Map.of("X-Checks
 - `skill-http-csp-policy-builder-validator`: CSP Level 3 헤더 빌더·파서 및 보안 감사 (`HttpProtocolKit.newCspPolicyBuilder()`)
 - `skill-http-hsts-preload-header-builder`: RFC 6797 HSTS 헤더 빌더 및 Preload 적격성 검사 (`HttpProtocolKit.recommendedHstsPreload()`)
 - `skill-http-permissions-policy-builder`: W3C `Permissions-Policy` 구조화 헤더 빌더·파서 (`HttpProtocolKit.newPermissionsPolicyBuilder()`)
+
+## Batch 7 Expansion (Modules #31–#35)
+- `skill-http-referrer-policy-evaluator`: `HttpProtocolKit.evaluateReferrerPolicy(...)` — Referrer-Policy 정책별 Referer 헤더 정제기
+- `skill-http-baggage-w3c-header-codec`: `HttpProtocolKit.parseW3cBaggage(...)` / `serializeW3cBaggage(...)` — W3C Baggage 분산 컨텍스트 헤더 코덱
+- `skill-http-server-timing-header-builder`: `HttpProtocolKit.newServerTimingBuilder()` — W3C Server-Timing 성능 계측 응답 헤더 빌더
+- `skill-http-early-hints-103-link-builder`: `HttpProtocolKit.newEarlyHintsLinkBuilder()` — HTTP 103 Early Hints preload/preconnect 헤더 빌더
+- `skill-http-robots-txt-rule-matcher`: `HttpProtocolKit.parseRobotsTxt(...)` — RFC 9309 robots.txt Allow/Disallow/Crawl-delay 매처

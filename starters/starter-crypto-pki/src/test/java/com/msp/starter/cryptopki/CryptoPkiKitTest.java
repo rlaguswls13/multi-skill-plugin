@@ -478,4 +478,32 @@ class CryptoPkiKitTest {
         var issued = store.issue("sk_live", Set.of("read"), fixed.instant().plusSeconds(3600));
         assertTrue(store.authenticate(issued.rawSecretKey(), "read").isPresent());
     }
+
+    @Test
+    void batch7CryptoSkillsThroughFacade() {
+        byte[] raw = new byte[]{9, 8, 7};
+        try (var g = CryptoPkiKit.guardByteSecret(raw)) {
+            assertEquals(3, g.length());
+        }
+        assertEquals(0, raw[0]);
+
+        var ring = CryptoPkiKit.newKeyVersionRingManager();
+        ring.registerKey(1, com.msp.crypto.keyring.KeyVersionRingManager.generateAes256Key(), true);
+        String enc = ring.encryptUtf8("hello");
+        assertEquals("hello", ring.decryptUtf8(enc));
+
+        byte[] key32 = "0123456789abcdef0123456789abcdef".getBytes(StandardCharsets.UTF_8);
+        var fpe = CryptoPkiKit.newFormatPreservingFeistel(key32);
+        String c = fpe.encryptDigits("4111222233334444", "t");
+        assertEquals("4111222233334444", fpe.decryptDigits(c, "t"));
+
+        var siv = CryptoPkiKit.newDeterministicSivToken(key32);
+        String tok = siv.tokenize("bob@example.com", "users.email");
+        assertEquals("bob@example.com", siv.detokenize(tok, "users.email"));
+
+        var bi = CryptoPkiKit.newBlindIndexHmacBuilder(key32, 16);
+        assertEquals(
+                bi.buildIndex("users.email", "BOB@example.com", com.msp.crypto.blindindex.BlindIndexHmacBuilder.Normalizer.EMAIL_CANONICAL),
+                bi.buildIndex("users.email", "bob+tag@example.com", com.msp.crypto.blindindex.BlindIndexHmacBuilder.Normalizer.EMAIL_CANONICAL));
+    }
 }
