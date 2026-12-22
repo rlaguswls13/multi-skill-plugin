@@ -48,6 +48,7 @@ subprojects { sub ->
 
         test {
             useJUnitPlatform()
+            maxHeapSize = '256m'
         }
 
         publishing {
