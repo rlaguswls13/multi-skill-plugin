@@ -206,3 +206,10 @@ Built JAR artifacts are placed under `modules/<skill-name>/build/libs/<skill-nam
 - `skill-fin-ohlcv-candlestick-builder`: 틱 스트림 기반 OHLCV 캔들스틱 집계 빌더 (`FintechLedgerKit.newOhlcvBuilder()`)
 - `skill-fin-technical-indicators-ta`: SMA, EMA, Wilder RSI, 볼린저 밴드 기술적 지표 (`FintechLedgerKit.sma()`, `rsi()`)
 - `skill-fin-vwap-twap-execution-calc`: VWAP/TWAP 및 체결 슬리피지(bps) 계산기 (`FintechLedgerKit.vwap()`)
+
+## Batch 7 Expansion (Modules #31–#35)
+- `skill-fin-portfolio-sharpe-drawdown`: `FintechLedgerKit.analyzePortfolio(...)` — 포트폴리오 누적수익률·샤프지수·최대낙폭(MDD) 분석기
+- `skill-fin-var-historical-parametric`: `FintechLedgerKit.computeVar(...)` — Historical/Parametric VaR(95%/99%) 및 CVaR 계산기
+- `skill-fin-aml-velocity-rule-checker`: `FintechLedgerKit.evaluateAml(...)` — 자금세탁방지(AML) 분할송금·고액거래 규칙 탐지기
+- `skill-fin-fraud-velocity-risk-scorer`: `FintechLedgerKit.newFraudRiskScorer(window)` — IP·카드·디바이스 결제 이상거래(FDS) 리스크 스코어러
+- `skill-fin-chargeback-dispute-tracker`: `FintechLedgerKit.newChargebackTracker(clock)` — 차지백/분쟁 기한 관리 및 증빙 상태 머신

@@ -417,4 +417,39 @@ public final class ValidationPolicyKit {
             double epsilonBudget, java.util.Random random) {
         return new com.msp.val.diffpriv.DifferentialPrivacyLaplace(epsilonBudget, random);
     }
+
+    // --- 31. GDPR Consent Audit Ledger (Batch 7) ---
+
+    public static com.msp.val.gdprconsent.GdprConsentAuditLedger newGdprConsentLedger() {
+        return new com.msp.val.gdprconsent.GdprConsentAuditLedger();
+    }
+
+    // --- 32. Data Quality Completeness Checker (Batch 7) ---
+
+    public static List<com.msp.val.dqcheck.DataQualityCompletenessChecker.ColumnQualityReport> checkDataQuality(
+            List<Map<String, Object>> rows,
+            List<com.msp.val.dqcheck.DataQualityCompletenessChecker.ColumnRule> rules) {
+        return com.msp.val.dqcheck.DataQualityCompletenessChecker.evaluate(rows, rules);
+    }
+
+    // --- 33. Schema Drift Field Detector (Batch 7) ---
+
+    public static List<com.msp.val.schemadrift.SchemaDriftFieldDetector.DriftFinding> detectSchemaDrift(
+            Map<String, com.msp.val.schemadrift.SchemaDriftFieldDetector.FieldSpec> expectedSchema,
+            Map<String, ?> payload) {
+        return com.msp.val.schemadrift.SchemaDriftFieldDetector.detect(expectedSchema, payload);
+    }
+
+    // --- 34. Lenient Enum Alias Parser (Batch 7) ---
+
+    public static <E extends Enum<E>> com.msp.val.enumalias.EnumAliasLenientParser<E> newEnumAliasParser(Class<E> enumType) {
+        return new com.msp.val.enumalias.EnumAliasLenientParser<>(enumType);
+    }
+
+    // --- 35. Cron Policy Safety Guard (Batch 7) ---
+
+    public static com.msp.val.cronguard.CronPolicySafetyGuard.PolicyResult evaluateCronSafety(
+            String cronExpression, int minIntervalSeconds, boolean allowSecondsField) {
+        return com.msp.val.cronguard.CronPolicySafetyGuard.evaluate(cronExpression, minIntervalSeconds, allowSecondsField);
+    }
 }

@@ -482,4 +482,27 @@ class ValidationPolicyKitTest {
         var dp = ValidationPolicyKit.newDifferentialPrivacy(1.0, new java.util.Random(1L));
         assertTrue(Double.isFinite(dp.addLaplaceNoise(10.0, 1.0, 0.5)));
     }
+
+    @Test
+    void batch7ValidationSkillsViaFacade() {
+        var ledger = ValidationPolicyKit.newGdprConsentLedger();
+        ledger.grant("u1", "marketing", 2, java.time.Instant.now());
+        assertTrue(ledger.hasValidConsent("u1", "marketing", 2));
+
+        var dq = ValidationPolicyKit.checkDataQuality(
+                List.of(Map.of("id", 1)),
+                List.of(new com.msp.val.dqcheck.DataQualityCompletenessChecker.ColumnRule("id", 1.0, true, 1.0, 10.0)));
+        assertTrue(dq.get(0).passed());
+
+        assertTrue(ValidationPolicyKit.detectSchemaDrift(
+                Map.of("id", new com.msp.val.schemadrift.SchemaDriftFieldDetector.FieldSpec(
+                        com.msp.val.schemadrift.SchemaDriftFieldDetector.FieldType.NUMBER, true)),
+                Map.of("id", 1)).isEmpty());
+
+        var ep = ValidationPolicyKit.newEnumAliasParser(java.time.DayOfWeek.class).alias(java.time.DayOfWeek.MONDAY, "mon");
+        assertEquals(Optional.of(java.time.DayOfWeek.MONDAY), ep.parse("MON"));
+
+        assertFalse(ValidationPolicyKit.evaluateCronSafety("* * * * * *", 60, true).allowed());
+        assertTrue(ValidationPolicyKit.evaluateCronSafety("*/5 * * * *", 300, false).allowed());
+    }
 }

@@ -389,4 +389,30 @@ class FintechLedgerKitTest {
                 new com.msp.fin.vwap.VwapTwapCalculator.TradeSlice(100, 1, 1000),
                 new com.msp.fin.vwap.VwapTwapCalculator.TradeSlice(110, 1, 1000))), 1e-9);
     }
+
+    @Test
+    void batch7FintechSkillsViaFacade() {
+        var perf = FintechLedgerKit.analyzePortfolio(new double[]{0.02, -0.01, 0.03}, 0.02, 252);
+        assertTrue(perf.cumulativeReturn() > 0.03);
+
+        var varRep = FintechLedgerKit.computeVar(100_000.0,
+                new double[]{-0.03, -0.01, 0.0, 0.01, 0.02},
+                com.msp.fin.varcalc.ValueAtRiskCalculator.ConfidenceLevel.CL_95);
+        assertTrue(varRep.historicalVarAmount() > 0.0);
+
+        Instant now = Instant.parse("2026-01-01T00:00:00Z");
+        var aml = FintechLedgerKit.evaluateAml(
+                new com.msp.fin.aml.AmlVelocityRuleChecker.Transfer("a1", 15_000_000L, now),
+                List.of(),
+                new com.msp.fin.aml.AmlVelocityRuleChecker.Policy(10_000_000L, 30_000_000L, java.time.Duration.ofHours(24), 3));
+        assertTrue(aml.flagged());
+
+        var fds = FintechLedgerKit.newFraudRiskScorer(java.time.Duration.ofMinutes(5));
+        assertEquals(com.msp.fin.fds.FraudVelocityRiskScorer.Action.ALLOW,
+                fds.scoreAndRecord(new com.msp.fin.fds.FraudVelocityRiskScorer.PaymentAttempt("1.1.1.1", "c1", "d1", 1000, now)).action());
+
+        var cb = FintechLedgerKit.newChargebackTracker(java.time.Clock.fixed(now, java.time.ZoneOffset.UTC));
+        assertEquals(com.msp.fin.chargeback.ChargebackDisputeTracker.State.OPENED,
+                cb.open("dp-1", "o1", 5000, "10.4", now.plusSeconds(600)).state());
+    }
 }
