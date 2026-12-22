@@ -330,4 +330,42 @@ public final class EventMessagingKit {
     public static <T> com.msp.msg.poisonpill.PoisonPillQuarantine<T> newPoisonPillQuarantine(int maxFailures) {
         return new com.msp.msg.poisonpill.PoisonPillQuarantine<>(maxFailures);
     }
+
+    // --- 31. Event Sourcing Audit Diff (Batch 7) ---
+
+    public static com.msp.msg.auditdiff.EventSourcingAuditDiff.AuditDiffResult diffEventSourcingVersions(
+            List<com.msp.msg.auditdiff.EventSourcingAuditDiff.DomainEvent> events,
+            long fromVersion, long toVersion,
+            java.util.function.BiConsumer<Map<String, Object>, com.msp.msg.auditdiff.EventSourcingAuditDiff.DomainEvent> reducer) {
+        return com.msp.msg.auditdiff.EventSourcingAuditDiff.diffBetweenVersions(events, fromVersion, toVersion, reducer);
+    }
+
+    // --- 32. Out-Of-Order Dedup Window (Batch 7) ---
+
+    public static <T> com.msp.msg.ooowindow.OutOfOrderDedupWindow<T> newOutOfOrderDedupWindow(Duration allowedLateness) {
+        return new com.msp.msg.ooowindow.OutOfOrderDedupWindow<>(allowedLateness);
+    }
+
+    // --- 33. Batch ACK Offset Tracker (Batch 7) ---
+
+    public static com.msp.msg.ackoffset.BatchAckOffsetTracker newBatchAckOffsetTracker(long initialNextOffset) {
+        return new com.msp.msg.ackoffset.BatchAckOffsetTracker(initialNextOffset);
+    }
+
+    // --- 34. Webhook Delivery Queue (Batch 7) ---
+
+    public static com.msp.msg.webhookq.WebhookDeliveryQueue newWebhookDeliveryQueue(
+            java.time.Clock clock, int maxAttempts, Duration initialBackoff, int consecutiveFailuresToDisable) {
+        return new com.msp.msg.webhookq.WebhookDeliveryQueue(clock, maxAttempts, initialBackoff, consecutiveFailuresToDisable);
+    }
+
+    // --- 35. Notification Channel Router (Batch 7) ---
+
+    public static com.msp.msg.notifrouter.NotificationChannelRouter.RoutingDecision routeNotificationChannels(
+            List<com.msp.msg.notifrouter.NotificationChannelRouter.Channel> channels,
+            com.msp.msg.notifrouter.NotificationChannelRouter.Priority priority,
+            com.msp.msg.notifrouter.NotificationChannelRouter.UserPreference pref,
+            java.time.LocalTime userLocalTime) {
+        return com.msp.msg.notifrouter.NotificationChannelRouter.route(channels, priority, pref, userLocalTime);
+    }
 }

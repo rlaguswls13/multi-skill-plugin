@@ -242,3 +242,10 @@ Optional<String> user = neg.get("user:999999", key -> findUserInDb(key));
 - `skill-ds-fibonacci-pairing-heap`: O(1) 삽입·병합(Meld) 지원 페어링 힙 (`CacheDataStructKit.newPairingHeap()`)
 - `skill-ds-min-max-double-ended-heap`: O(1) 최소/최대 조회 및 O(log n) 양방향 추출 Min-Max 힙 (`CacheDataStructKit.newMinMaxHeap()`)
 - `skill-ds-indexed-priority-queue`: O(log n) 키 우선순위 동적 갱신·삭제 지원 인덱싱 우선순위 큐 (`CacheDataStructKit.newIndexedPriorityQueue()`)
+
+## Batch 7 Expansion (Modules #31–#35)
+- `skill-ds-lru-indexed-set`: `CacheDataStructKit.newLruIndexedSet(cap)` — 순서 유지·O(1) 승격/축출 경량 LRU Set
+- `skill-ds-bimap-bidirectional-lookup`: `CacheDataStructKit.newBiMap()` — 1:1 양방향 O(1) 키↔값 조회 BiMap
+- `skill-ds-multimap-indexed-collection`: `CacheDataStructKit.newSetMultiMap()` — 키당 다중 값(List/Set) 경량 MultiMap
+- `skill-ds-table-2d-sparse-matrix-map`: `CacheDataStructKit.newSparseTable2D()` — 행·열 2키 기반 희소 테이블 맵
+- `skill-ds-range-map-non-overlapping`: `CacheDataStructKit.newRangeMap()` — 구간(`[a, b)` → 값) 분할·병합 지원 RangeMap

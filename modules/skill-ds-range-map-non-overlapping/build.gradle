@@ -1,0 +1,1 @@
+description = 'Non-overlapping [start, end) interval RangeMap with splitting and coalescing'

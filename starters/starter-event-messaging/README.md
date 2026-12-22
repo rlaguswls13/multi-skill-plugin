@@ -279,3 +279,10 @@ Built JAR artifacts are placed under `modules/<skill-name>/build/libs/<skill-nam
 - `skill-msg-request-reply-correlator`: 비동기 상관 ID(`CompletableFuture`) 요청-응답 매칭·타임아웃 관리기 (`EventMessagingKit.newRequestReplyCorrelator()`)
 - `skill-msg-schema-envelope-registry`: 버전별 메시지 스키마 하위 호환성 검사·봉투 래핑 레지스트리 (`EventMessagingKit.newSchemaEnvelopeRegistry()`)
 - `skill-msg-poison-pill-quarantine`: 반복 실패 독극물 메시지 자동 격리 및 해제 금고 (`EventMessagingKit.newPoisonPillQuarantine()`)
+
+## Batch 7 Expansion (Modules #31–#35)
+- `skill-msg-event-sourcing-audit-diff`: `EventMessagingKit.diffEventSourcingVersions(...)` — 이벤트 리플레이 기반 특정 시점 상태 비교기
+- `skill-msg-out-of-order-dedup-window`: `EventMessagingKit.newOutOfOrderDedupWindow(lateness)` — 시간 윈도우 순서 역전·중복 이벤트 정규화 필터
+- `skill-msg-batch-ack-offset-tracker`: `EventMessagingKit.newBatchAckOffsetTracker(offset)` — 비동기 병렬 처리 연속 완료 오프셋(High-Watermark) 커미터
+- `skill-msg-webhook-delivery-queue`: `EventMessagingKit.newWebhookDeliveryQueue(...)` — 웹훅 발송 큐·지수백오프·엔드포인트 자동 비활성화 관리기
+- `skill-msg-notification-channel-router`: `EventMessagingKit.routeNotificationChannels(...)` — 사용자 선호도·방해금지(DND) 기반 멀티채널 알림 라우터

@@ -37,4 +37,10 @@ dependencies {
     api project(':modules:skill-ds-fibonacci-pairing-heap')
     api project(':modules:skill-ds-min-max-double-ended-heap')
     api project(':modules:skill-ds-indexed-priority-queue')
+    // Batch 7
+    api project(':modules:skill-ds-lru-indexed-set')
+    api project(':modules:skill-ds-bimap-bidirectional-lookup')
+    api project(':modules:skill-ds-multimap-indexed-collection')
+    api project(':modules:skill-ds-table-2d-sparse-matrix-map')
+    api project(':modules:skill-ds-range-map-non-overlapping')
 }

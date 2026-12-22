@@ -439,4 +439,27 @@ class CacheDataStructKitTest {
         ipq.put("a", 10); ipq.put("b", 5); ipq.put("a", 1);
         assertEquals("a", ipq.pollMin().orElseThrow().key());
     }
+
+    @Test
+    void testBatch7DataStructSkillsViaFacade() {
+        var lru = CacheDataStructKit.<String>newLruIndexedSet(2);
+        lru.add("a"); lru.add("b");
+        assertEquals(Optional.of("a"), lru.add("c"));
+
+        var bm = CacheDataStructKit.<String, Integer>newBiMap();
+        bm.put("k", 1);
+        assertEquals("k", bm.getKey(1));
+
+        var mm = CacheDataStructKit.<String, String>newSetMultiMap();
+        mm.put("g", "a"); mm.put("g", "b");
+        assertEquals(2, mm.totalValueCount());
+
+        var tbl = CacheDataStructKit.<String, String, Integer>newSparseTable2D();
+        tbl.put("r1", "c1", 99);
+        assertEquals(99, tbl.get("r1", "c1"));
+
+        var rm = CacheDataStructKit.<String>newRangeMap();
+        rm.put(0, 10, "A");
+        assertEquals(Optional.of("A"), rm.get(5));
+    }
 }
