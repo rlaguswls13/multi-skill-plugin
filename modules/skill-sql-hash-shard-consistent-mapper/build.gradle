@@ -1,0 +1,1 @@
+description = 'Logical shard (1024) to physical DB node consistent hash mapper'

@@ -433,4 +433,27 @@ class SqlQueryKitTest {
                 .build(com.msp.sql.fulltext.FulltextBooleanQueryBuilder.Engine.POSTGRES_TSQUERY);
         assertEquals("java & !old", fts);
     }
+
+    @Test
+    void batch7SqlSkillsThroughFacade() {
+        assertEquals("java:* & sql:*", SqlQueryKit.buildSafeTsQuery(
+                "java & sql!", com.msp.sql.tsquery.TsQuerySanitizerBuilder.JoinMode.AND, true));
+
+        var parts = SqlQueryKit.planMonthlyRangePartitions(
+                "events", java.time.YearMonth.of(2026, 1), 2,
+                com.msp.sql.partition.RangePartitionDdlPlanner.Dialect.POSTGRESQL);
+        assertEquals(2, parts.size());
+
+        var shard = SqlQueryKit.newHashShardMapper(List.of("db-0", "db-1"));
+        assertNotNull(shard.route("order-1").physicalNode());
+
+        var diff = SqlQueryKit.extractCdcRowDiff(
+                Map.of("id", 1, "st", "A"), Map.of("id", 1, "st", "B"), java.util.Set.of());
+        assertEquals(com.msp.sql.cdcdiff.CdcRowDiffExtractor.Operation.UPDATE, diff.operation());
+
+        String trg = SqlQueryKit.generateAuditTriggerDdl(
+                "orders", "orders_audit", "id",
+                com.msp.sql.audittrigger.AuditTriggerDdlGenerator.Dialect.POSTGRESQL);
+        assertTrue(trg.contains("CREATE TRIGGER trg_audit_orders"));
+    }
 }

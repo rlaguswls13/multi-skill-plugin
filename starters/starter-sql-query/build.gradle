@@ -38,4 +38,10 @@ dependencies {
     api project(':modules:skill-sql-materialized-path-helper')
     api project(':modules:skill-sql-nested-set-model-calculator')
     api project(':modules:skill-sql-fulltext-boolean-query-builder')
+    // Batch 7
+    api project(':modules:skill-sql-tsquery-sanitizer-builder')
+    api project(':modules:skill-sql-range-partition-ddl-planner')
+    api project(':modules:skill-sql-hash-shard-consistent-mapper')
+    api project(':modules:skill-sql-cdc-row-diff-extractor')
+    api project(':modules:skill-sql-audit-trigger-ddl-generator')
 }

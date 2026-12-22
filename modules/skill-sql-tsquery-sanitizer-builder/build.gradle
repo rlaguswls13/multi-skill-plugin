@@ -1,0 +1,1 @@
+description = 'PostgreSQL to_tsquery safe token sanitizer and builder'
