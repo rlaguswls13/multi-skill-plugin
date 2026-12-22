@@ -338,4 +338,32 @@ public final class CloudConfigKit {
     public static com.msp.cloud.rateplan.RatePlanTierResolver newRatePlanTierResolver() {
         return new com.msp.cloud.rateplan.RatePlanTierResolver();
     }
+
+    // 31. Maintenance Mode Gate (Batch 7)
+    public static com.msp.cloud.maintgate.MaintenanceModeGate newMaintenanceModeGate() {
+        return new com.msp.cloud.maintgate.MaintenanceModeGate();
+    }
+
+    // 32. Read-Only Degrade Switch (Batch 7)
+    public static com.msp.cloud.readonly.ReadOnlyDegradeSwitch newReadOnlyDegradeSwitch(Clock clock) {
+        return new com.msp.cloud.readonly.ReadOnlyDegradeSwitch(clock);
+    }
+
+    // 33. Cloud Cost Unit Calculator (Batch 7)
+    public static com.msp.cloud.costcalc.CloudCostUnitCalculator.CostBreakdown estimateCloudCost(
+            com.msp.cloud.costcalc.CloudCostUnitCalculator.UsageSpec usage,
+            com.msp.cloud.costcalc.CloudCostUnitCalculator.RateCard rates) {
+        return com.msp.cloud.costcalc.CloudCostUnitCalculator.estimate(usage, rates);
+    }
+
+    // 34. Autoscaler HPA Simulator (Batch 7)
+    public static com.msp.cloud.hpasim.AutoscalerHpaSimulator newHpaSimulator(
+            com.msp.cloud.hpasim.AutoscalerHpaSimulator.HpaPolicy policy, int initialReplicas) {
+        return new com.msp.cloud.hpasim.AutoscalerHpaSimulator(policy, initialReplicas);
+    }
+
+    // 35. Spot Interruption Handler (Batch 7)
+    public static com.msp.cloud.spotint.SpotInterruptionHandler newSpotInterruptionHandler() {
+        return new com.msp.cloud.spotint.SpotInterruptionHandler();
+    }
 }

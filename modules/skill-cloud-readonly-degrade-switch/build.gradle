@@ -1,0 +1,1 @@
+description = 'Graceful read-only degradation switch blocking writes during DB outage'

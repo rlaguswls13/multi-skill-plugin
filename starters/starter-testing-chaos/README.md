@@ -164,3 +164,10 @@ Built JAR artifacts are placed under `modules/<skill-name>/build/libs/<skill-nam
 - `skill-test-table-driven-case-runner`: Go 스타일 테이블 주도 테스트 케이스 일괄 실행기 (`TestingChaosKit.runTableCases()`)
 - `skill-test-deep-object-diff-asserter`: 재귀 JSONPath 스타일 중첩 객체/Map/List Diff 검증기 (`TestingChaosKit.deepDiff()`)
 - `skill-test-sql-query-count-asserter`: DML 분류 및 N+1 회귀 탐지 SQL 쿼리 수 검증기 (`TestingChaosKit.newSqlQueryCountAsserter()`)
+
+## Batch 7 Expansion (Modules #31–#35)
+- `skill-test-log-capture-appender-spy`: `TestingChaosKit.attachLogSpy(name)` — JUL 로그 메시지·레벨 캡처 및 단언 스파이
+- `skill-test-stdout-stderr-capturer`: `TestingChaosKit.captureStdStreams(action)` — `System.out`/`err` 안전 격리 캡처 유틸
+- `skill-test-temp-file-tree-builder`: `TestingChaosKit.newTempFileTree()` — 선언적 DSL 임시 디렉터리·파일 트리 빌더
+- `skill-test-fixture-yaml-json-loader`: `TestingChaosKit.interpolateFixture(...)` — 클래스패스 테스트 픽스처 로딩·변수 치환 로더
+- `skill-test-golden-csv-comparator`: `TestingChaosKit.compareGoldenCsv(...)` — 컬럼 순서 무시·부동소수점 오차 허용 CSV 비교기
