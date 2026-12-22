@@ -224,3 +224,10 @@ Built JAR artifacts are placed under `modules/<skill-name>/build/libs/<skill-nam
 - `skill-sys-os-distro-arch-detector`: 정규화 OS 계열·CPU 아키텍처 및 `/etc/os-release` 감지기 (`SystemIoKit.detectHostPlatform()`)
 - `skill-sys-shell-command-escaper`: POSIX sh / PowerShell / Windows CMD 인젝션 방지 이스케이퍼 (`SystemIoKit.escapeShellArg()`)
 - `skill-sys-process-supervisor-restart`: 슬라이딩 크래시 윈도우·지수 백오프 프로세스 슈퍼바이저 (`SystemIoKit.newProcessSupervisorPolicy()`)
+
+## Batch 7 Expansion (Modules #31–#35)
+- `skill-sys-process-output-ring-capture`: `SystemIoKit.newOutputRingCapture(cap)` — OOM 방지 최대 N바이트 stdout/stderr 링버퍼 캡처기
+- `skill-sys-stdin-tty-prompt-helper`: `SystemIoKit.newTtyPrompt(in, out)` — CLI 대화형 프롬프트·확인·비밀번호 마스킹 유틸
+- `skill-sys-cli-progress-bar-renderer`: `SystemIoKit.renderCliProgressBar(...)` — 터미널 진행률 바·스피너·ETA 렌더러
+- `skill-sys-cli-tree-visualizer`: `SystemIoKit.renderCliTree(root, style)` — 디렉터리/의존성 트리 ASCII/Unicode 박스 드로잉 렌더러
+- `skill-sys-cli-diff-side-by-side`: `SystemIoKit.renderSideBySideDiff(...)` — 터미널 좌우 분할(Side-by-Side) 컬러 텍스트 Diff 뷰어

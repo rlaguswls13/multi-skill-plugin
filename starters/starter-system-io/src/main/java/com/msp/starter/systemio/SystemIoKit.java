@@ -425,4 +425,47 @@ public final class SystemIoKit {
             java.time.Duration maxBackoff, java.time.Clock clock) {
         return new com.msp.sys.procsup.ProcessSupervisorRestartPolicy(maxRestarts, window, initialBackoff, maxBackoff, clock);
     }
+
+    // -------------------------------------------------------------------------
+    // 31. Process Output Ring Capture (Batch 7)
+    // -------------------------------------------------------------------------
+
+    public static com.msp.sys.ringcapture.ProcessOutputRingCapture newOutputRingCapture(int capacityBytes) {
+        return new com.msp.sys.ringcapture.ProcessOutputRingCapture(capacityBytes);
+    }
+
+    // -------------------------------------------------------------------------
+    // 32. Stdin TTY Prompt Helper (Batch 7)
+    // -------------------------------------------------------------------------
+
+    public static com.msp.sys.ttyprompt.StdinTtyPromptHelper newTtyPrompt(
+            java.io.BufferedReader in, java.io.PrintWriter out) {
+        return new com.msp.sys.ttyprompt.StdinTtyPromptHelper(in, out);
+    }
+
+    // -------------------------------------------------------------------------
+    // 33. CLI Progress Bar Renderer (Batch 7)
+    // -------------------------------------------------------------------------
+
+    public static String renderCliProgressBar(long current, long total, int barWidth, java.time.Duration elapsed) {
+        return com.msp.sys.progressbar.CliProgressBarRenderer.renderBar(current, total, barWidth, elapsed);
+    }
+
+    // -------------------------------------------------------------------------
+    // 34. CLI Tree Visualizer (Batch 7)
+    // -------------------------------------------------------------------------
+
+    public static String renderCliTree(
+            com.msp.sys.clitree.CliTreeVisualizer.TreeNode root,
+            com.msp.sys.clitree.CliTreeVisualizer.Style style) {
+        return com.msp.sys.clitree.CliTreeVisualizer.render(root, style);
+    }
+
+    // -------------------------------------------------------------------------
+    // 35. CLI Side-by-Side Diff Viewer (Batch 7)
+    // -------------------------------------------------------------------------
+
+    public static String renderSideBySideDiff(String left, String right, int columnWidth, boolean ansiColor) {
+        return com.msp.sys.sidediff.CliSideBySideDiffViewer.render(left, right, columnWidth, ansiColor);
+    }
 }

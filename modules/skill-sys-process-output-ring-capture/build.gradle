@@ -1,0 +1,1 @@
+description = 'OOM-safe bounded ring buffer stdout/stderr stream capturer'

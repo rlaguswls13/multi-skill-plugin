@@ -431,4 +431,24 @@ class SystemIoKitTest {
                 java.time.Duration.ofSeconds(5), java.time.Clock.systemUTC());
         assertEquals(com.msp.sys.procsup.ProcessSupervisorRestartPolicy.Action.RESTART, sup.onProcessCrash(1).action());
     }
+
+    @Test
+    void batch7SystemIoSkillsThroughFacade() throws IOException {
+        var ring = SystemIoKit.newOutputRingCapture(4);
+        ring.write("abcdef".getBytes(StandardCharsets.UTF_8));
+        assertEquals("cdef", ring.snapshotUtf8());
+
+        var prompt = SystemIoKit.newTtyPrompt(
+                new java.io.BufferedReader(new java.io.StringReader("\n")),
+                new java.io.PrintWriter(new java.io.StringWriter()));
+        assertEquals("def", prompt.promptText("Name", "def"));
+
+        assertTrue(SystemIoKit.renderCliProgressBar(5, 10, 10, java.time.Duration.ofSeconds(5)).contains("50.0%"));
+        String tree = SystemIoKit.renderCliTree(
+                new com.msp.sys.clitree.CliTreeVisualizer.TreeNode("r", List.of(
+                        com.msp.sys.clitree.CliTreeVisualizer.TreeNode.leaf("a"))),
+                com.msp.sys.clitree.CliTreeVisualizer.Style.ASCII);
+        assertTrue(tree.contains("\\-- a"));
+        assertTrue(SystemIoKit.renderSideBySideDiff("a", "b", 6, false).contains(" | "));
+    }
 }

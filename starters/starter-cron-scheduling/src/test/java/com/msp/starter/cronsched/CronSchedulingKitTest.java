@@ -398,4 +398,22 @@ class CronSchedulingKitTest {
         mt.register("rel", Instant.parse("2026-01-01T00:00:00Z"), Instant.parse("2026-01-02T00:00:00Z"));
         assertEquals(0.5, mt.evaluate("rel").progressRatio(), 1e-9);
     }
+
+    @Test
+    void batch7TimeSkillsThroughFacade() {
+        assertEquals("2026-W53-4", CronSchedulingKit.isoWeekDate(LocalDate.of(2026, 12, 31)).format());
+
+        var f445 = CronSchedulingKit.fiscal445Calendar(
+                2026, LocalDate.of(2026, 2, 1), com.msp.time.fiscal445.FiscalQuarter445Calendar.Pattern.P_4_4_5);
+        assertEquals(1, f445.resolve(LocalDate.of(2026, 2, 1)).quarter());
+
+        var krx = CronSchedulingKit.marketSession(
+                com.msp.time.market.MarketTradingHoursCalculator.Market.KRX,
+                java.time.ZonedDateTime.of(2026, 6, 15, 10, 0, 0, 0, java.time.ZoneId.of("Asia/Seoul")).toInstant(),
+                Set.of());
+        assertEquals(com.msp.time.market.MarketTradingHoursCalculator.Session.REGULAR, krx);
+
+        assertTrue(CronSchedulingKit.solarTimes(37.5665, 126.9780, LocalDate.of(2026, 6, 21)).dayLength().toHours() >= 14);
+        assertNotNull(CronSchedulingKit.moonPhase(LocalDate.of(2026, 6, 21)).phase());
+    }
 }

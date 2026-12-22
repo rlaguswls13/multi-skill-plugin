@@ -217,3 +217,10 @@ Built JAR artifacts are placed under `modules/<skill-name>/build/libs/<skill-nam
 - `skill-time-deadline-budget-splitter`: 분산 RPC 홉별 가중치 기반 데드라인 예산 분배기 (`CronSchedulingKit.splitDeadlineBudget()`)
 - `skill-time-maintenance-window-planner`: 블랙아웃 제외 정기 점검 윈도우 플래너 (`CronSchedulingKit.maintenanceWindowPlanner()`)
 - `skill-time-countdown-milestone-tracker`: 마감 카운트다운·진척률·초과 상태 마일스톤 추적기 (`CronSchedulingKit.milestoneTracker()`)
+
+## Batch 7 Expansion (Modules #31–#35)
+- `skill-time-workweek-iso8601-calculator`: `CronSchedulingKit.isoWeekDate(date)` — ISO-8601 주차(`YYYY-Www-D`) 변환 및 분기 경계 계산기
+- `skill-time-fiscal-quarter-445-calendar`: `CronSchedulingKit.fiscal445Calendar(...)` — 리테일/회계 4-4-5, 4-5-4 회계 캘린더 계산기
+- `skill-time-market-trading-hours-krx`: `CronSchedulingKit.marketSession(...)` — KRX/NYSE 주식시장 개장·폐장·동시호가 시간 판별기
+- `skill-time-sunrise-sunset-solar-calc`: `CronSchedulingKit.solarTimes(lat, lon, date)` — 위경도·날짜 기반 일출·일몰·남중 시각 계산기
+- `skill-time-moon-phase-calculator`: `CronSchedulingKit.moonPhase(date)` — 날짜 기반 월령·조도·달의 위상 계산기
