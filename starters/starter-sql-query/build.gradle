@@ -56,4 +56,10 @@ dependencies {
     api project(':modules:skill-sql-dynamic-projection-selector')
     api project(':modules:skill-sql-aggregate-rollup-cube-builder')
     api project(':modules:skill-sql-merge-into-ansi-builder')
+    // Batch 10
+    api project(':modules:skill-sql-returning-output-clause-helper')
+    api project(':modules:skill-sql-advisory-lock-key-hasher')
+    api project(':modules:skill-sql-stored-proc-call-builder')
+    api project(':modules:skill-sql-result-row-diff-comparator')
+    api project(':modules:skill-sql-slow-query-digest-aggregator')
 }

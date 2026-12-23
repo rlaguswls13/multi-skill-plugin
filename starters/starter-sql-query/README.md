@@ -225,3 +225,10 @@ Built JAR artifacts are placed under `modules/<skill-name>/build/libs/<skill-nam
 - `skill-sql-dynamic-projection-selector`: `SqlQueryKit.newDynamicProjection(...)` — 허용 DTO 필드 화이트리스트 동적 SELECT 프로젝터
 - `skill-sql-aggregate-rollup-cube-builder`: `SqlQueryKit.buildGroupByRollup(...)` — `GROUP BY ROLLUP`/`CUBE`/`GROUPING SETS` 빌더
 - `skill-sql-merge-into-ansi-builder`: `SqlQueryKit.newAnsiMergeInto(...)` — ANSI SQL `MERGE INTO` (PostgreSQL 15+/Oracle/MSSQL) 빌더
+
+## Batch 10 Expansion (Modules #46–#50 — 50 Modules Complete)
+- `skill-sql-returning-output-clause-helper`: `SqlQueryKit.insertWithReturningClause(...)` — 방언별 `RETURNING`/`OUTPUT INSERTED.*` 절 빌더
+- `skill-sql-advisory-lock-key-hasher`: `SqlQueryKit.advisoryLockKey64(name)` — DB Advisory Lock 64-bit / 듀얼 32-bit 키 해셔
+- `skill-sql-stored-proc-call-builder`: `SqlQueryKit.newStoredProcCall(...)` — JDBC `{call ...}` IN/OUT/INOUT 파라미터 바인딩 빌더
+- `skill-sql-result-row-diff-comparator`: `SqlQueryKit.compareSqlResultRows(...)` — A/B 마이그레이션 쿼리 결과셋 행 단위 정합성 비교기
+- `skill-sql-slow-query-digest-aggregator`: `SqlQueryKit.newSlowQueryDigest()` — 슬로우 쿼리 핑거프린트 정규화 및 P95/총시간 집계기
