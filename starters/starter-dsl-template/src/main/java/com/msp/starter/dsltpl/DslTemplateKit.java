@@ -390,4 +390,29 @@ public final class DslTemplateKit {
     public static com.msp.dsl.xmldsl.XmlFluentStreamBuilder xmlElement(String name) {
         return com.msp.dsl.xmldsl.XmlFluentStreamBuilder.element(name);
     }
+
+    // ==================== 36. CSS Grid/Flex Style Builder (Batch 8) ====================
+    public static com.msp.dsl.cssbuilder.CssStyleSheetBuilder newCssBuilder() {
+        return new com.msp.dsl.cssbuilder.CssStyleSheetBuilder();
+    }
+
+    // ==================== 37. Dockerfile AST Linter (Batch 8) ====================
+    public static com.msp.dsl.dockerlint.DockerfileAstLinter.LintReport lintDockerfile(String dockerfile) {
+        return com.msp.dsl.dockerlint.DockerfileAstLinter.lint(dockerfile);
+    }
+
+    // ==================== 38. GitHub Actions YAML Linter (Batch 8) ====================
+    public static List<com.msp.dsl.ghalint.GitHubActionsYamlLinter.Finding> lintGitHubActions(String workflowYaml) {
+        return com.msp.dsl.ghalint.GitHubActionsYamlLinter.lint(workflowYaml);
+    }
+
+    // ==================== 39. Nginx Conf Block Parser (Batch 8) ====================
+    public static com.msp.dsl.nginxconf.NginxConfBlockParser.Directive parseNginxConf(String configText) {
+        return com.msp.dsl.nginxconf.NginxConfBlockParser.parse(configText);
+    }
+
+    // ==================== 40. Crontab File Parser & Linter (Batch 8) ====================
+    public static com.msp.dsl.crontablint.CrontabFileParserLinter.ParseResult lintCrontab(String crontabText) {
+        return com.msp.dsl.crontablint.CrontabFileParserLinter.parseAndLint(crontabText);
+    }
 }

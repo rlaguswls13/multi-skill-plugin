@@ -200,3 +200,10 @@ Built JAR artifacts are located at `modules/<skill-name>/build/libs/<skill-name>
 - `skill-dsl-markdown-document-builder`: `DslTemplateKit.newMarkdownBuilder()` — 제목·표·콜아웃·코드블록 안전 이스케이프 마크다운 빌더
 - `skill-dsl-html-tag-dsl-builder`: `DslTemplateKit.htmlElement(tag)` — XSS 자동 이스케이프 적용 플루언트 HTML DOM 빌더
 - `skill-dsl-xml-fluent-stream-builder`: `DslTemplateKit.xmlElement(name)` — 네임스페이스·CDATA 지원 스트리밍 XML 플루언트 빌더
+
+## Batch 8 Expansion (Modules #36–#40)
+- `skill-dsl-css-grid-flex-style-builder`: `DslTemplateKit.newCssBuilder()` — 프로그래매틱 CSS Grid/Flexbox 및 `@media` 스타일시트 빌더
+- `skill-dsl-dockerfile-ast-linter`: `DslTemplateKit.lintDockerfile(src)` — Dockerfile 명령어 AST 파서 및 보안·캐시 베스트프랙티스 린터
+- `skill-dsl-github-actions-yaml-linter`: `DslTemplateKit.lintGitHubActions(yaml)` — GitHub Actions SHA 피닝·권한·스크립트 인젝션·타임아웃 린터
+- `skill-dsl-nginx-conf-block-parser`: `DslTemplateKit.parseNginxConf(conf)` — Nginx `server`/`location` 중첩 블록 AST 파서 및 문법 검증기
+- `skill-dsl-crontab-file-parser-linter`: `DslTemplateKit.lintCrontab(text)` — 시스템 Crontab 환경변수·매크로·5필드 스케줄 일괄 파서/린터

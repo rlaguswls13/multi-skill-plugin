@@ -322,4 +322,13 @@ class DslTemplateKitTest {
         assertEquals("<div>&lt;x&gt;</div>", DslTemplateKit.htmlElement("div").text("<x>").render());
         assertEquals("<a id=\"1\"/>", DslTemplateKit.xmlElement("a").attr("id", "1").render());
     }
+
+    @Test
+    void batch8DslAndLinterSkillsViaFacade() {
+        assertTrue(DslTemplateKit.newCssBuilder().rule(".box", r -> r.grid("1fr 1fr", "8px")).build().contains("display: grid;"));
+        assertTrue(DslTemplateKit.lintDockerfile("FROM eclipse-temurin:21-jre\nUSER 1000\n").issues().isEmpty());
+        assertFalse(DslTemplateKit.lintGitHubActions("jobs:\n  b:\n    steps:\n      - uses: actions/checkout@v4\n").isEmpty());
+        assertEquals(1, DslTemplateKit.parseNginxConf("server { listen 80; }").findByName("server").size());
+        assertTrue(DslTemplateKit.lintCrontab("@daily /opt/run.sh\n").isValid());
+    }
 }

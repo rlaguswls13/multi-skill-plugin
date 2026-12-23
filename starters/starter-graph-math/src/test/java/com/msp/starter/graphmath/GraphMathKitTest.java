@@ -444,4 +444,15 @@ class GraphMathKitTest {
         assertEquals(2.0, GraphMathKit.polynomial(1, 0, -4).findRoot(3.0, 1e-9, 30), 1e-6);
         assertEquals(3.0, GraphMathKit.fitCubicSpline(new double[]{0, 1, 2}, new double[]{1, 3, 5}).interpolate(1.0), 1e-9);
     }
+
+    @Test
+    void batch8NumericalAnd3dMathViaFacade() {
+        assertEquals(2.0, GraphMathKit.integrateSimpson(Math::sin, 0.0, Math.PI, 40), 1e-6);
+        assertEquals(Math.E, GraphMathKit.solveOdeRk4((t, y) -> y, 0.0, 1.0, 1.0, 50), 1e-7);
+        assertTrue(GraphMathKit.bigDecimalExp(java.math.BigDecimal.ONE, new java.math.MathContext(12))
+                .toPlainString().startsWith("2.718281828"));
+        assertEquals(5.0, GraphMathKit.complex(3, 4).abs(), 1e-12);
+        var q = GraphMathKit.quaternionFromAxisAngle(0, 0, 1, Math.PI / 2.0);
+        assertArrayEquals(new double[]{0.0, 1.0, 0.0}, q.rotateVector(1, 0, 0), 1e-12);
+    }
 }

@@ -43,4 +43,10 @@ dependencies {
     api project(':modules:skill-math-fft-cooley-tukey-1d')
     api project(':modules:skill-math-polynomial-root-newton')
     api project(':modules:skill-math-cubic-spline-interpolator')
+    // Batch 8
+    api project(':modules:skill-math-numerical-integrator')
+    api project(':modules:skill-math-runge-kutta-rk4-ode')
+    api project(':modules:skill-math-bigdecimal-transcendental')
+    api project(':modules:skill-math-complex-number-algebra')
+    api project(':modules:skill-math-quaternion-3d-rotation')
 }
