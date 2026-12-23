@@ -55,4 +55,10 @@ dependencies {
     api project(':modules:skill-fin-split-bill-debt-simplifier')
     api project(':modules:skill-fin-usage-meter-aggregator')
     api project(':modules:skill-fin-prepaid-wallet-balance-guard')
+    // Batch 10
+    api project(':modules:skill-fin-giftcard-voucher-code-gen')
+    api project(':modules:skill-fin-bond-yield-price-calc')
+    api project(':modules:skill-fin-option-black-scholes-calc')
+    api project(':modules:skill-fin-payroll-prorated-salary')
+    api project(':modules:skill-fin-financial-ratio-analyzer')
 }

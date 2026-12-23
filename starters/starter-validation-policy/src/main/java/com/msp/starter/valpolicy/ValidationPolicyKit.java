@@ -506,4 +506,27 @@ public final class ValidationPolicyKit {
     public static String escapeLdapDnValue(String raw) {
         return com.msp.val.ldapescape.LdapFilterDnEscaper.escapeDnValue(raw);
     }
+
+    // --- 46–50. Batch 10 Expansion ---
+
+    public static com.msp.val.ipgeopolicy.IpCountryGeofencePolicy allowCountriesOnly(
+            java.util.Set<String> countries, boolean denyUnknown) {
+        return com.msp.val.ipgeopolicy.IpCountryGeofencePolicy.allowOnly(countries, denyUnknown);
+    }
+
+    public static String quoteXPathLiteral(String input) {
+        return com.msp.val.xpathguard.XPathInjectionSanitizer.quoteLiteral(input);
+    }
+
+    public static String neutralizeCsvFormula(String cell) {
+        return com.msp.val.csvformula.CsvFormulaInjectionGuard.neutralize(cell);
+    }
+
+    public static boolean isSafeRedirectTarget(String target, java.util.Set<String> allowedHosts) {
+        return com.msp.val.openredirect.OpenRedirectTargetGuard.isSafeRedirect(target, allowedHosts);
+    }
+
+    public static com.msp.val.opalite.PolicyAsCodeEvaluatorLite newPolicyAsCodeEvaluator() {
+        return new com.msp.val.opalite.PolicyAsCodeEvaluatorLite();
+    }
 }

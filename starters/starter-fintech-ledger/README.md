@@ -228,3 +228,10 @@ Built JAR artifacts are placed under `modules/<skill-name>/build/libs/<skill-nam
 - `skill-fin-split-bill-debt-simplifier`: `FintechLedgerKit.simplifyGroupDebts(balances)` — 그룹 더치페이 최소 이체 횟수 채무 단순화 솔버
 - `skill-fin-usage-meter-aggregator`: `FintechLedgerKit.newUsageMeterAggregator()` — API/스토리지 종량제 사용량 집계 및 누진 티어 과금기
 - `skill-fin-prepaid-wallet-balance-guard`: `FintechLedgerKit.newPrepaidWallet(balance)` — 음수 방지 선불 지갑 Hold/Capture/Release 잔액 가드
+
+## Batch 10 Expansion (Modules #46–#50 — 50 Modules Complete)
+- `skill-fin-giftcard-voucher-code-gen`: `FintechLedgerKit.generateVoucherCode(prefix, len, rng)` — 체크섬 포함 기프트카드/바우처 코드 생성·검증기
+- `skill-fin-bond-yield-price-calc`: `FintechLedgerKit.bondPrice(...)` — 채권 가격·만기수익률(YTM)·Macaulay 듀레이션 계산기
+- `skill-fin-option-black-scholes-calc`: `FintechLedgerKit.blackScholesCall(...)` — 순수 Java Black-Scholes 유럽형 옵션 가격·델타 계산기
+- `skill-fin-payroll-prorated-salary`: `FintechLedgerKit.prorateSalary(...)` — 중도 입/퇴사 일할 계산 급여 산출기
+- `skill-fin-financial-ratio-analyzer`: `FintechLedgerKit.analyzeFinancialRatios(statements)` — 유동비율/부채비율/ROE/순이익률 재무비율 분석기

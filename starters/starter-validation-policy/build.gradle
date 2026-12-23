@@ -55,4 +55,10 @@ dependencies {
     api project(':modules:skill-val-duplicate-submission-guard')
     api project(':modules:skill-val-unicode-bidi-trojan-guard')
     api project(':modules:skill-val-ldap-filter-dn-escaper')
+    // Batch 10
+    api project(':modules:skill-val-ip-geofence-country-policy')
+    api project(':modules:skill-val-xpath-injection-sanitizer')
+    api project(':modules:skill-val-csv-formula-injection-guard')
+    api project(':modules:skill-val-open-redirect-target-guard')
+    api project(':modules:skill-val-policy-as-code-opa-lite')
 }

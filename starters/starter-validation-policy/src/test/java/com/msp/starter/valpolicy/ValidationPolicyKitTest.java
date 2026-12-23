@@ -535,4 +535,16 @@ class ValidationPolicyKitTest {
         assertFalse(ValidationPolicyKit.scanUnicodeBidiTrojan("a\u202Eb").safe());
         assertEquals("a\\2ab", ValidationPolicyKit.escapeLdapFilterValue("a*b"));
     }
+
+    @Test
+    void batch10ValidationSkillsViaFacade() {
+        assertTrue(ValidationPolicyKit.allowCountriesOnly(java.util.Set.of("KR"), true).isAllowed("KR"));
+        assertEquals("'bob'", ValidationPolicyKit.quoteXPathLiteral("bob"));
+        assertEquals("'=1+1", ValidationPolicyKit.neutralizeCsvFormula("=1+1"));
+        assertFalse(ValidationPolicyKit.isSafeRedirectTarget("//evil.com", java.util.Set.of("a.com")));
+        var opa = ValidationPolicyKit.newPolicyAsCodeEvaluator()
+                .addRule(new com.msp.val.opalite.PolicyAsCodeEvaluatorLite.Rule("a",
+                        com.msp.val.opalite.PolicyAsCodeEvaluatorLite.Effect.ALLOW, "READ", "/ok", Map.of()));
+        assertTrue(opa.evaluate("READ", "/ok/1", Map.of()).allowed());
+    }
 }
