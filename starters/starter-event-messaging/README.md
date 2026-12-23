@@ -301,3 +301,10 @@ Built JAR artifacts are placed under `modules/<skill-name>/build/libs/<skill-nam
 - `skill-msg-retry-header-propagator`: `EventMessagingKit.recordRetryFailureHeaders(...)` — 재시도 횟수·최초 실패 시각·근본 에러 헤더 전파기
 - `skill-msg-envelope-hmac-integrity`: `EventMessagingKit.newEnvelopeHmacIntegrity(key)` — 메시지 봉투 HMAC-SHA256 무결성 서명·검증기
 - `skill-msg-tenant-isolated-event-bus`: `EventMessagingKit.newTenantIsolatedEventBus(quota)` — 멀티테넌트 격리·쿼터 적용 이벤트 버스
+
+## Batch 10 Expansion (Modules #46–#50 — 50 Modules Complete)
+- `skill-msg-workflow-dsl-yaml-loader`: `EventMessagingKit.parseWorkflowYaml(yaml)` — 경량 YAML 워크플로우 DSL 로더·DAG 검증기
+- `skill-msg-job-queue-visibility-timeout`: `EventMessagingKit.newVisibilityTimeoutQueue(clock, timeout, maxReceive)` — Visibility Timeout·DLQ 잡 큐
+- `skill-msg-cron-event-trigger-bridge`: `EventMessagingKit.newCronEventTriggerBridge()` — 슬롯 중복 방지 주기 이벤트 트리거 브리지
+- `skill-msg-event-replay-rate-controller`: `EventMessagingKit.newReplayRateController(maxPerSec)` — 초당 이벤트 리플레이 속도 제어기
+- `skill-msg-dead-letter-alert-summarizer`: `EventMessagingKit.summarizeDeadLetters(items, maxGroups)` — DLQ 에러 그룹핑·Markdown 요약기

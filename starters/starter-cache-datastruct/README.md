@@ -264,3 +264,10 @@ Optional<String> user = neg.get("user:999999", key -> findUserInDb(key));
 - `skill-ds-primitive-int-open-hashmap`: `CacheDataStructKit.newPrimitiveIntHashMap()` — Zero-Boxing 오픈 어드레싱 `int→int` 해시맵
 - `skill-ds-compact-bitset-rank-select`: `CacheDataStructKit.newRankSelectBitSet(len, bits...)` — O(1) `rank1` / O(log W) `select1` 압축 비트벡터
 - `skill-ds-art-adaptive-radix-tree`: `CacheDataStructKit.newAdaptiveRadixTree()` — 경로 압축 Adaptive Radix Tree(ART) 접두사 저장소
+
+## Batch 10 Expansion (Modules #46–#50 — 50 Modules Complete)
+- `skill-ds-bloom-index-block-skipper`: `CacheDataStructKit.newBloomBlockSkipIndex(bits, hashes)` — SSTable/컬럼 블록 스키핑 블룸 인덱스
+- `skill-ds-inverted-posting-list-roaring`: `CacheDataStructKit.encodeDeltaVarintPostings(...)` — Delta-Varint 압축 포스팅 리스트·AND/OR 교합집합
+- `skill-ds-object-slab-arena-allocator`: `CacheDataStructKit.newByteSlabArena(cap)` — Zero-GC 범프 포인터 바이트 슬랩 아레나 할당기
+- `skill-ds-interner-string-dedup-pool`: `CacheDataStructKit.newBoundedStringInterner(max)` — LRU 유계 문자열 중복 제거 인턴 풀
+- `skill-ds-trie-wildcard-path-index`: `CacheDataStructKit.newWildcardPathTrie()` — `*`/`**` 와일드카드 지원 경로 세그먼트 트라이

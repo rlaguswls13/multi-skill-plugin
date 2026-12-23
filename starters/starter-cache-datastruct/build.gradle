@@ -55,4 +55,10 @@ dependencies {
     api project(':modules:skill-ds-primitive-int-open-hashmap')
     api project(':modules:skill-ds-compact-bitset-rank-select')
     api project(':modules:skill-ds-art-adaptive-radix-tree')
+    // Batch 10
+    api project(':modules:skill-ds-bloom-index-block-skipper')
+    api project(':modules:skill-ds-inverted-posting-list-roaring')
+    api project(':modules:skill-ds-object-slab-arena-allocator')
+    api project(':modules:skill-ds-interner-string-dedup-pool')
+    api project(':modules:skill-ds-trie-wildcard-path-index')
 }

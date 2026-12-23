@@ -617,4 +617,18 @@ class EventMessagingKitTest {
         var bus = EventMessagingKit.<String>newTenantIsolatedEventBus(5);
         assertTrue(bus.publish("t1", "hello"));
     }
+
+    @Test
+    void batch10MessagingSkillsViaFacade() {
+        assertEquals(List.of("a"), EventMessagingKit.parseWorkflowYaml("name: w\nsteps:\n  - id: a\n    action: x\n").executionOrder());
+        var q = EventMessagingKit.<String>newVisibilityTimeoutQueue(Clock.systemUTC(), Duration.ofSeconds(10), 2);
+        q.enqueue("1", "job");
+        assertTrue(q.poll().isPresent());
+        var br = EventMessagingKit.newCronEventTriggerBridge()
+                .register(new com.msp.msg.cronevt.CronEventTriggerBridge.ScheduleRule("e", 60, "{}"));
+        assertEquals(1, br.tick(Instant.ofEpochSecond(60), ev -> {}).size());
+        assertEquals(1, EventMessagingKit.newReplayRateController(1).takeBatch(List.of("x", "y"), 0).size());
+        assertEquals(1L, EventMessagingKit.summarizeDeadLetters(
+                List.of(new com.msp.msg.dlqsummary.DeadLetterAlertSummarizer.DlqItem("t", "E", "m")), 3).totalItems());
+    }
 }
