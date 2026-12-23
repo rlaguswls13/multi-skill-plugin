@@ -43,4 +43,10 @@ dependencies {
     api project(':modules:skill-dsl-markdown-document-builder')
     api project(':modules:skill-dsl-html-tag-dsl-builder')
     api project(':modules:skill-dsl-xml-fluent-stream-builder')
+    // Batch 8
+    api project(':modules:skill-dsl-css-grid-flex-style-builder')
+    api project(':modules:skill-dsl-dockerfile-ast-linter')
+    api project(':modules:skill-dsl-github-actions-yaml-linter')
+    api project(':modules:skill-dsl-nginx-conf-block-parser')
+    api project(':modules:skill-dsl-crontab-file-parser-linter')
 }

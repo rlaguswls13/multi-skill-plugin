@@ -430,4 +430,31 @@ public final class GraphMathKit {
     public static com.msp.math.cubicspline.NaturalCubicSplineInterpolator fitCubicSpline(double[] x, double[] y) {
         return com.msp.math.cubicspline.NaturalCubicSplineInterpolator.fit(x, y);
     }
+
+    // 36. Numerical Definite Integrator (Batch 8)
+    public static double integrateSimpson(java.util.function.DoubleUnaryOperator f, double a, double b, int intervals) {
+        return com.msp.math.integrator.NumericalIntegrator.simpson(f, a, b, intervals);
+    }
+
+    // 37. Runge-Kutta RK4 ODE Solver (Batch 8)
+    public static double solveOdeRk4(
+            java.util.function.DoubleBinaryOperator dydt, double t0, double y0, double tEnd, int steps) {
+        return com.msp.math.rk4.RungeKuttaRk4Solver.solveScalarFinal(dydt, t0, y0, tEnd, steps);
+    }
+
+    // 38. Arbitrary-Precision BigDecimal Transcendental (Batch 8)
+    public static java.math.BigDecimal bigDecimalExp(java.math.BigDecimal x, java.math.MathContext mc) {
+        return com.msp.math.bigtrans.BigDecimalTranscendental.exp(x, mc);
+    }
+
+    // 39. Complex Number Algebra (Batch 8)
+    public static com.msp.math.complex.ComplexNumber complex(double re, double im) {
+        return com.msp.math.complex.ComplexNumber.of(re, im);
+    }
+
+    // 40. 3D Rotation Quaternion (Batch 8)
+    public static com.msp.math.quaternion.Quaternion quaternionFromAxisAngle(
+            double ax, double ay, double az, double angleRad) {
+        return com.msp.math.quaternion.Quaternion.fromAxisAngle(ax, ay, az, angleRad);
+    }
 }

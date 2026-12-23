@@ -222,3 +222,10 @@ Built JAR artifacts are placed under `modules/<skill-name>/build/libs/<skill-nam
 - `skill-math-fft-cooley-tukey-1d`: `GraphMathKit.fft1d(signal)` — 1차원 고속 푸리에 변환(FFT/IFFT) 신호·주기 분석기
 - `skill-math-polynomial-root-newton`: `GraphMathKit.polynomial(coeffs...)` — Horner 다항식 평가·미분·적분 및 Newton-Raphson 근 찾기
 - `skill-math-cubic-spline-interpolator`: `GraphMathKit.fitCubicSpline(x, y)` — 자연 3차 스플라인(Cubic Spline) 곡선 보간기
+
+## Batch 8 Expansion (Modules #36–#40)
+- `skill-math-numerical-integrator`: `GraphMathKit.integrateSimpson(f, a, b, n)` — Simpson / 5-point Gauss-Legendre / 적응형 수치 적분기
+- `skill-math-runge-kutta-rk4-ode`: `GraphMathKit.solveOdeRk4(dydt, t0, y0, tEnd, steps)` — 4차 Runge-Kutta(RK4) 상미분방정식(ODE) 수치 솔버
+- `skill-math-bigdecimal-transcendental`: `GraphMathKit.bigDecimalExp(x, mc)` — 임의 정밀도 `BigDecimal` 초월함수(`sqrt`/`exp`/`ln`/`pow`)
+- `skill-math-complex-number-algebra`: `GraphMathKit.complex(re, im)` — 불변 복소수 사칙연산·극좌표·오일러 공식 대수 엔진
+- `skill-math-quaternion-3d-rotation`: `GraphMathKit.quaternionFromAxisAngle(ax, ay, az, rad)` — 3D 회전·SLERP 보간 쿼터니언 수학 모듈
