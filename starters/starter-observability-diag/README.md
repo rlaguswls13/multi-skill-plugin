@@ -210,3 +210,10 @@ Built JAR artifacts are placed under `modules/<skill-name>/build/libs/<skill-nam
 - `skill-obs-queue-lag-consumer-monitor`: `ObservabilityDiagKit.newQueueLagMonitor()` — 프로듀서/컨슈머 오프셋 랙 및 해소 ETA 추정기
 - `skill-obs-cache-hit-miss-analyzer`: `ObservabilityDiagKit.newCacheHitMissAnalyzer()` — 캐시 히트/미스/축출률 및 핫키 편중도 분석기
 - `skill-obs-dns-latency-drift-monitor`: `ObservabilityDiagKit.newDnsDriftMonitor(resolver, clock)` — 도메인별 DNS 응답 지연·IP 변경 드리프트 감시기
+
+## Batch 10 Expansion (Modules #46–#50 — 50 Modules Complete)
+- `skill-obs-log-level-dynamic-switcher`: `ObservabilityDiagKit.newLogLevelSwitcher(rootLevel)` — 계층형 런타임 로그 레벨 동적 스위처
+- `skill-obs-cert-expiration-watchlist`: `ObservabilityDiagKit.newCertExpirationWatchlist(clock, warnDays, critDays)` — TLS/X.509 인증서 만료 워치리스트
+- `skill-obs-rate-limit-rejection-audit`: `ObservabilityDiagKit.newRateLimitRejectionAuditor()` — 테넌트/라우트별 Rate Limit 거절 감사 집계기
+- `skill-obs-json-log-query-filter`: `ObservabilityDiagKit.filterJsonLogs(ndjson, field, value, msgContains)` — NDJSON 구조화 로그 필드/키워드 필터
+- `skill-obs-metric-cardinality-guard`: `ObservabilityDiagKit.newMetricCardinalityGuard(maxSeries, maxLen)` — 메트릭 라벨 카디널리티 폭증 가드

@@ -473,4 +473,26 @@ public final class DataFormatDiffKit {
     public static String sanitizeCssInlineStyle(String style, java.util.Set<String> allowedProperties) {
         return com.msp.fmt.cssstyle.CssInlineStyleParser.sanitize(style, allowedProperties);
     }
+
+    // --- 46–50. Batch 10 Expansion ---
+
+    public static com.msp.fmt.securitytxt.SecurityTxtCodec.Document parseSecurityTxt(String content) {
+        return com.msp.fmt.securitytxt.SecurityTxtCodec.parse(content);
+    }
+
+    public static com.msp.fmt.sbomcdx.CycloneDxSbomLiteBuilder newCycloneDxSbomBuilder() {
+        return new com.msp.fmt.sbomcdx.CycloneDxSbomLiteBuilder();
+    }
+
+    public static com.msp.fmt.sarif.SarifReportBuilder newSarifReportBuilder() {
+        return new com.msp.fmt.sarif.SarifReportBuilder();
+    }
+
+    public static com.msp.fmt.junitxml.JunitXmlReportParser.TestSuiteReport parseJunitXmlReport(String xml) {
+        return com.msp.fmt.junitxml.JunitXmlReportParser.parse(xml);
+    }
+
+    public static com.msp.fmt.covparser.LcovJacocoCoverageParser.CoverageSummary parseLcovCoverage(String lcov) {
+        return com.msp.fmt.covparser.LcovJacocoCoverageParser.parseLcov(lcov);
+    }
 }

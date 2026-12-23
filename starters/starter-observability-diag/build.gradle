@@ -56,4 +56,10 @@ dependencies {
     api project(':modules:skill-obs-queue-lag-consumer-monitor')
     api project(':modules:skill-obs-cache-hit-miss-analyzer')
     api project(':modules:skill-obs-dns-latency-drift-monitor')
+    // Batch 10
+    api project(':modules:skill-obs-log-level-dynamic-switcher')
+    api project(':modules:skill-obs-cert-expiration-watchlist')
+    api project(':modules:skill-obs-rate-limit-rejection-audit')
+    api project(':modules:skill-obs-json-log-query-filter')
+    api project(':modules:skill-obs-metric-cardinality-guard')
 }

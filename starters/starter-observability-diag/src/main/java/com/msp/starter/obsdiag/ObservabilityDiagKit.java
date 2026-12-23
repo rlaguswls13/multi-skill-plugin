@@ -402,4 +402,30 @@ public final class ObservabilityDiagKit {
             java.util.function.LongSupplier nanoClock) {
         return new com.msp.obs.dnsdrift.DnsLatencyDriftMonitor(resolver, nanoClock);
     }
+
+    // 46–50. Batch 10 Expansion
+    public static com.msp.obs.loglevel.DynamicLogLevelSwitcher newLogLevelSwitcher(
+            com.msp.obs.loglevel.DynamicLogLevelSwitcher.Level rootLevel) {
+        return new com.msp.obs.loglevel.DynamicLogLevelSwitcher(rootLevel);
+    }
+
+    public static com.msp.obs.certwatch.CertExpirationWatchlist newCertExpirationWatchlist(
+            java.time.Clock clock, long warningDays, long criticalDays) {
+        return new com.msp.obs.certwatch.CertExpirationWatchlist(clock, warningDays, criticalDays);
+    }
+
+    public static com.msp.obs.ratereject.RateLimitRejectionAuditor newRateLimitRejectionAuditor() {
+        return new com.msp.obs.ratereject.RateLimitRejectionAuditor();
+    }
+
+    public static List<Map<String, String>> filterJsonLogs(
+            String ndjson, String field, String expectedValue, String messageContains) {
+        var logs = com.msp.obs.logquery.JsonLogQueryFilter.parseNdjson(ndjson);
+        return com.msp.obs.logquery.JsonLogQueryFilter.filter(logs, field, expectedValue, messageContains);
+    }
+
+    public static com.msp.obs.cardguard.MetricCardinalityGuard newMetricCardinalityGuard(
+            int maxSeriesPerMetric, int maxLabelValueLength) {
+        return new com.msp.obs.cardguard.MetricCardinalityGuard(maxSeriesPerMetric, maxLabelValueLength);
+    }
 }

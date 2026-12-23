@@ -233,3 +233,10 @@ Built JAR artifacts are placed under `modules/<skill-name>/build/libs/<skill-nam
 - `skill-fmt-geojson-to-wkt-converter`: `DataFormatDiffKit.geoJsonToWkt(...)` / `wktToGeoJson(...)` — GeoJSON ↔ WKT 양방향 지오메트리 변환기
 - `skill-fmt-svg-path-command-parser`: `DataFormatDiffKit.svgPathBoundingBox(d)` — SVG `<path d>` 명령어 파서 및 바운딩 박스 계산기
 - `skill-fmt-css-inline-style-parser`: `DataFormatDiffKit.sanitizeCssInlineStyle(...)` — CSS 인라인 스타일 파서·정규화 및 위험 속성 새니타이저
+
+## Batch 10 Expansion (Modules #46–#50 — 50 Modules Complete)
+- `skill-fmt-robots-humans-security-txt`: `DataFormatDiffKit.parseSecurityTxt(content)` — robots.txt/humans.txt/RFC 9116 security.txt 파서·포매터·검증기
+- `skill-fmt-sbom-cyclonedx-lite-builder`: `DataFormatDiffKit.newCycloneDxSbomBuilder()` — CycloneDX 1.5 JSON SBOM 경량 빌더
+- `skill-fmt-sarif-report-builder`: `DataFormatDiffKit.newSarifReportBuilder()` — SARIF v2.1.0 정적 분석 리포트 JSON 빌더
+- `skill-fmt-junit-xml-report-parser`: `DataFormatDiffKit.parseJunitXmlReport(xml)` — XXE 차단 JUnit XML 테스트 리포트 파서
+- `skill-fmt-lcov-jacoco-coverage-parser`: `DataFormatDiffKit.parseLcovCoverage(lcov)` — LCOV / JaCoCo XML 코드 커버리지 파서
