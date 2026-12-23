@@ -539,4 +539,27 @@ class ObservabilityDiagKitTest {
         var dns = ObservabilityDiagKit.newDnsDriftMonitor(h -> java.util.Set.of("1.2.3.4"), () -> 100L);
         assertFalse(dns.probe("api.test").drifted());
     }
+
+    @Test
+    void batch10ObservabilitySkillsThroughFacade() {
+        var sw = ObservabilityDiagKit.newLogLevelSwitcher(com.msp.obs.loglevel.DynamicLogLevelSwitcher.Level.INFO);
+        sw.setLevel("com.msp", com.msp.obs.loglevel.DynamicLogLevelSwitcher.Level.DEBUG);
+        assertTrue(sw.isEnabled("com.msp.app", com.msp.obs.loglevel.DynamicLogLevelSwitcher.Level.DEBUG));
+
+        var wl = ObservabilityDiagKit.newCertExpirationWatchlist(java.time.Clock.systemUTC(), 30, 7);
+        wl.register("a", Instant.now().plusSeconds(86_400));
+        assertEquals(1, wl.alertsOnly().size());
+
+        var aud = ObservabilityDiagKit.newRateLimitRejectionAuditor();
+        aud.record("t1", "/x", "BURST");
+        assertEquals(1L, aud.totalRejections());
+
+        var filtered = ObservabilityDiagKit.filterJsonLogs(
+                "{\"level\":\"ERROR\",\"message\":\"boom\"}\n", "level", "ERROR", "boom");
+        assertEquals(1, filtered.size());
+
+        var cg = ObservabilityDiagKit.newMetricCardinalityGuard(1, 32);
+        assertTrue(cg.admit("m", Map.of("k", "v1")).allowed());
+        assertFalse(cg.admit("m", Map.of("k", "v2")).allowed());
+    }
 }

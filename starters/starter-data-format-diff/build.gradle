@@ -59,4 +59,10 @@ dependencies {
     api project(':modules:skill-fmt-geojson-to-wkt-converter')
     api project(':modules:skill-fmt-svg-path-command-parser')
     api project(':modules:skill-fmt-css-inline-style-parser')
+    // Batch 10
+    api project(':modules:skill-fmt-robots-humans-security-txt')
+    api project(':modules:skill-fmt-sbom-cyclonedx-lite-builder')
+    api project(':modules:skill-fmt-sarif-report-builder')
+    api project(':modules:skill-fmt-junit-xml-report-parser')
+    api project(':modules:skill-fmt-lcov-jacoco-coverage-parser')
 }

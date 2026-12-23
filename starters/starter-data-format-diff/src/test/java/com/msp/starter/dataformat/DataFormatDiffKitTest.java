@@ -515,4 +515,16 @@ class DataFormatDiffKitTest {
         assertEquals("color: red", DataFormatDiffKit.sanitizeCssInlineStyle(
                 "color: red; bg: url(x)", java.util.Set.of("color", "bg")));
     }
+
+    @Test
+    void batch10DataFormatSkillsThroughFacade() {
+        assertEquals("mailto:sec@a.io", DataFormatDiffKit.parseSecurityTxt("Contact: mailto:sec@a.io\n")
+                .first("contact").orElseThrow());
+        assertTrue(DataFormatDiffKit.newCycloneDxSbomBuilder().addLibrary("a", "1", "")
+                .toJson("app", "1").contains("CycloneDX"));
+        assertTrue(DataFormatDiffKit.newSarifReportBuilder()
+                .addFinding("R1", "error", "bad", "A.java", 1).toJson("scan", "1").contains("2.1.0"));
+        assertTrue(DataFormatDiffKit.parseJunitXmlReport("<testsuite name=\"S\" tests=\"1\"/>").passed());
+        assertEquals(50.0, DataFormatDiffKit.parseLcovCoverage("SF:a\nLF:2\nLH:1\n").lineCoveragePercent(), 1e-6);
+    }
 }
