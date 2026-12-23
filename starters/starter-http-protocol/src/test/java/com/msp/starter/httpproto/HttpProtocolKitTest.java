@@ -455,4 +455,15 @@ class HttpProtocolKitTest {
         assertTrue(ant.matches("/api/v2/orders/1"));
         assertEquals("v2", ant.extractVariables("/api/v2/orders/1").get("ver"));
     }
+
+    @Test
+    void batch9HttpSkillsThroughFacade() throws Exception {
+        assertTrue(HttpProtocolKit.newHostHeaderGuard(java.util.Set.of("*.example.com")).isAllowed("api.example.com:443"));
+        var pub = java.net.InetAddress.getByAddress("a.com", new byte[]{93, (byte) 184, (byte) 216, 34});
+        assertTrue(HttpProtocolKit.newSsrfUrlValidator(h -> List.of(pub)).validate("https://a.com/ok").safe());
+        assertTrue(HttpProtocolKit.newProxyBypassEvaluator(".internal,10.0.0.0/8").shouldBypass("10.1.2.3", 80));
+        assertTrue(HttpProtocolKit.newHttpRetryPolicy(3, Duration.ofMillis(50), Duration.ofSeconds(1))
+                .decide("GET", 503, 1, false, null).shouldRetry());
+        assertEquals("OK", HttpProtocolKit.lookupHttpStatus(200).orElseThrow().reasonPhrase());
+    }
 }

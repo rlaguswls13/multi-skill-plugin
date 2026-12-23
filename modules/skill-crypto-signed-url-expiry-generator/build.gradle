@@ -1,0 +1,1 @@
+description = 'HMAC-SHA256 presigned URL generator and verifier with expiry and optional client IP binding'

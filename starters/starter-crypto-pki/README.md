@@ -212,3 +212,10 @@ boolean allowed = CryptoPkiKit.jwtHasScope(List.of("orders:*"), "orders:read");
 - `skill-crypto-otp-backup-recovery-codes`: `CryptoPkiKit.generateBackupRecoveryCodes(...)` — 일회용 2FA 복구 코드 생성·솔트 SHA-256 해싱·소진 관리기
 - `skill-crypto-mtls-client-dn-extractor`: `CryptoPkiKit.parseMtlsClientDn(...)` — mTLS 클라이언트 인증서 RFC 2253 DN/CN/OU/O/C 파서
 - `skill-crypto-jwk-thumbprint-uri-builder`: `CryptoPkiKit.buildJwkThumbprintUri(...)` — RFC 9278 JWK Thumbprint URI 생성·파싱기
+
+## Batch 9 Expansion (Modules #41–#45)
+- `skill-crypto-jws-json-serialization-codec`: `CryptoPkiKit.signFlattenedJwsJsonHs256(...)` — RFC 7515 JWS General/Flattened JSON 직렬화 코덱
+- `skill-crypto-paseto-v4-public-verifier`: `CryptoPkiKit.signPasetoV4Public(...)` — PASETO v4.public Ed25519 토큰 생성·검증기
+- `skill-crypto-signed-cookie-tamper-guard`: `CryptoPkiKit.newSignedCookieGuard(...)` — HMAC-SHA256 서명 쿠키 위변조 방지 래퍼
+- `skill-crypto-signed-url-expiry-generator`: `CryptoPkiKit.newSignedUrlGenerator(...)` — 만료시간·IP 제한 포함 Presigned URL 생성/검증기
+- `skill-crypto-csrf-double-submit-token`: `CryptoPkiKit.newCsrfDoubleSubmitGuard(...)` — Double-Submit Cookie CSRF 토큰 발급·검증기

@@ -524,4 +524,27 @@ class CryptoPkiKitTest {
         String uri = CryptoPkiKit.buildJwkThumbprintUri(java.util.Map.of("kty", "OKP", "crv", "Ed25519", "x", "abc"));
         assertTrue(uri.startsWith("urn:ietf:params:oauth:jwk-thumbprint:sha-256:"));
     }
+
+    @Test
+    void batch9CryptoSkillsThroughFacade() {
+        byte[] key = "0123456789abcdef0123456789abcdef".getBytes(StandardCharsets.UTF_8);
+        String jws = CryptoPkiKit.signFlattenedJwsJsonHs256("{\"ok\":true}", key, "k1");
+        assertTrue(com.msp.crypto.jwsjson.JwsJsonSerializationCodec.verifyAnyHs256(
+                com.msp.crypto.jwsjson.JwsJsonSerializationCodec.parse(jws), key));
+
+        var kp = CryptoPkiKit.generateEd25519KeyPair();
+        String paseto = CryptoPkiKit.signPasetoV4Public("hi".getBytes(StandardCharsets.UTF_8), kp.getPrivate(), null, null);
+        assertEquals("hi", com.msp.crypto.pasetov4.PasetoV4PublicCodec.verify(paseto, kp.getPublic(), null).payloadUtf8());
+
+        Clock fixed = Clock.fixed(Instant.parse("2026-12-01T00:00:00Z"), ZoneOffset.UTC);
+        var cookieGuard = CryptoPkiKit.newSignedCookieGuard(key, fixed);
+        assertEquals("v1", cookieGuard.verifyAndExtract("c", cookieGuard.sign("c", "v1", java.time.Duration.ofMinutes(5))).orElseThrow());
+
+        var urlGen = CryptoPkiKit.newSignedUrlGenerator(key, fixed);
+        assertTrue(urlGen.verifyUrl(urlGen.signUrl("https://cdn.example.com/a", java.time.Duration.ofMinutes(5), null), null));
+
+        var csrf = CryptoPkiKit.newCsrfDoubleSubmitGuard(key);
+        String tok = csrf.issueToken("s1");
+        assertTrue(csrf.verify("s1", tok, tok));
+    }
 }
