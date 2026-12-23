@@ -2,6 +2,34 @@
 
 All notable changes to `multi-skill-plugin` are documented in this file.
 
+## [v4.0.0] - 2026-12-23
+
+### 🏆 Highlights — 1,000-Skill Master Roadmap 100% Complete
+- **1,332 Single-Skill Modules** (`modules/*`): Expanded from `v3.0.0` (1,132 modules) by **+200 new zero-dependency Java 21 modules** (Batch 9 + Batch 10 across all 20 domain groups `G01`–`G20`, reaching **50 modules per group = 1,000 / 1,000 roadmap skills!**).
+- **28 Domain Starter Bundles** (`starters/*`): 8 core starters + **20 domain starter plugins** (`G01`–`G20`, 50 modules each) = **1,360 Standalone JARs** (`*-4.0.0.jar`).
+- **6,978 JUnit 5 `@Test` Methods**: Static audit verified `3rdPartyDeps=0`, `FqcnCollisions=0`, `MissingTests=0`, `LowTests(<3)=0`, `MissingStarterReadme=0`.
+- **Public Usage Documentation Refreshed**: Updated root `README.md`, added comprehensive [`docs/USAGE_GUIDE.md`](docs/USAGE_GUIDE.md) quick-start cookbook covering all 28 starter bundles, and synced all 28 `starters/*/README.md` guides.
+
+### Added — Batch 9 & Batch 10 (+200 Modules, `G01`–`G20` #41–#50)
+- **Batch 9 (`+100`)**: JWS JSON Serialization, PASETO v4 Public Verifier, Signed Cookie/URL Guards, CSRF Double-Submit, SSRF/Host Guards, PlusCode/Maidenhead/KR TM, Composite Cursor, ANSI `MERGE INTO`, Maglev/EWMA LB, Naive Bayes/K-Means++/HNSW, Roman/NATO/Braille, Classfile/ZIP/GZIP Headers, KSUID/NanoID, Sqids, Watermark/Session/Tumbling Windows, FD Limit Probe, SWIFT MT, HL7 v2, GeoJSON↔WKT, SVG Path, CSS Inline Sanitizer, Change Feed, Command Dedup, Radix Sort, TimSort, Primitive Int Map, Rank/Select BitSet, ART, Trial Balance, Journal Template, Split-Bill, Prepaid Wallet, BiDi Trojan Guard, LDAP Escaper, Convex Hull 2D, Voronoi, 64-bit Miller-Rabin, `/etc/hosts`, SSH Config, Semver Changelog, Makefile Parser, Circuit Simulator, ReDoS Benchmark, Compliance Audit Exporter, Region Failover Planner, Cache Warmup, Batch Job Checkpoint.
+- **Batch 10 (`+100`)**: BPE Subword Tokenizer, LLM Token Budget, Semantic Chunk Splitter, Patience Diff, ELF/PE Magic, Short UUID Base58, IEEE 754 FP16, BCD, EBCDIC CP037↔ASCII, Rate Ramp-Up, Cron Compressor, Birth Date Redactor, Overtime Splitter, Pipe Tee/Digest Stream, UStar TAR Writer, security.txt, CycloneDX 1.5 SBOM, SARIF v2.1.0, XXE-safe JUnit XML, LCOV/JaCoCo Parser, Dynamic Log Level Switcher, Cert Watchlist, Rate-Limit Rejection Auditor, JSON Log Query, Metric Cardinality Guard, Workflow DSL YAML, Visibility Timeout Queue, Cron Event Bridge, Replay Rate Controller, DLQ Summarizer, Bloom Block Skip, Delta-Varint Postings, Byte Slab Arena, Bounded String Interner, Wildcard Path Trie, GiftCard Generator, Bond YTM/Duration, Black-Scholes Option Calc, Prorated Salary, Financial Ratio Analyzer, IP Country Geofence, XPath Sanitizer, CSV Formula Guard, Open Redirect Guard, OPA-Lite Policy, Modular Combinatorics, BigInteger CRT, Savitzky-Golay, DTW, SI Dimensional Analysis, Gradle/Maven Coords, XXE-safe POM Reader, INI Interpolator, Template Variable Extractor, Safe Eval AST Guard, Latency CDF Plotter, Mock OAuth JWKS & Webhook Servers (`127.0.0.1:0`), Test Impact Graph, Chaos Disk-Full Stream, Distributed Cron Slot Elector, Dual-Key Secret Rotation, Build Info Git Metadata, Startup Banner, Release Checklist Auditor.
+
+### Fixed & Hardened — CI/CD & Cross-Platform Reliability
+- Fixed `FileDescriptorLimitProbeTest` Linux JDK 21 JPMS `InaccessibleObjectException` using public `com.sun.management.UnixOperatingSystemMXBean` (`9175f7f8`).
+- Fixed `Pbkdf2TunedHasherTest` 1-in-16 unpadded Base64 trailing padding-bit collision by mutating a non-padding character (`a6829fbe`).
+- Upgraded `.github/workflows/ci.yml` to **`actions/checkout@v7`** and **`actions/setup-java@v6`**, eliminating all Node.js 20 deprecation warnings, and added `starters/` standalone JAR count verification (`378804fc`, Run `#51253637732` **SUCCESS**, 0 annotations).
+
+---
+
+## [v3.0.0] - 2026-12-23
+
+### Highlights
+- **1,132 Single-Skill Modules** (`modules/*`): Expanded from `v2.0.0` (332 modules) by **+800 new zero-dependency Java 21 modules** across 20 domain groups (`G01`–`G20`, 40 modules per group — 80% of the 1,000-Skill Master Roadmap).
+- **28 Domain Starter Bundles** (`starters/*`): Added 20 new domain starter plugins (`G01`–`G20`) with unified `*Kit` facades and 40 usage guides (`README.md` + Central SSOT Wiki).
+- **1,160 Standalone JARs** (`multi-skill-plugin-v3.0.0-standalone-jars.zip`, `7.18MB`), **6,338 `@Test` methods**, JitPack `v3.0.0` `BUILD SUCCESSFUL in 25s`.
+
+---
+
 ## [v2.0.0] - 2026-11-19
 
 ### Highlights
