@@ -47,4 +47,10 @@ dependencies {
     api project(':modules:skill-sys-cli-progress-bar-renderer')
     api project(':modules:skill-sys-cli-tree-visualizer')
     api project(':modules:skill-sys-cli-diff-side-by-side')
+    // Batch 8
+    api project(':modules:skill-sys-file-encoding-bom-converter')
+    api project(':modules:skill-sys-line-ending-crlf-lf-normalizer')
+    api project(':modules:skill-sys-binary-file-patch-bsdiff')
+    api project(':modules:skill-sys-checksum-manifest-sha256sum')
+    api project(':modules:skill-sys-sparse-file-zero-puncher')
 }

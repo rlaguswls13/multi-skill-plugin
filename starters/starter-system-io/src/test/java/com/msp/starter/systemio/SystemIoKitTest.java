@@ -451,4 +451,26 @@ class SystemIoKitTest {
         assertTrue(tree.contains("\\-- a"));
         assertTrue(SystemIoKit.renderSideBySideDiff("a", "b", 6, false).contains(" | "));
     }
+
+    @Test
+    void batch8SystemIoSkillsThroughFacade(@TempDir Path tempDir) throws IOException {
+        byte[] bomData = new byte[]{(byte) 0xEF, (byte) 0xBB, (byte) 0xBF, 'o', 'k'};
+        org.junit.jupiter.api.Assertions.assertArrayEquals("ok".getBytes(StandardCharsets.UTF_8), SystemIoKit.stripEncodingBom(bomData));
+
+        assertEquals("a\nb\n", SystemIoKit.normalizeLineEndings("a\r\nb\r\n",
+                com.msp.sys.eolnorm.LineEndingNormalizer.LineEnding.LF));
+
+        byte[] src = "0123456789abcdef-OLD".getBytes(StandardCharsets.UTF_8);
+        byte[] tgt = "0123456789abcdef-NEW".getBytes(StandardCharsets.UTF_8);
+        var patch = SystemIoKit.diffBinaryPatch(src, tgt);
+        org.junit.jupiter.api.Assertions.assertArrayEquals(tgt, com.msp.sys.binpatch.BinaryDeltaPatchEngine.apply(src, patch));
+
+        Files.writeString(tempDir.resolve("f.txt"), "hello", StandardCharsets.UTF_8);
+        String manifest = SystemIoKit.generateSha256Manifest(tempDir, List.of("f.txt"));
+        assertTrue(com.msp.sys.sha256sum.ChecksumManifestSha256Sum.verify(tempDir, manifest).allValid());
+
+        byte[] sparse = new byte[64];
+        sparse[0] = 1;
+        assertEquals(63L, SystemIoKit.scanSparseZeros(sparse, 16).zeroHoleBytes());
+    }
 }

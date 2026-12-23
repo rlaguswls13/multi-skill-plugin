@@ -231,3 +231,11 @@ Built JAR artifacts are placed under `modules/<skill-name>/build/libs/<skill-nam
 - `skill-sys-cli-progress-bar-renderer`: `SystemIoKit.renderCliProgressBar(...)` — 터미널 진행률 바·스피너·ETA 렌더러
 - `skill-sys-cli-tree-visualizer`: `SystemIoKit.renderCliTree(root, style)` — 디렉터리/의존성 트리 ASCII/Unicode 박스 드로잉 렌더러
 - `skill-sys-cli-diff-side-by-side`: `SystemIoKit.renderSideBySideDiff(...)` — 터미널 좌우 분할(Side-by-Side) 컬러 텍스트 Diff 뷰어
+
+
+## Batch 8 Expansion (Modules #36–#40)
+- `skill-sys-file-encoding-bom-converter`: `SystemIoKit.stripEncodingBom(...)` — UTF-8/UTF-16 BOM 감지·제거 및 인코딩 변환기
+- `skill-sys-line-ending-crlf-lf-normalizer`: `SystemIoKit.normalizeLineEndings(...)` — CRLF/LF/CR 줄바꿈 감지 및 일괄 정규화기
+- `skill-sys-binary-file-patch-bsdiff`: `SystemIoKit.diffBinaryPatch(...)` — 바이너리 파일 델타 패치(COPY/INSERT) 생성·적용 엔진
+- `skill-sys-checksum-manifest-sha256sum`: `SystemIoKit.generateSha256Manifest(...)` — `sha256sum` 호환 체크섬 매니페스트 생성·일괄 검증기
+- `skill-sys-sparse-file-zero-puncher`: `SystemIoKit.scanSparseZeros(...)` — 연속 0바이트 홀 압축/복원 희소 파일 청크 스캐너

@@ -468,4 +468,28 @@ public final class SystemIoKit {
     public static String renderSideBySideDiff(String left, String right, int columnWidth, boolean ansiColor) {
         return com.msp.sys.sidediff.CliSideBySideDiffViewer.render(left, right, columnWidth, ansiColor);
     }
+
+    // -------------------------------------------------------------------------
+    // 36–40. Batch 8 Expansion
+    // -------------------------------------------------------------------------
+
+    public static byte[] stripEncodingBom(byte[] data) {
+        return com.msp.sys.bomconv.FileEncodingBomConverter.stripBom(data);
+    }
+
+    public static String normalizeLineEndings(String text, com.msp.sys.eolnorm.LineEndingNormalizer.LineEnding target) {
+        return com.msp.sys.eolnorm.LineEndingNormalizer.normalize(text, target);
+    }
+
+    public static com.msp.sys.binpatch.BinaryDeltaPatchEngine.BinaryPatch diffBinaryPatch(byte[] source, byte[] target) {
+        return com.msp.sys.binpatch.BinaryDeltaPatchEngine.diff(source, target);
+    }
+
+    public static String generateSha256Manifest(Path baseDir, List<String> relativePaths) throws IOException {
+        return com.msp.sys.sha256sum.ChecksumManifestSha256Sum.generateManifest(baseDir, relativePaths);
+    }
+
+    public static com.msp.sys.sparsezero.SparseZeroChunkScanner.SparseImage scanSparseZeros(byte[] raw, int minHoleBytes) {
+        return com.msp.sys.sparsezero.SparseZeroChunkScanner.scan(raw, minHoleBytes);
+    }
 }
