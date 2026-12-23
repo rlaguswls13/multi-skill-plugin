@@ -50,4 +50,10 @@ dependencies {
     api project(':modules:skill-bin-wav-riff-header-codec')
     api project(':modules:skill-bin-mp3-id3v2-tag-reader')
     api project(':modules:skill-bin-pdf-trailer-xref-inspector')
+    // Batch 9
+    api project(':modules:skill-bin-java-classfile-header-reader')
+    api project(':modules:skill-bin-zip-central-dir-inspector')
+    api project(':modules:skill-bin-gzip-member-header-reader')
+    api project(':modules:skill-bin-ksuid-nanoid-generator')
+    api project(':modules:skill-bin-sqids-hashids-obfuscator')
 }

@@ -394,4 +394,32 @@ class BinaryCodecKitTest {
         var pdf = BinaryCodecKit.inspectPdfSummary("%PDF-1.7\n<< /Type /Pages /Count 2 >>\n%%EOF".getBytes(StandardCharsets.ISO_8859_1));
         assertEquals(2, pdf.pageCount());
     }
+
+    @Test
+    void batch9BinarySkillsThroughFacade() throws Exception {
+        byte[] clsBytes;
+        try (var is = BinaryCodecKit.class.getResourceAsStream("/" + BinaryCodecKit.class.getName().replace('.', '/') + ".class")) {
+            clsBytes = is.readAllBytes();
+        }
+        assertEquals(21, BinaryCodecKit.readJavaClassfileHeader(clsBytes).javaRelease());
+
+        var zipOut = new java.io.ByteArrayOutputStream();
+        try (var zos = new java.util.zip.ZipOutputStream(zipOut)) {
+            zos.putNextEntry(new java.util.zip.ZipEntry("a.txt"));
+            zos.write("hi".getBytes(StandardCharsets.UTF_8));
+            zos.closeEntry();
+        }
+        assertEquals(1, BinaryCodecKit.inspectZipCentralDir(zipOut.toByteArray()).size());
+
+        var gzOut = new java.io.ByteArrayOutputStream();
+        try (var gos = new java.util.zip.GZIPOutputStream(gzOut)) {
+            gos.write("abc".getBytes(StandardCharsets.UTF_8));
+        }
+        assertEquals(3L, BinaryCodecKit.readGzipMemberHeader(gzOut.toByteArray()).isize());
+
+        assertEquals(27, BinaryCodecKit.generateKsuid(java.time.Instant.parse("2026-12-01T00:00:00Z"), new java.util.Random(1)).length());
+
+        var sqids = BinaryCodecKit.defaultSqidsObfuscator();
+        assertEquals(java.util.List.of(42L), sqids.decode(sqids.encode(42L)));
+    }
 }

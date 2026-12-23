@@ -623,4 +623,28 @@ public final class BinaryCodecKit {
     public static com.msp.bin.pdfinspect.PdfHeaderMetaInspector.PdfSummary inspectPdfSummary(byte[] pdfBytes) {
         return com.msp.bin.pdfinspect.PdfHeaderMetaInspector.inspect(pdfBytes);
     }
+
+    // -------------------------------------------------------------------------
+    // 41–45. Batch 9 Expansion
+    // -------------------------------------------------------------------------
+
+    public static com.msp.bin.classfile.JavaClassfileHeaderReader.ClassHeaderInfo readJavaClassfileHeader(byte[] classBytes) {
+        return com.msp.bin.classfile.JavaClassfileHeaderReader.read(classBytes);
+    }
+
+    public static java.util.List<com.msp.bin.zipcd.ZipCentralDirInspector.ZipEntryMeta> inspectZipCentralDir(byte[] zipBytes) {
+        return com.msp.bin.zipcd.ZipCentralDirInspector.inspect(zipBytes);
+    }
+
+    public static com.msp.bin.gziphdr.GzipMemberHeaderReader.GzipMeta readGzipMemberHeader(byte[] gzipBytes) {
+        return com.msp.bin.gziphdr.GzipMemberHeaderReader.read(gzipBytes);
+    }
+
+    public static String generateKsuid(java.time.Instant timestamp, java.util.Random random) {
+        return com.msp.bin.ksuidnano.KsuidNanoIdCodec.generateKsuid(timestamp, random);
+    }
+
+    public static com.msp.bin.sqids.SqidsObfuscatorLite defaultSqidsObfuscator() {
+        return com.msp.bin.sqids.SqidsObfuscatorLite.defaultObfuscator();
+    }
 }

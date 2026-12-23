@@ -1,0 +1,1 @@
+description = 'RFC 1952 GZIP member header, filename, comment, CRC32, and ISIZE metadata reader'

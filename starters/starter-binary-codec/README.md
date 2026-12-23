@@ -217,3 +217,10 @@ UuXxCodec.DecodedFile xxFile = BinaryCodecKit.xxDecode(xx);
 - `skill-bin-wav-riff-header-codec`: `BinaryCodecKit.parseWavHeader(...)` — RIFF/WAV 44바이트 PCM 헤더 인코더/파서 및 재생시간 계산기
 - `skill-bin-mp3-id3v2-tag-reader`: `BinaryCodecKit.readMp3Id3(...)` — MP3 ID3v1 / ID3v2.3 메타데이터 프레임 리더 & 빌더
 - `skill-bin-pdf-trailer-xref-inspector`: `BinaryCodecKit.inspectPdfSummary(...)` — PDF 버전·페이지 수·xref·메타데이터 경량 인스펙터
+
+## Batch 9 Expansion (Modules #41–#45)
+- `skill-bin-java-classfile-header-reader`: `BinaryCodecKit.readJavaClassfileHeader(...)` — JVM `.class` 바이트코드 버전·상수풀·클래스명 파서
+- `skill-bin-zip-central-dir-inspector`: `BinaryCodecKit.inspectZipCentralDir(...)` — 압축 해제 없는 ZIP Central Directory 엔트리 고속 검사기
+- `skill-bin-gzip-member-header-reader`: `BinaryCodecKit.readGzipMemberHeader(...)` — RFC 1952 GZIP 헤더·원본파일명·ISIZE 메타 리더
+- `skill-bin-ksuid-nanoid-generator`: `BinaryCodecKit.generateKsuid(...)` — Segment KSUID 및 URL-safe NanoID 생성·디코더
+- `skill-bin-sqids-hashids-obfuscator`: `BinaryCodecKit.defaultSqidsObfuscator()` — 정수 ID ↔ 짧은 문자열 Sqids 양방향 난독화 코덱

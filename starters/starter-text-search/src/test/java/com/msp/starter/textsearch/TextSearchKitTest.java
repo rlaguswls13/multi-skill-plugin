@@ -309,4 +309,13 @@ class TextSearchKitTest {
         assertEquals("cities", TextSearchKit.pluralizeEnglish("city"));
         assertEquals("child", TextSearchKit.singularizeEnglish("children"));
     }
+
+    @Test
+    void batch9TextSkillsThroughFacade() {
+        assertEquals(3500L, TextSearchKit.parseKoreanNumberWords("삼천오백"));
+        assertEquals("MMXXVI", TextSearchKit.toRomanNumeral(2026));
+        assertEquals("...---...", TextSearchKit.encodeExtendedMorse("<SOS>"));
+        assertEquals(List.of("Alfa", "Bravo"), TextSearchKit.encodeNatoPhonetic("AB"));
+        assertEquals("hi", com.msp.text.braille.BrailleUnicodeCodec.decode(TextSearchKit.encodeBraille("hi")));
+    }
 }
