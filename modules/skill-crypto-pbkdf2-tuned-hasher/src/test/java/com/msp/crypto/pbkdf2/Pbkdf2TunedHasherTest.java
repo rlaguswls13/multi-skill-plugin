@@ -47,9 +47,10 @@ class Pbkdf2TunedHasherTest {
         Pbkdf2Config fast = Pbkdf2Config.withIterations(10_000);
         String phc = Pbkdf2TunedHasher.hash("alpha-beta", fast);
 
-        // Flip last character of hash
-        char last = phc.charAt(phc.length() - 1);
-        String tampered = phc.substring(0, phc.length() - 1) + (last == 'A' ? 'B' : 'A');
+        // Flip second-to-last character of hash to avoid mutating unused Base64 trailing padding bits
+        int idx = phc.length() - 2;
+        char c = phc.charAt(idx);
+        String tampered = phc.substring(0, idx) + (c == 'A' ? 'Z' : 'A') + phc.substring(idx + 1);
 
         assertFalse(Pbkdf2TunedHasher.verify("alpha-beta", tampered));
         assertFalse(Pbkdf2TunedHasher.verify("alpha-beta", null));
