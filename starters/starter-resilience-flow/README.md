@@ -229,3 +229,11 @@ Built JAR artifacts are placed under `modules/<skill-name>/build/libs/<skill-nam
 - `skill-conc-lease-renewal-watchdog`: `ResilienceFlowKit.leaseRenewalWatchdog(clock)` — 임대(Lease) 기반 분산락 자동 갱신 워치독
 - `skill-conc-keyed-reentrant-mutex-pool`: `ResilienceFlowKit.keyedMutexPool()` — 키별 참조 카운트 자동 정리 뮤텍스 풀
 - `skill-conc-ordered-multi-lock-acquirer`: `ResilienceFlowKit.orderedMultiLockAcquirer()` — 키 정렬 데드락 차단 다중 락 획득기
+
+
+## Batch 8 Expansion (Modules #36–#40)
+- `skill-conc-phaser-stage-pipeline`: `ResilienceFlowKit.phaserStagePipeline()` — `Phaser` 기반 단계별 배리어 동기화 병렬 파이프라인
+- `skill-conc-work-stealing-deque-lite`: `ResilienceFlowKit.workStealingDeque(cap)` — Chase-Lev 스타일 워크 스틸링 덱(Deque)
+- `skill-conc-rate-limited-executor-service`: `ResilienceFlowKit.rateLimitedExecutor(...)` — TPS 제한 ExecutorService 데코레이터
+- `skill-conc-priority-aging-work-queue`: `ResilienceFlowKit.priorityAgingWorkQueue(...)` — 기아 상태 방지 에이징 우선순위 작업 큐
+- `skill-conc-delayed-wheel-timer-hashed`: `ResilienceFlowKit.hashedWheelTimer(...)` — O(1) 해시 타이밍 휠(Hashed Timing Wheel) 지연 타이머

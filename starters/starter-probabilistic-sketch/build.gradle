@@ -44,4 +44,10 @@ dependencies {
     api project(':modules:skill-prob-ab-test-sample-size-calc')
     api project(':modules:skill-prob-mab-epsilon-greedy-bandit')
     api project(':modules:skill-prob-mab-ucb1-bandit-selector')
+    // Batch 8
+    api project(':modules:skill-prob-mab-thompson-sampling')
+    api project(':modules:skill-prob-elo-glicko-rating-calc')
+    api project(':modules:skill-prob-bm25-idf-corpus-stats')
+    api project(':modules:skill-prob-kl-js-divergence-calc')
+    api project(':modules:skill-prob-wasserstein-emd-1d-calc')
 }

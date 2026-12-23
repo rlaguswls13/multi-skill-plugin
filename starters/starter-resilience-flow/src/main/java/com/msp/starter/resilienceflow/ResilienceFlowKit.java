@@ -412,4 +412,28 @@ public final class ResilienceFlowKit {
     public static com.msp.conc.multilock.OrderedMultiLockAcquirer orderedMultiLockAcquirer() {
         return new com.msp.conc.multilock.OrderedMultiLockAcquirer();
     }
+
+    // --- 36–40. Batch 8 Expansion ---
+
+    public static <T> com.msp.conc.phaserpipe.PhaserStagePipeline<T> phaserStagePipeline() {
+        return new com.msp.conc.phaserpipe.PhaserStagePipeline<>();
+    }
+
+    public static <T> com.msp.conc.wsdeque.WorkStealingDequeLite<T> workStealingDeque(int capacityPowerOfTwo) {
+        return new com.msp.conc.wsdeque.WorkStealingDequeLite<>(capacityPowerOfTwo);
+    }
+
+    public static com.msp.conc.ratelimexec.RateLimitedExecutorService rateLimitedExecutor(
+            java.util.concurrent.ExecutorService delegate, double permitsPerSecond, double maxBurst, LongSupplier nanoClock) {
+        return new com.msp.conc.ratelimexec.RateLimitedExecutorService(delegate, permitsPerSecond, maxBurst, nanoClock);
+    }
+
+    public static <T> com.msp.conc.agingqueue.PriorityAgingWorkQueue<T> priorityAgingWorkQueue(
+            java.time.Clock clock, double boostPerSecond) {
+        return new com.msp.conc.agingqueue.PriorityAgingWorkQueue<>(clock, boostPerSecond);
+    }
+
+    public static com.msp.conc.wheeltimer.HashedWheelTimerLite hashedWheelTimer(long tickDurationMs, int wheelSize) {
+        return new com.msp.conc.wheeltimer.HashedWheelTimerLite(tickDurationMs, wheelSize);
+    }
 }
