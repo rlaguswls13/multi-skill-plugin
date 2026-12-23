@@ -17,10 +17,10 @@ jobs:
 
     steps:
     - name: Checkout Repository
-      uses: actions/checkout@v4
+      uses: actions/checkout@v7
 
     - name: Set up JDK 21
-      uses: actions/setup-java@v4
+      uses: actions/setup-java@v6
       with:
         java-version: '21'
         distribution: 'temurin'
@@ -35,9 +35,16 @@ jobs:
     - name: Verify Standalone JARs Count
       run: |
         MODULE_COUNT=$(find modules -mindepth 1 -maxdepth 1 -type d | wc -l)
-        JAR_COUNT=$(find modules -path "*/build/libs/*.jar" ! -name "*-sources.jar" | wc -l)
-        echo "Found $MODULE_COUNT modules and $JAR_COUNT standalone JARs."
-        if [ "$JAR_COUNT" -lt "$MODULE_COUNT" ]; then
-          echo "Expected at least $MODULE_COUNT JARs but found $JAR_COUNT!"
+        MODULE_JAR_COUNT=$(find modules -path "*/build/libs/*.jar" ! -name "*-sources.jar" | wc -l)
+        STARTER_COUNT=$(find starters -mindepth 1 -maxdepth 1 -type d | wc -l)
+        STARTER_JAR_COUNT=$(find starters -path "*/build/libs/*.jar" ! -name "*-sources.jar" | wc -l)
+        TOTAL_JAR_COUNT=$((MODULE_JAR_COUNT + STARTER_JAR_COUNT))
+        echo "Found $MODULE_COUNT modules ($MODULE_JAR_COUNT JARs) and $STARTER_COUNT starters ($STARTER_JAR_COUNT JARs) — total $TOTAL_JAR_COUNT standalone JARs."
+        if [ "$MODULE_JAR_COUNT" -lt "$MODULE_COUNT" ]; then
+          echo "Expected at least $MODULE_COUNT module JARs but found $MODULE_JAR_COUNT!"
+          exit 1
+        fi
+        if [ "$STARTER_JAR_COUNT" -lt "$STARTER_COUNT" ]; then
+          echo "Expected at least $STARTER_COUNT starter JARs but found $STARTER_JAR_COUNT!"
           exit 1
         fi
