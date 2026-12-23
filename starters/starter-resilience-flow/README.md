@@ -244,3 +244,10 @@ Built JAR artifacts are placed under `modules/<skill-name>/build/libs/<skill-nam
 - `skill-conc-ewma-latency-load-balancer`: `ResilienceFlowKit.ewmaLatencyBalancer(...)` — EWMA 지수가중이동평균 응답시간 기반 로드밸런서
 - `skill-conc-maglev-consistent-hasher`: `ResilienceFlowKit.maglevHasher(...)` — Google Maglev O(1) 룩업 테이블 일관성 해싱
 - `skill-conc-graceful-drain-in-flight-gate`: `ResilienceFlowKit.gracefulDrainGate()` — 종료 시 신규 요청 차단 및 진행 중 작업 완료 대기 게이트
+
+## Batch 10 Expansion (Modules #46–#50 — 50 Modules Complete)
+- `skill-conc-async-saga-parallel-runner`: `ResilienceFlowKit.runParallelSaga(steps)` — 병렬 분기 실행 및 실패 시 역순 보상 비동기 Saga 러너
+- `skill-conc-reactive-pull-stream-lite`: `ResilienceFlowKit.pullStreamOf(iterable)` — 배압(`request(n)`) 준수 지연 평가 Pull 스트림
+- `skill-conc-thread-dump-deadlock-watcher`: `ResilienceFlowKit.deadlockWatcher()` — `ThreadMXBean` 데드락 감지 및 알림 콜백 워처
+- `skill-conc-virtual-thread-pinning-guard`: `ResilienceFlowKit.virtualThreadLockGuard()` — `ReentrantLock` 기반 가상 스레드 피닝 방지 락 가드
+- `skill-conc-chaos-latency-fault-injector`: `ResilienceFlowKit.chaosFaultInjector(...)` — 주입 가능 시드/지연 훅 카오스 장애 주입 인터셉터

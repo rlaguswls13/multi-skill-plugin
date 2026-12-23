@@ -522,4 +522,29 @@ public final class ProbabilisticSketchKit {
     public static <S> com.msp.prob.markov.MarkovChainTransitionModel<S> markovChain() {
         return new com.msp.prob.markov.MarkovChainTransitionModel<>();
     }
+
+    // -------------------------------------------------------------------------
+    // 46–50. Batch 10 Expansion (Final — 50 Modules Complete)
+    // -------------------------------------------------------------------------
+
+    public static double[] kalmanSmooth1d(double[] measurements, double q, double r) {
+        return com.msp.prob.kalman1d.KalmanFilter1DSmoother.smoothSeries(measurements, q, r);
+    }
+
+    public static com.msp.prob.olsreg.LinearRegressionOls.RegressionModel fitLinearOls(double[] x, double[] y) {
+        return com.msp.prob.olsreg.LinearRegressionOls.fit(x, y);
+    }
+
+    public static com.msp.prob.logreg.LogisticRegressionSgd newLogisticRegressionSgd(int features, double lr) {
+        return new com.msp.prob.logreg.LogisticRegressionSgd(features, lr);
+    }
+
+    public static double shannonEntropyBits(long[] counts) {
+        return com.msp.prob.infotheory.EntropyGiniCalculator.shannonEntropyBits(counts);
+    }
+
+    public static com.msp.prob.benford.BenfordLawFraudChecker.BenfordReport checkBenfordLaw(
+            List<Double> values, double chiSquareThreshold) {
+        return com.msp.prob.benford.BenfordLawFraudChecker.evaluate(values, chiSquareThreshold);
+    }
 }

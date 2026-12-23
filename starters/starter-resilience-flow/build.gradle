@@ -56,4 +56,10 @@ dependencies {
     api project(':modules:skill-conc-ewma-latency-load-balancer')
     api project(':modules:skill-conc-maglev-consistent-hasher')
     api project(':modules:skill-conc-graceful-drain-in-flight-gate')
+    // Batch 10
+    api project(':modules:skill-conc-async-saga-parallel-runner')
+    api project(':modules:skill-conc-reactive-pull-stream-lite')
+    api project(':modules:skill-conc-thread-dump-deadlock-watcher')
+    api project(':modules:skill-conc-virtual-thread-pinning-guard')
+    api project(':modules:skill-conc-chaos-latency-fault-injector')
 }

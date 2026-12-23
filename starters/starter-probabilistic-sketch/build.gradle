@@ -56,4 +56,10 @@ dependencies {
     api project(':modules:skill-prob-cosine-lsh-vector-index')
     api project(':modules:skill-prob-hnsw-vector-search-lite')
     api project(':modules:skill-prob-markov-chain-transition')
+    // Batch 10
+    api project(':modules:skill-prob-kalman-filter-1d-smoother')
+    api project(':modules:skill-prob-linear-regression-ols')
+    api project(':modules:skill-prob-logistic-regression-sgd')
+    api project(':modules:skill-prob-entropy-gini-impurity-calc')
+    api project(':modules:skill-prob-benford-law-fraud-checker')
 }
