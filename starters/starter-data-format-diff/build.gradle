@@ -47,4 +47,10 @@ dependencies {
     api project(':modules:skill-fmt-asciidoc-header-toc-parser')
     api project(':modules:skill-fmt-rst-directive-parser-lite')
     api project(':modules:skill-fmt-unified-diff-patch-applier')
+    // Batch 8
+    api project(':modules:skill-fmt-structured-map-diff-report')
+    api project(':modules:skill-fmt-list-lcs-reorder-diff')
+    api project(':modules:skill-fmt-table-row-key-diff-engine')
+    api project(':modules:skill-fmt-fixed-width-cobol-copybook')
+    api project(':modules:skill-fmt-edi-x12-edifact-tokenizer')
 }

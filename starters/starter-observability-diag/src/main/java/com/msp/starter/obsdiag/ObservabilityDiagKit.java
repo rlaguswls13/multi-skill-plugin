@@ -357,4 +357,26 @@ public final class ObservabilityDiagKit {
             com.msp.obs.synthprobe.SyntheticHttpProbeRunner.ProbeTransport transport) {
         return new com.msp.obs.synthprobe.SyntheticHttpProbeRunner(transport);
     }
+
+    // 36–40. Batch 8 Expansion
+    public static com.msp.obs.corrid.CorrelationIdGenerator newCorrelationIdGenerator(String prefix) {
+        return new com.msp.obs.corrid.CorrelationIdGenerator(prefix);
+    }
+
+    public static com.msp.obs.costattr.BaggageCostAttribution newCostAttribution() {
+        return new com.msp.obs.costattr.BaggageCostAttribution();
+    }
+
+    public static String annotateSqlCommenter(String sql, Map<String, String> tags) {
+        return com.msp.obs.sqlcommenter.SqlQueryTagCommenter.annotate(sql, tags);
+    }
+
+    public static com.msp.obs.featuretel.FeatureUsageTelemetry newFeatureUsageTelemetry() {
+        return new com.msp.obs.featuretel.FeatureUsageTelemetry();
+    }
+
+    public static com.msp.obs.budgetgate.ErrorBudgetPolicyGate newErrorBudgetPolicyGate(
+            double sloTarget, double warnRemaining, double freezeRemaining, double maxBurnRate) {
+        return new com.msp.obs.budgetgate.ErrorBudgetPolicyGate(sloTarget, warnRemaining, freezeRemaining, maxBurnRate);
+    }
 }

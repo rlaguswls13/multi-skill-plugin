@@ -195,3 +195,11 @@ Built JAR artifacts are placed under `modules/<skill-name>/build/libs/<skill-nam
 - `skill-obs-canary-metric-comparator`: `ObservabilityDiagKit.compareCanaryMetrics(...)` — Baseline vs Canary Mann-Whitney/P95 판정기
 - `skill-obs-sla-uptime-downtime-ledger`: `ObservabilityDiagKit.evaluateSlaLedger(...)` — 헬스 프로브 기반 가용률·다운타임·에러버짓 원장 계산기
 - `skill-obs-synthetic-http-probe-runner`: `ObservabilityDiagKit.newSyntheticProbeRunner(transport)` — 다중 엔드포인트 상태·본문·지연시간 합성 모니터링 러너
+
+
+## Batch 8 Expansion (Modules #36–#40)
+- `skill-obs-correlation-id-generator`: `ObservabilityDiagKit.newCorrelationIdGenerator(prefix)` — 시간순 Correlation ID 생성·검증기
+- `skill-obs-baggage-cost-attribution`: `ObservabilityDiagKit.newCostAttribution()` — 테넌트/기능별 호출 비용(CPU/유닛) 어트리뷰션 집계기
+- `skill-obs-sql-query-tag-commenter`: `ObservabilityDiagKit.annotateSqlCommenter(sql, tags)` — SQLCommenter 표준 트레이스 주석 부착/파싱기
+- `skill-obs-feature-usage-telemetry`: `ObservabilityDiagKit.newFeatureUsageTelemetry()` — 기능별 호출 빈도·고유 사용자 텔레메트리 수집기
+- `skill-obs-error-budget-policy-gate`: `ObservabilityDiagKit.newErrorBudgetPolicyGate(...)` — SLO 에러 버젯 배포 동결(Freeze) 자동 판정 게이트

@@ -489,4 +489,20 @@ class DataFormatDiffKitTest {
         assertEquals(1, DataFormatDiffKit.parseRst("Head\n====\n.. note::\n   hi").directives().size());
         assertEquals("a\nc", DataFormatDiffKit.applyUnifiedDiff("a\nb", "@@ -1,2 +1,2 @@\n a\n-b\n+c\n"));
     }
+
+    @Test
+    void batch8DataFormatSkillsThroughFacade() {
+        assertTrue(DataFormatDiffKit.diffStructuredMaps(Map.of("a", 1), Map.of("a", 2)).hasDifferences());
+        assertEquals(1, DataFormatDiffKit.diffListById(List.of("1"), List.of("1", "2"), s -> s).added().size());
+        assertTrue(DataFormatDiffKit.diffTableRows(
+                List.of(Map.of("id", "1", "v", "a")), List.of(Map.of("id", "1", "v", "b")), "id").hasChanges());
+
+        var fw = DataFormatDiffKit.newFixedWidthCodec(List.of(
+                new com.msp.fmt.fixedwidth.FixedWidthCopybookCodec.FieldSpec("k", 4,
+                        com.msp.fmt.fixedwidth.FixedWidthCopybookCodec.Align.LEFT, ' ')));
+        assertEquals("AB  ", fw.format(Map.of("k", "AB")));
+
+        assertEquals("GS", DataFormatDiffKit.tokenizeEdi("ISA*1~GS*2~",
+                com.msp.fmt.edi.EdiX12EdifactTokenizer.Standard.X12).get(1).tag());
+    }
 }

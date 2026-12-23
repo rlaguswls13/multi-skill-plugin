@@ -420,4 +420,31 @@ public final class DataFormatDiffKit {
         var patch = com.msp.fmt.unifieddiff.UnifiedDiffPatchApplier.parse(diffText);
         return com.msp.fmt.unifieddiff.UnifiedDiffPatchApplier.apply(originalText, patch);
     }
+
+    // --- 36–40. Batch 8 Expansion ---
+
+    public static com.msp.fmt.mapdiff.StructuredMapDiffReport.DiffReport diffStructuredMaps(
+            Map<String, ?> before, Map<String, ?> after) {
+        return com.msp.fmt.mapdiff.StructuredMapDiffReport.diff(before, after);
+    }
+
+    public static <T, ID> com.msp.fmt.listdiff.ListIdReorderDiff.ListDiff<T, ID> diffListById(
+            List<T> before, List<T> after, java.util.function.Function<T, ID> idExtractor) {
+        return com.msp.fmt.listdiff.ListIdReorderDiff.diff(before, after, idExtractor);
+    }
+
+    public static com.msp.fmt.tablediff.TableRowKeyDiffEngine.TableDiffReport diffTableRows(
+            List<Map<String, String>> beforeRows, List<Map<String, String>> afterRows, String keyColumn) {
+        return com.msp.fmt.tablediff.TableRowKeyDiffEngine.diff(beforeRows, afterRows, keyColumn);
+    }
+
+    public static com.msp.fmt.fixedwidth.FixedWidthCopybookCodec newFixedWidthCodec(
+            List<com.msp.fmt.fixedwidth.FixedWidthCopybookCodec.FieldSpec> fields) {
+        return new com.msp.fmt.fixedwidth.FixedWidthCopybookCodec(fields);
+    }
+
+    public static List<com.msp.fmt.edi.EdiX12EdifactTokenizer.EdiSegment> tokenizeEdi(
+            String payload, com.msp.fmt.edi.EdiX12EdifactTokenizer.Standard standard) {
+        return com.msp.fmt.edi.EdiX12EdifactTokenizer.tokenize(payload, standard);
+    }
 }
