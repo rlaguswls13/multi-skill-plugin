@@ -476,4 +476,34 @@ public final class ValidationPolicyKit {
             String password, int minSequenceLen) {
         return com.msp.val.pwdpattern.KeyboardPatternPasswordGuard.check(password, minSequenceLen);
     }
+
+    // --- 41–45. Batch 9 Expansion ---
+
+    public static com.msp.val.jsoncontract.JsonPayloadContractChecker.ContractReport validateJsonPayloadContract(
+            Map<String, Object> payload,
+            List<com.msp.val.jsoncontract.JsonPayloadContractChecker.FieldRule> rules) {
+        return com.msp.val.jsoncontract.JsonPayloadContractChecker.validate(payload, rules);
+    }
+
+    public static com.msp.val.botscore.RateAbuseBotHeuristics.BotRiskAssessment assessBotRisk(
+            com.msp.val.botscore.RateAbuseBotHeuristics.RequestSignal signal, int threshold) {
+        return com.msp.val.botscore.RateAbuseBotHeuristics.assess(signal, threshold);
+    }
+
+    public static com.msp.val.dupsubmit.DuplicateSubmissionGuard newDuplicateSubmissionGuard(
+            java.time.Clock clock, java.time.Duration window) {
+        return new com.msp.val.dupsubmit.DuplicateSubmissionGuard(clock, window);
+    }
+
+    public static com.msp.val.bidiguard.UnicodeBidiTrojanGuard.ScanResult scanUnicodeBidiTrojan(String text) {
+        return com.msp.val.bidiguard.UnicodeBidiTrojanGuard.scan(text);
+    }
+
+    public static String escapeLdapFilterValue(String raw) {
+        return com.msp.val.ldapescape.LdapFilterDnEscaper.escapeFilterValue(raw);
+    }
+
+    public static String escapeLdapDnValue(String raw) {
+        return com.msp.val.ldapescape.LdapFilterDnEscaper.escapeDnValue(raw);
+    }
 }

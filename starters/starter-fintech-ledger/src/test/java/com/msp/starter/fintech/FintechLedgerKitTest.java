@@ -432,4 +432,25 @@ class FintechLedgerKitTest {
         assertTrue(FintechLedgerKit.isValidKoreanCorpRegNumber(corp13));
         assertEquals("일금 일백이십만원정", FintechLedgerKit.toKoreanCheckAmount(1_200_000L));
     }
+
+    @Test
+    void batch9FintechSkillsViaFacade() {
+        assertTrue(FintechLedgerKit.verifyTrialBalance(List.of(
+                new com.msp.fin.trialbal.TrialBalanceVerifier.AccountLine("101", "Cash", new BigDecimal("100"), BigDecimal.ZERO),
+                new com.msp.fin.trialbal.TrialBalanceVerifier.AccountLine("401", "Rev", BigDecimal.ZERO, new BigDecimal("100"))
+        )).balanced());
+
+        assertTrue(FintechLedgerKit.saleJournalWithVat(new BigDecimal("1100"), new BigDecimal("0.10"), 0).isBalanced());
+        assertEquals(1, FintechLedgerKit.simplifyGroupDebts(
+                java.util.Map.of("A", new BigDecimal("50"), "B", new BigDecimal("-50"))).size());
+
+        var meter = FintechLedgerKit.newUsageMeterAggregator();
+        meter.record("c1", 10);
+        assertEquals(10L, meter.totalUnits("c1"));
+
+        var wallet = FintechLedgerKit.newPrepaidWallet(new BigDecimal("500"));
+        assertTrue(wallet.hold("h1", new BigDecimal("200")));
+        assertTrue(wallet.capture("h1"));
+        assertEquals(0, wallet.totalBalance().compareTo(new BigDecimal("300")));
+    }
 }

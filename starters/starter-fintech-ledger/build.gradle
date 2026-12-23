@@ -49,4 +49,10 @@ dependencies {
     api project(':modules:skill-fin-kr-cash-receipt-validator')
     api project(':modules:skill-fin-kr-resident-corp-reg-check')
     api project(':modules:skill-fin-currency-word-korean-check')
+    // Batch 9
+    api project(':modules:skill-fin-balance-sheet-trial-check')
+    api project(':modules:skill-fin-journal-entry-template')
+    api project(':modules:skill-fin-split-bill-debt-simplifier')
+    api project(':modules:skill-fin-usage-meter-aggregator')
+    api project(':modules:skill-fin-prepaid-wallet-balance-guard')
 }
