@@ -236,3 +236,10 @@ Built JAR artifacts are placed under `modules/<skill-name>/build/libs/<skill-nam
 - `skill-math-line-segment-intersection`: `GraphMathKit.segmentIntersection(a, b)` — 2D 선분 교차 여부 및 정확 교점 좌표 솔버
 - `skill-math-voronoi-nearest-region-2d`: `GraphMathKit.newVoronoi2d(sites)` — 2D 보로노이 최근접 영역 조회·수직이등분선 유틸
 - `skill-math-prime-miller-rabin-sieve`: `GraphMathKit.isPrime64(n)` / `sievePrimesUpTo(limit)` — 에라토스테네스 체 + 64비트 결정론적 Miller-Rabin 소수 판정기
+
+## Batch 10 Expansion (Modules #46–#50 — 50 Modules Complete)
+- `skill-math-combinatorics-nck-perm`: `GraphMathKit.newModularCombinatorics(maxN, primeMod)` — 소수 법 모듈러 조합(nCr)/순열(nPr) 엔진
+- `skill-math-chinese-remainder-theorem`: `GraphMathKit.solveCrt(remainders, moduli)` — `BigInteger` 중국인의 나머지 정리(CRT) 솔버
+- `skill-math-savitzky-golay-smoother`: `GraphMathKit.smoothSavitzkyGolay5(signal)` — 5점/7점 3차 Savitzky-Golay 신호 스무더
+- `skill-math-dtw-timeseries-distance`: `GraphMathKit.dtwDistance(a, b)` — Sakoe-Chiba 밴드 지원 시계열 DTW 거리 계산기
+- `skill-math-unit-dimensional-analysis`: `GraphMathKit.siQuantity(value, dim)` — SI 차원(M/L/T) 호환성 검사·연산 분석기

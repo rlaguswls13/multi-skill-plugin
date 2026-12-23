@@ -486,4 +486,26 @@ public final class GraphMathKit {
     public static List<Integer> sievePrimesUpTo(int limit) {
         return com.msp.math.primes.PrimeMillerRabinSieve.primesUpTo(limit);
     }
+
+    // 46–50. Batch 10 Expansion
+    public static com.msp.math.combo.ModularCombinatorics newModularCombinatorics(int maxN, long primeMod) {
+        return new com.msp.math.combo.ModularCombinatorics(maxN, primeMod);
+    }
+
+    public static com.msp.math.crt.ChineseRemainderTheoremSolver.Solution solveCrt(long[] remainders, long[] moduli) {
+        return com.msp.math.crt.ChineseRemainderTheoremSolver.solve(remainders, moduli);
+    }
+
+    public static double[] smoothSavitzkyGolay5(double[] signal) {
+        return com.msp.math.savgol.SavitzkyGolaySmoother.smooth5(signal);
+    }
+
+    public static double dtwDistance(double[] a, double[] b) {
+        return com.msp.math.dtw.DynamicTimeWarpingDistance.distance(a, b);
+    }
+
+    public static com.msp.math.dimunit.UnitDimensionalAnalyzer.Quantity siQuantity(
+            double value, com.msp.math.dimunit.UnitDimensionalAnalyzer.Dimension dim) {
+        return new com.msp.math.dimunit.UnitDimensionalAnalyzer.Quantity(value, dim);
+    }
 }

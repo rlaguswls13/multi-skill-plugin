@@ -340,4 +340,14 @@ class DslTemplateKitTest {
         assertEquals(1, DslTemplateKit.analyzeGitDiffStat("diff --git a/x b/x\n+line\n").totalAdditions());
         assertTrue(DslTemplateKit.parseMakefile(".PHONY: test\ntest:\n\techo ok\n").targets().get("test").phony());
     }
+
+    @Test
+    void batch10DslSkillsViaFacade() {
+        assertEquals("com.msp", DslTemplateKit.parseMavenCoords("com.msp:a:1.0").group());
+        assertEquals(1, DslTemplateKit.readPomDependencies(
+                "<project><dependencies><dependency><groupId>g</groupId><artifactId>a</artifactId><version>1</version></dependency></dependencies></project>").size());
+        assertEquals("b", DslTemplateKit.parseAndInterpolateIni("[s]\na=b\nc=${a}\n").get("s").get("c"));
+        assertEquals(List.of("x"), DslTemplateKit.extractTemplateVariables("hi {{x}}"));
+        assertTrue(DslTemplateKit.checkSafeExpression("x + 1", java.util.Set.of("x")).safe());
+    }
 }

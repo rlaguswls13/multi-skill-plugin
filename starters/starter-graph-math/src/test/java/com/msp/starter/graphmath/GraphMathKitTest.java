@@ -489,4 +489,15 @@ class GraphMathKitTest {
         assertTrue(GraphMathKit.isPrime64(2_147_483_647L));
         assertEquals(4, GraphMathKit.sievePrimesUpTo(10).size());
     }
+
+    @Test
+    void batch10MathSkillsViaFacade() {
+        assertEquals(252L, GraphMathKit.newModularCombinatorics(20, 1_000_000_007L).nCr(10, 5));
+        assertEquals(java.math.BigInteger.valueOf(23), GraphMathKit.solveCrt(new long[]{2, 3, 2}, new long[]{3, 5, 7}).value());
+        assertEquals(5, GraphMathKit.smoothSavitzkyGolay5(new double[]{1, 1, 1, 1, 1}).length);
+        assertEquals(0.0, GraphMathKit.dtwDistance(new double[]{1, 2}, new double[]{1, 1, 2}), 1e-9);
+        var f = GraphMathKit.siQuantity(2, com.msp.math.dimunit.UnitDimensionalAnalyzer.Dimension.MASS)
+                .multiply(GraphMathKit.siQuantity(3, com.msp.math.dimunit.UnitDimensionalAnalyzer.Dimension.ACCELERATION));
+        assertEquals(com.msp.math.dimunit.UnitDimensionalAnalyzer.Dimension.FORCE, f.dimension());
+    }
 }

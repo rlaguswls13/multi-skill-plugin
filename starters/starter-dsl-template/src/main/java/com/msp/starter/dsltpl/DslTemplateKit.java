@@ -436,4 +436,26 @@ public final class DslTemplateKit {
     public static com.msp.dsl.makefile.MakefileTargetParser.ParsedMakefile parseMakefile(String content) {
         return com.msp.dsl.makefile.MakefileTargetParser.parse(content);
     }
+
+    // ==================== 46–50. Batch 10 Expansion ====================
+    public static com.msp.dsl.mavencoord.GradleMavenCoordsParser.Coords parseMavenCoords(String notation) {
+        return com.msp.dsl.mavencoord.GradleMavenCoordsParser.parse(notation);
+    }
+
+    public static List<com.msp.dsl.pomreader.PomXmlDependencyReader.Dependency> readPomDependencies(String pomXml) {
+        return com.msp.dsl.pomreader.PomXmlDependencyReader.readDependencies(pomXml);
+    }
+
+    public static Map<String, Map<String, String>> parseAndInterpolateIni(String iniContent) {
+        return com.msp.dsl.iniinterp.IniSectionInterpolator.parseAndInterpolate(iniContent);
+    }
+
+    public static List<String> extractTemplateVariables(String template) {
+        return com.msp.dsl.tplvars.TemplateVariableExtractor.extractAll(template);
+    }
+
+    public static com.msp.dsl.astguard.SafeEvalAstWhitelistGuard.CheckResult checkSafeExpression(
+            String expression, java.util.Set<String> allowedIdentifiers) {
+        return com.msp.dsl.astguard.SafeEvalAstWhitelistGuard.check(expression, allowedIdentifiers);
+    }
 }
