@@ -44,4 +44,10 @@ dependencies {
     api project(':modules:skill-crypto-format-preserving-feistel')
     api project(':modules:skill-crypto-deterministic-siv-token')
     api project(':modules:skill-crypto-blind-index-hmac-builder')
+    // Batch 8
+    api project(':modules:skill-crypto-password-breach-kanonymity')
+    api project(':modules:skill-crypto-password-policy-validator')
+    api project(':modules:skill-crypto-otp-backup-recovery-codes')
+    api project(':modules:skill-crypto-mtls-client-dn-extractor')
+    api project(':modules:skill-crypto-jwk-thumbprint-uri-builder')
 }

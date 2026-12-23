@@ -498,4 +498,27 @@ public final class HttpProtocolKit {
     public static com.msp.http.robots.RobotsTxtRuleMatcher parseRobotsTxt(String robotsTxt) {
         return com.msp.http.robots.RobotsTxtRuleMatcher.parse(robotsTxt);
     }
+
+    // ==================== 36–40. Batch 8 Expansion ====================
+
+    public static String buildSitemapXml(List<com.msp.http.sitemap.SitemapXmlStreamBuilder.UrlEntry> entries) {
+        return com.msp.http.sitemap.SitemapXmlStreamBuilder.buildUrlSet(entries);
+    }
+
+    public static com.msp.http.feed.RssAtomFeedParser.Feed parseRssOrAtomFeed(String xml) {
+        return com.msp.http.feed.RssAtomFeedParser.parse(xml);
+    }
+
+    public static com.msp.http.opengraph.OpenGraphMetaExtractor.PageMetadata extractOpenGraphMeta(String html) {
+        return com.msp.http.opengraph.OpenGraphMetaExtractor.extract(html);
+    }
+
+    public static com.msp.http.apiversion.ApiVersionHeaderRouter newStandardApiVersionRouter(
+            String defaultVersion, java.util.Set<String> supportedVersions) {
+        return com.msp.http.apiversion.ApiVersionHeaderRouter.standard(defaultVersion, supportedVersions);
+    }
+
+    public static com.msp.http.antpath.AntPathPatternMatcher newAntPathMatcher(String pattern) {
+        return new com.msp.http.antpath.AntPathPatternMatcher(pattern);
+    }
 }

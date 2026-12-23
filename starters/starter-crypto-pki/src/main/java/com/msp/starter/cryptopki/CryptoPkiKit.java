@@ -599,4 +599,31 @@ public final class CryptoPkiKit {
     public static com.msp.crypto.blindindex.BlindIndexHmacBuilder newBlindIndexHmacBuilder(byte[] indexKey, int outputBytes) {
         return new com.msp.crypto.blindindex.BlindIndexHmacBuilder(indexKey, outputBytes);
     }
+
+    // -------------------------------------------------------------------------
+    // 36–40. Batch 8 Expansion
+    // -------------------------------------------------------------------------
+
+    public static com.msp.crypto.kanonymity.PasswordBreachKAnonymity.BreachCheckResult checkPasswordBreachRange(
+            String password, String hibpRangeResponseBody) {
+        return com.msp.crypto.kanonymity.PasswordBreachKAnonymity.matchRangeResponse(password, hibpRangeResponseBody);
+    }
+
+    public static com.msp.crypto.pwdpolicy.PasswordPolicyValidator newNistPasswordPolicyValidator() {
+        return new com.msp.crypto.pwdpolicy.PasswordPolicyValidator(
+                com.msp.crypto.pwdpolicy.PasswordPolicyValidator.Policy.nistRecommended());
+    }
+
+    public static com.msp.crypto.recoverycodes.OtpBackupRecoveryCodes.GeneratedBatch generateBackupRecoveryCodes(
+            int count, int groupLength, int groups) {
+        return com.msp.crypto.recoverycodes.OtpBackupRecoveryCodes.generateBatch(count, groupLength, groups);
+    }
+
+    public static com.msp.crypto.mtlsdn.MtlsClientDnExtractor.ClientIdentity parseMtlsClientDn(String rfc2253Dn) {
+        return com.msp.crypto.mtlsdn.MtlsClientDnExtractor.parseDn(rfc2253Dn);
+    }
+
+    public static String buildJwkThumbprintUri(java.util.Map<String, String> jwkMembers) {
+        return com.msp.crypto.jwkuri.JwkThumbprintUriBuilder.buildSha256Uri(jwkMembers);
+    }
 }

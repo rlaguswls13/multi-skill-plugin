@@ -47,4 +47,10 @@ dependencies {
     api project(':modules:skill-http-server-timing-header-builder')
     api project(':modules:skill-http-early-hints-103-link-builder')
     api project(':modules:skill-http-robots-txt-rule-matcher')
+    // Batch 8
+    api project(':modules:skill-http-sitemap-xml-stream-builder')
+    api project(':modules:skill-http-rss-atom-feed-parser')
+    api project(':modules:skill-http-opengraph-meta-extractor')
+    api project(':modules:skill-http-api-version-header-router')
+    api project(':modules:skill-http-path-pattern-ant-matcher')
 }
