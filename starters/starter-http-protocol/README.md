@@ -200,3 +200,10 @@ byte[] wire = HttpProtocolKit.encodeChunkedTransfer(body, 1024, Map.of("X-Checks
 - `skill-http-proxy-pac-rule-evaluator`: `HttpProtocolKit.newProxyBypassEvaluator(...)` — `NO_PROXY` 도메인·와일드카드·CIDR 프록시 우회 평가기
 - `skill-http-circuit-aware-retry-policy`: `HttpProtocolKit.newHttpRetryPolicy(...)` — HTTP 상태코드(429/502/503/504)·서킷브레이커 연동 재시도 결정 엔진
 - `skill-http-status-code-rfc9110-catalog`: `HttpProtocolKit.lookupHttpStatus(code)` — RFC 9110 HTTP 상태코드 메타데이터·캐시·재시도 가능 판별 카탈로그
+
+## Batch 10 Expansion (Modules #46–#50 — 50 Modules Complete)
+- `skill-http-media-type-matcher-parser`: `HttpProtocolKit.negotiateMediaType(...)` — RFC 9110 Media Type 파라미터·와일드카드·q값 협상 매처
+- `skill-http-date-imf-fixdate-codec`: `HttpProtocolKit.formatImfFixdate(...)` / `parseHttpDate(...)` — IMF-fixdate / RFC 850 / asctime 날짜 코덱
+- `skill-http-basic-realm-challenge-builder`: `HttpProtocolKit.parseWwwAuthenticate(...)` — `WWW-Authenticate` 다중 스킴 챌린지 빌더/파서
+- `skill-http-client-hints-header-parser`: `HttpProtocolKit.parseClientHints(headers)` — `Sec-CH-UA` Client Hints 구조화 헤더 파서
+- `skill-http-request-fingerprinter-hash`: `HttpProtocolKit.fingerprintHttpRequest(...)` — 메서드·경로·쿼리·헤더 정규화 SHA-256 핑거프린터

@@ -56,4 +56,10 @@ dependencies {
     api project(':modules:skill-crypto-signed-cookie-tamper-guard')
     api project(':modules:skill-crypto-signed-url-expiry-generator')
     api project(':modules:skill-crypto-csrf-double-submit-token')
+    // Batch 10
+    api project(':modules:skill-crypto-pgp-armor-block-parser')
+    api project(':modules:skill-crypto-asn1-oid-registry-resolver')
+    api project(':modules:skill-crypto-keystore-jks-pkcs12-inspector')
+    api project(':modules:skill-crypto-tls-cipher-suite-auditor')
+    api project(':modules:skill-crypto-secure-random-pool-drbg')
 }

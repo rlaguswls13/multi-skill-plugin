@@ -59,4 +59,10 @@ dependencies {
     api project(':modules:skill-http-proxy-pac-rule-evaluator')
     api project(':modules:skill-http-circuit-aware-retry-policy')
     api project(':modules:skill-http-status-code-rfc9110-catalog')
+    // Batch 10
+    api project(':modules:skill-http-media-type-matcher-parser')
+    api project(':modules:skill-http-date-imf-fixdate-codec')
+    api project(':modules:skill-http-basic-realm-challenge-builder')
+    api project(':modules:skill-http-client-hints-header-parser')
+    api project(':modules:skill-http-request-fingerprinter-hash')
 }

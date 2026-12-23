@@ -466,4 +466,15 @@ class HttpProtocolKitTest {
                 .decide("GET", 503, 1, false, null).shouldRetry());
         assertEquals("OK", HttpProtocolKit.lookupHttpStatus(200).orElseThrow().reasonPhrase());
     }
+
+    @Test
+    void batch10HttpSkillsThroughFacade() {
+        assertEquals("application/json",
+                HttpProtocolKit.negotiateMediaType("application/json;q=0.9", List.of("text/plain", "application/json")).orElseThrow().toString());
+        Instant t = Instant.parse("2026-01-01T00:00:00Z");
+        assertEquals(t, HttpProtocolKit.parseHttpDate(HttpProtocolKit.formatImfFixdate(t)));
+        assertEquals("Basic", HttpProtocolKit.parseWwwAuthenticate("Basic realm=\"app\"").get(0).scheme());
+        assertTrue(HttpProtocolKit.parseClientHints(Map.of("Sec-CH-UA-Mobile", "?1")).mobile());
+        assertEquals(64, HttpProtocolKit.fingerprintHttpRequest("GET", "/a", Map.of(), Map.of(), java.util.Set.of()).length());
+    }
 }
