@@ -462,4 +462,26 @@ class CacheDataStructKitTest {
         rm.put(0, 10, "A");
         assertEquals(Optional.of("A"), rm.get(5));
     }
+
+    @Test
+    void testBatch8DataStructSkillsViaFacade() {
+        assertEquals("Hello Java", CacheDataStructKit.newRope("Hello").insert(5, " Java").toString());
+
+        var gb = CacheDataStructKit.newGapBuffer("abc");
+        gb.moveCursor(1);
+        gb.insert("X");
+        assertEquals("aXbc", gb.toString());
+
+        var pt = CacheDataStructKit.newPieceTable("hi");
+        pt.insert(2, "!");
+        assertTrue(pt.undo());
+        assertEquals("hi", pt.text());
+
+        var hamt = CacheDataStructKit.<String, Integer>emptyPersistentMap().put("k", 7);
+        assertEquals(Optional.of(7), hamt.get("k"));
+
+        var dq = CacheDataStructKit.<Integer>newCircularEvictingDeque(2);
+        dq.offerLast(1); dq.offerLast(2);
+        assertEquals(Optional.of(1), dq.offerLast(3));
+    }
 }

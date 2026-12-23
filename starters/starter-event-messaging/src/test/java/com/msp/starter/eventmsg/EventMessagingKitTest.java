@@ -574,4 +574,27 @@ class EventMessagingKitTest {
                 com.msp.msg.notifrouter.NotificationChannelRouter.Priority.NORMAL, pref, java.time.LocalTime.NOON);
         assertEquals(1, rd.deliverNow().size());
     }
+
+    @Test
+    void batch8MessagingSkillsViaFacade() {
+        var digest = EventMessagingKit.newNotificationDigestBatcher(java.time.Clock.systemUTC(), Duration.ofMinutes(5), 1);
+        assertNotNull(digest.submit("u1", "c", "hi"));
+
+        var sse = EventMessagingKit.newSseTopicMultiplexer();
+        sse.subscribe("t", "c1", f -> {});
+        assertEquals(1, sse.publish("t", "ev", "ok"));
+
+        var broker = EventMessagingKit.<String>newBackpressureBroker();
+        var sub = broker.subscribe("t", "s1", 2, com.msp.msg.pubsubbp.BackpressurePubSubBroker.DropPolicy.DROP_OLDEST);
+        broker.publish("t", "m1");
+        assertEquals("m1", sub.poll().orElseThrow());
+
+        var joiner = EventMessagingKit.<String, String, String>newEventTimeJoiner(Duration.ofSeconds(10));
+        joiner.onLeft("k1", Instant.EPOCH, "L");
+        assertEquals(1, joiner.onRight("k1", Instant.EPOCH.plusSeconds(2), "R").size());
+
+        var cep = EventMessagingKit.newCepSequenceMatcher("A", "B", "C", Duration.ofMinutes(1));
+        cep.process(new com.msp.msg.cep.CepSequencePatternMatcher.Event("k", "A", Instant.EPOCH));
+        assertTrue(cep.process(new com.msp.msg.cep.CepSequencePatternMatcher.Event("k", "B", Instant.EPOCH.plusSeconds(5))).isPresent());
+    }
 }

@@ -43,4 +43,10 @@ dependencies {
     api project(':modules:skill-msg-batch-ack-offset-tracker')
     api project(':modules:skill-msg-webhook-delivery-queue')
     api project(':modules:skill-msg-notification-channel-router')
+    // Batch 8
+    api project(':modules:skill-msg-notification-digest-batcher')
+    api project(':modules:skill-msg-sse-topic-multiplexer')
+    api project(':modules:skill-msg-pub-sub-backpressure-broker')
+    api project(':modules:skill-msg-event-time-joiner')
+    api project(':modules:skill-msg-cep-sequence-pattern-matcher')
 }

@@ -368,4 +368,28 @@ public final class EventMessagingKit {
             java.time.LocalTime userLocalTime) {
         return com.msp.msg.notifrouter.NotificationChannelRouter.route(channels, priority, pref, userLocalTime);
     }
+
+    // --- 36–40. Batch 8 Expansion ---
+
+    public static com.msp.msg.digest.NotificationDigestBatcher newNotificationDigestBatcher(
+            java.time.Clock clock, Duration window, int maxBatchSize) {
+        return new com.msp.msg.digest.NotificationDigestBatcher(clock, window, maxBatchSize);
+    }
+
+    public static com.msp.msg.ssemux.SseTopicMultiplexer newSseTopicMultiplexer() {
+        return new com.msp.msg.ssemux.SseTopicMultiplexer();
+    }
+
+    public static <T> com.msp.msg.pubsubbp.BackpressurePubSubBroker<T> newBackpressureBroker() {
+        return new com.msp.msg.pubsubbp.BackpressurePubSubBroker<>();
+    }
+
+    public static <K, L, R> com.msp.msg.timejoin.EventTimeStreamJoiner<K, L, R> newEventTimeJoiner(Duration joinWindow) {
+        return new com.msp.msg.timejoin.EventTimeStreamJoiner<>(joinWindow);
+    }
+
+    public static com.msp.msg.cep.CepSequencePatternMatcher newCepSequenceMatcher(
+            String startType, String endType, String forbiddenBetweenType, Duration maxWindow) {
+        return new com.msp.msg.cep.CepSequencePatternMatcher(startType, endType, forbiddenBetweenType, maxWindow);
+    }
 }

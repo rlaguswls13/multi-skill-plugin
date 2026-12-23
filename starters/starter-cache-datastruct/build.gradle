@@ -43,4 +43,10 @@ dependencies {
     api project(':modules:skill-ds-multimap-indexed-collection')
     api project(':modules:skill-ds-table-2d-sparse-matrix-map')
     api project(':modules:skill-ds-range-map-non-overlapping')
+    // Batch 8
+    api project(':modules:skill-ds-rope-immutable-string')
+    api project(':modules:skill-ds-gap-buffer-text-editor')
+    api project(':modules:skill-ds-piece-table-undo-buffer')
+    api project(':modules:skill-ds-persistent-hamt-map-lite')
+    api project(':modules:skill-ds-circular-evicting-deque')
 }

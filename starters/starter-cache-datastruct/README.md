@@ -249,3 +249,11 @@ Optional<String> user = neg.get("user:999999", key -> findUserInDb(key));
 - `skill-ds-multimap-indexed-collection`: `CacheDataStructKit.newSetMultiMap()` — 키당 다중 값(List/Set) 경량 MultiMap
 - `skill-ds-table-2d-sparse-matrix-map`: `CacheDataStructKit.newSparseTable2D()` — 행·열 2키 기반 희소 테이블 맵
 - `skill-ds-range-map-non-overlapping`: `CacheDataStructKit.newRangeMap()` — 구간(`[a, b)` → 값) 분할·병합 지원 RangeMap
+
+
+## Batch 8 Expansion (Modules #36–#40)
+- `skill-ds-rope-immutable-string`: `CacheDataStructKit.newRope(text)` — 대용량 텍스트 불변 이진 트리 Rope 자료구조
+- `skill-ds-gap-buffer-text-editor`: `CacheDataStructKit.newGapBuffer(text)` — 커서 주변 O(1) 고속 편집 Gap Buffer
+- `skill-ds-piece-table-undo-buffer`: `CacheDataStructKit.newPieceTable(text)` — 불변 원본+추가 버퍼 Undo/Redo Piece Table
+- `skill-ds-persistent-hamt-map-lite`: `CacheDataStructKit.emptyPersistentMap()` — 구조 공유 불변 Persistent HAMT Map
+- `skill-ds-circular-evicting-deque`: `CacheDataStructKit.newCircularEvictingDeque(cap)` — 고정 용량 자동 축출 원형 덱
