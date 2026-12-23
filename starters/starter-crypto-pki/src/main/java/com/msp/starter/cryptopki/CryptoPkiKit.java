@@ -650,4 +650,31 @@ public final class CryptoPkiKit {
     public static com.msp.crypto.csrf.CsrfDoubleSubmitTokenGuard newCsrfDoubleSubmitGuard(byte[] secretKey) {
         return new com.msp.crypto.csrf.CsrfDoubleSubmitTokenGuard(secretKey);
     }
+
+    // -------------------------------------------------------------------------
+    // 46–50. Batch 10 Expansion (Final — 50 Modules Complete)
+    // -------------------------------------------------------------------------
+
+    public static com.msp.crypto.pgparmor.PgpArmorBlockParser.ArmorBlock parsePgpArmor(String armorText) {
+        return com.msp.crypto.pgparmor.PgpArmorBlockParser.parse(armorText);
+    }
+
+    public static Optional<String> resolveAsn1OidName(String oid) {
+        return com.msp.crypto.oidreg.Asn1OidRegistryResolver.resolveName(oid);
+    }
+
+    public static List<com.msp.crypto.ksinspect.KeystoreCertificateInspector.CertAuditEntry> inspectKeystore(
+            java.security.KeyStore keyStore, java.time.Duration warnWindow, Clock clock) {
+        return com.msp.crypto.ksinspect.KeystoreCertificateInspector.inspect(keyStore, warnWindow, clock);
+    }
+
+    public static com.msp.crypto.tlsaudit.TlsCipherSuiteAuditor.AuditReport auditTlsCipherSuite(
+            String protocol, String cipherSuite) {
+        return com.msp.crypto.tlsaudit.TlsCipherSuiteAuditor.audit(protocol, cipherSuite);
+    }
+
+    public static com.msp.crypto.drbg.ReseedingSecureRandomPool newReseedingRandomPool(
+            long maxCallsBeforeReseed, long maxBytesBeforeReseed) {
+        return new com.msp.crypto.drbg.ReseedingSecureRandomPool(maxCallsBeforeReseed, maxBytesBeforeReseed);
+    }
 }

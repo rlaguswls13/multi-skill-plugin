@@ -545,4 +545,34 @@ public final class HttpProtocolKit {
     public static Optional<com.msp.http.statuscat.Rfc9110StatusCodeCatalog.StatusInfo> lookupHttpStatus(int statusCode) {
         return com.msp.http.statuscat.Rfc9110StatusCodeCatalog.lookup(statusCode);
     }
+
+    // ==================== 46–50. Batch 10 Expansion (Final — 50 Modules Complete) ====================
+
+    public static Optional<com.msp.http.mediatype.MediaTypeMatcherParser.MediaType> negotiateMediaType(
+            String acceptHeader, List<String> supportedTypes) {
+        return com.msp.http.mediatype.MediaTypeMatcherParser.negotiate(acceptHeader, supportedTypes);
+    }
+
+    public static String formatImfFixdate(Instant instant) {
+        return com.msp.http.httpdate.HttpDateImfFixdateCodec.format(instant);
+    }
+
+    public static Instant parseHttpDate(String httpDate) {
+        return com.msp.http.httpdate.HttpDateImfFixdateCodec.parse(httpDate);
+    }
+
+    public static List<com.msp.http.wwwauth.WwwAuthenticateChallengeCodec.Challenge> parseWwwAuthenticate(String header) {
+        return com.msp.http.wwwauth.WwwAuthenticateChallengeCodec.parseHeader(header);
+    }
+
+    public static com.msp.http.clienthints.ClientHintsHeaderParser.ClientHints parseClientHints(Map<String, String> headers) {
+        return com.msp.http.clienthints.ClientHintsHeaderParser.parseHeaders(headers);
+    }
+
+    public static String fingerprintHttpRequest(
+            String method, String path, Map<String, String> queryParams,
+            Map<String, String> headers, java.util.Set<String> includedHeaders) {
+        return com.msp.http.reqfp.HttpRequestFingerprinter.fingerprintSha256(
+                method, path, queryParams, headers, includedHeaders);
+    }
 }

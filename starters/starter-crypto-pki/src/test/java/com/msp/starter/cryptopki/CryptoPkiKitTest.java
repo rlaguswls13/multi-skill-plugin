@@ -547,4 +547,20 @@ class CryptoPkiKitTest {
         String tok = csrf.issueToken("s1");
         assertTrue(csrf.verify("s1", tok, tok));
     }
+
+    @Test
+    void batch10CryptoSkillsThroughFacade() throws Exception {
+        String armored = com.msp.crypto.pgparmor.PgpArmorBlockParser.encode(
+                "PGP MESSAGE", java.util.Map.of(), "ok".getBytes(StandardCharsets.UTF_8), true);
+        assertTrue(CryptoPkiKit.parsePgpArmor(armored).crcValid());
+        assertEquals("Ed25519", CryptoPkiKit.resolveAsn1OidName("1.3.101.112").orElseThrow());
+
+        java.security.KeyStore ks = java.security.KeyStore.getInstance("PKCS12");
+        ks.load(null, "p".toCharArray());
+        assertTrue(CryptoPkiKit.inspectKeystore(ks, java.time.Duration.ofDays(30), Clock.systemUTC()).isEmpty());
+
+        assertEquals(com.msp.crypto.tlsaudit.TlsCipherSuiteAuditor.Grade.A,
+                CryptoPkiKit.auditTlsCipherSuite("TLSv1.3", "TLS_AES_256_GCM_SHA384").grade());
+        assertEquals(32, CryptoPkiKit.newReseedingRandomPool(10, 1024).nextHex(16).length());
+    }
 }

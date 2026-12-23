@@ -219,3 +219,10 @@ boolean allowed = CryptoPkiKit.jwtHasScope(List.of("orders:*"), "orders:read");
 - `skill-crypto-signed-cookie-tamper-guard`: `CryptoPkiKit.newSignedCookieGuard(...)` — HMAC-SHA256 서명 쿠키 위변조 방지 래퍼
 - `skill-crypto-signed-url-expiry-generator`: `CryptoPkiKit.newSignedUrlGenerator(...)` — 만료시간·IP 제한 포함 Presigned URL 생성/검증기
 - `skill-crypto-csrf-double-submit-token`: `CryptoPkiKit.newCsrfDoubleSubmitGuard(...)` — Double-Submit Cookie CSRF 토큰 발급·검증기
+
+## Batch 10 Expansion (Modules #46–#50 — 50 Modules Complete)
+- `skill-crypto-pgp-armor-block-parser`: `CryptoPkiKit.parsePgpArmor(text)` — RFC 4880 ASCII Armor(PGP/PEM) 헤더·CRC-24 체크섬 파서
+- `skill-crypto-asn1-oid-registry-resolver`: `CryptoPkiKit.resolveAsn1OidName(oid)` — ASN.1 OID ↔ 알고리즘/커브/X.509 속성 양방향 해석기
+- `skill-crypto-keystore-jks-pkcs12-inspector`: `CryptoPkiKit.inspectKeystore(...)` — JKS/PKCS12 키스토어 별칭·만료일·임박 인증서 감사기
+- `skill-crypto-tls-cipher-suite-auditor`: `CryptoPkiKit.auditTlsCipherSuite(proto, suite)` — TLS 프로토콜·암호 스위트 보안 등급(A/B/C/F) 평가기
+- `skill-crypto-secure-random-pool-drbg`: `CryptoPkiKit.newReseedingRandomPool(...)` — 호출/바이트 기반 재시딩 정책 포함 SecureRandom DRBG 래퍼
