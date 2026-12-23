@@ -400,4 +400,28 @@ public final class TestingChaosKit {
             String regex, String repeatUnit, int repeatCount, String suffix, long maxCharReads) {
         return com.msp.test.redosbench.RegexRedosBenchmark.probe(regex, repeatUnit, repeatCount, suffix, maxCharReads);
     }
+
+    // --- 46–50. Batch 10 Expansion ---
+    public static String renderLatencyCdfAscii(double[] samplesMs, int barWidth) {
+        return com.msp.test.cdfplot.LatencyCdfAsciiPlotter.renderAsciiCdf(samplesMs, barWidth);
+    }
+
+    public static com.msp.test.mockjwks.MockOauthJwksServer startMockJwksServer(String initialJwksJson)
+            throws java.io.IOException {
+        return com.msp.test.mockjwks.MockOauthJwksServer.start(initialJwksJson);
+    }
+
+    public static com.msp.test.mockwebhook.MockWebhookReceiver startMockWebhookReceiver()
+            throws java.io.IOException {
+        return com.msp.test.mockwebhook.MockWebhookReceiver.start();
+    }
+
+    public static com.msp.test.impactgraph.TestImpactGraphAnalyzer newTestImpactGraph() {
+        return new com.msp.test.impactgraph.TestImpactGraphAnalyzer();
+    }
+
+    public static com.msp.test.diskfull.ChaosDiskFullOutputStream newChaosDiskFullStream(
+            java.io.OutputStream out, long maxBytes) {
+        return new com.msp.test.diskfull.ChaosDiskFullOutputStream(out, maxBytes);
+    }
 }

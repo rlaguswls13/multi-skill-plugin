@@ -420,4 +420,27 @@ public final class CloudConfigKit {
     public static com.msp.cloud.checkpoint.BatchJobCheckpointStore newBatchJobCheckpointStore(Clock clock) {
         return new com.msp.cloud.checkpoint.BatchJobCheckpointStore(clock);
     }
+
+    // --- 46–50. Batch 10 Expansion ---
+    public static com.msp.cloud.cronelect.DistributedCronSlotElector newDistributedCronSlotElector() {
+        return new com.msp.cloud.cronelect.DistributedCronSlotElector();
+    }
+
+    public static com.msp.cloud.dualkey.DualKeySecretRotationManager newDualKeySecretRotation(String initialKey) {
+        return new com.msp.cloud.dualkey.DualKeySecretRotationManager(initialKey);
+    }
+
+    public static com.msp.cloud.buildinfo.BuildInfoGitMetadata buildInfo(
+            String appName, String version, String gitCommit, String gitBranch, String buildTimeIso) {
+        return new com.msp.cloud.buildinfo.BuildInfoGitMetadata(appName, version, gitCommit, gitBranch, buildTimeIso);
+    }
+
+    public static String renderStartupBanner(String appName, String version, String profile, String javaVersion) {
+        return com.msp.cloud.banner.StartupBannerRenderer.render(appName, version, profile, javaVersion);
+    }
+
+    public static com.msp.cloud.releasegate.ReleaseChecklistAuditor.AuditReport auditReleaseChecklist(
+            List<com.msp.cloud.releasegate.ReleaseChecklistAuditor.CheckItem> items) {
+        return com.msp.cloud.releasegate.ReleaseChecklistAuditor.evaluate(items);
+    }
 }

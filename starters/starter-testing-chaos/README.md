@@ -185,3 +185,10 @@ Built JAR artifacts are placed under `modules/<skill-name>/build/libs/<skill-nam
 - `skill-test-encoding-mojibake-prober`: `TestingChaosKit.probeEncodingMojibake(pipeline)` — 한글·이모지·다국어 UTF-8 깨짐(Mojibake) 회귀 코퍼스
 - `skill-test-security-payload-corpus`: `TestingChaosKit.verifySecurityPayloadsBlocked(...)` — SQLi/XSS/PathTraversal/SSRF/CRLF 방어 회귀 페이로드 코퍼스
 - `skill-test-regex-redos-benchmark`: `TestingChaosKit.probeRegexRedos(...)` — 스텝 예산 기반 결정론적 ReDoS 역추적 벤치마크 프로브
+
+## Batch 10 Expansion (Modules #46–#50 — 50 Modules Complete)
+- `skill-test-api-latency-cdf-plotter`: `TestingChaosKit.renderLatencyCdfAscii(samples, width)` — 지연시간 백분위 CDF 계산 및 ASCII 차트 렌더러
+- `skill-test-mock-oauth-jwks-server`: `TestingChaosKit.startMockJwksServer(json)` — 루프백 `127.0.0.1:0` OAuth JWKS 목 HTTP 서버
+- `skill-test-mock-webhook-receiver`: `TestingChaosKit.startMockWebhookReceiver()` — 루프백 `127.0.0.1:0` 웹훅 수신 캡처 목 서버
+- `skill-test-test-impact-graph-lite`: `TestingChaosKit.newTestImpactGraph()` — 변경 모듈 기반 전이적 영향 테스트 분석 그래프
+- `skill-test-chaos-disk-full-stream`: `TestingChaosKit.newChaosDiskFullStream(out, maxBytes)` — ENOSPC 디스크 풀 장애 주입 출력 스트림

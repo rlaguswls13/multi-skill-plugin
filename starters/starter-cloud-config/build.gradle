@@ -55,4 +55,10 @@ dependencies {
     api project(':modules:skill-cloud-region-failover-planner')
     api project(':modules:skill-cloud-cache-warmup-orchestrator')
     api project(':modules:skill-cloud-batch-job-checkpoint-store')
+    // Batch 10
+    api project(':modules:skill-cloud-distributed-cron-elector')
+    api project(':modules:skill-cloud-secret-rotation-dual-key')
+    api project(':modules:skill-cloud-build-info-git-metadata')
+    api project(':modules:skill-cloud-banner-startup-printer')
+    api project(':modules:skill-cloud-release-checklist-auditor')
 }
