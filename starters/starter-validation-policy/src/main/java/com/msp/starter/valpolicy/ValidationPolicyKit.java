@@ -452,4 +452,28 @@ public final class ValidationPolicyKit {
             String cronExpression, int minIntervalSeconds, boolean allowSecondsField) {
         return com.msp.val.cronguard.CronPolicySafetyGuard.evaluate(cronExpression, minIntervalSeconds, allowSecondsField);
     }
+
+    // --- 36–40. Batch 8 Expansion ---
+
+    public static com.msp.val.entitlement.QuotaPlanEntitlementEngine newQuotaEntitlementEngine() {
+        return new com.msp.val.entitlement.QuotaPlanEntitlementEngine();
+    }
+
+    public static com.msp.val.agegate.AgeGateJurisdictionEvaluator.AgeGateResult evaluateAgeGate(
+            java.time.LocalDate birthDate, java.time.LocalDate referenceDate, String countryCode) {
+        return com.msp.val.agegate.AgeGateJurisdictionEvaluator.evaluate(birthDate, referenceDate, countryCode);
+    }
+
+    public static com.msp.val.homoglyph.ProfanityHomoglyphShield newProfanityShield(java.util.Set<String> bannedTerms) {
+        return new com.msp.val.homoglyph.ProfanityHomoglyphShield(bannedTerms);
+    }
+
+    public static boolean isDisposableEmail(String emailOrDomain) {
+        return com.msp.val.disposablemail.DisposableEmailDomainGuard.withDefaults().isDisposable(emailOrDomain);
+    }
+
+    public static com.msp.val.pwdpattern.KeyboardPatternPasswordGuard.CheckResult checkKeyboardPasswordPattern(
+            String password, int minSequenceLen) {
+        return com.msp.val.pwdpattern.KeyboardPatternPasswordGuard.check(password, minSequenceLen);
+    }
 }

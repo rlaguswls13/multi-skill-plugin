@@ -415,4 +415,21 @@ class FintechLedgerKitTest {
         assertEquals(com.msp.fin.chargeback.ChargebackDisputeTracker.State.OPENED,
                 cb.open("dp-1", "o1", 5000, "10.4", now.plusSeconds(600)).state());
     }
+
+    @Test
+    void batch8FintechSkillsViaFacade() {
+        assertEquals(com.msp.fin.dunning.DunningRetryScheduler.NextAction.RETRY_SCHEDULED,
+                FintechLedgerKit.standardDunningScheduler().onPaymentFailed(0, Instant.EPOCH).action());
+
+        var tax = FintechLedgerKit.newTaxNexusResolver().addRule("KR", "*", "*", "0.10", "VAT")
+                .calculate(new BigDecimal("1000"), "KR", "*", "*", 0);
+        assertEquals(new BigDecimal("100"), tax.taxAmount());
+
+        assertTrue(FintechLedgerKit.validateKoreanCashReceipt("010-1234-5678").valid());
+
+        String corp12 = "110111000012";
+        String corp13 = corp12 + com.msp.fin.krcorpreg.KrCorporateRegNumberValidator.computeCheckDigit(corp12);
+        assertTrue(FintechLedgerKit.isValidKoreanCorpRegNumber(corp13));
+        assertEquals("일금 일백이십만원정", FintechLedgerKit.toKoreanCheckAmount(1_200_000L));
+    }
 }

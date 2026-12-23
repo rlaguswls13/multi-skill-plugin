@@ -507,4 +507,26 @@ public final class FintechLedgerKit {
     public static com.msp.fin.chargeback.ChargebackDisputeTracker newChargebackTracker(java.time.Clock clock) {
         return new com.msp.fin.chargeback.ChargebackDisputeTracker(clock);
     }
+
+    // --- 36–40. Batch 8 Expansion ---
+
+    public static com.msp.fin.dunning.DunningRetryScheduler standardDunningScheduler() {
+        return com.msp.fin.dunning.DunningRetryScheduler.standardSaas();
+    }
+
+    public static com.msp.fin.taxnexus.TaxNexusRateResolver newTaxNexusResolver() {
+        return new com.msp.fin.taxnexus.TaxNexusRateResolver();
+    }
+
+    public static com.msp.fin.krcashreceipt.KrCashReceiptValidator.ValidationResult validateKoreanCashReceipt(String raw) {
+        return com.msp.fin.krcashreceipt.KrCashReceiptValidator.validate(raw);
+    }
+
+    public static boolean isValidKoreanCorpRegNumber(String raw) {
+        return com.msp.fin.krcorpreg.KrCorporateRegNumberValidator.isValid(raw);
+    }
+
+    public static String toKoreanCheckAmount(long amountKrw) {
+        return com.msp.fin.krwordamt.KoreanCurrencyWordConverter.toFormalCheckText(amountKrw);
+    }
 }

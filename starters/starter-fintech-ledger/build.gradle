@@ -43,4 +43,10 @@ dependencies {
     api project(':modules:skill-fin-aml-velocity-rule-checker')
     api project(':modules:skill-fin-fraud-velocity-risk-scorer')
     api project(':modules:skill-fin-chargeback-dispute-tracker')
+    // Batch 8
+    api project(':modules:skill-fin-dunning-retry-scheduler')
+    api project(':modules:skill-fin-tax-nexus-rate-resolver')
+    api project(':modules:skill-fin-kr-cash-receipt-validator')
+    api project(':modules:skill-fin-kr-resident-corp-reg-check')
+    api project(':modules:skill-fin-currency-word-korean-check')
 }

@@ -213,3 +213,11 @@ Built JAR artifacts are placed under `modules/<skill-name>/build/libs/<skill-nam
 - `skill-fin-aml-velocity-rule-checker`: `FintechLedgerKit.evaluateAml(...)` — 자금세탁방지(AML) 분할송금·고액거래 규칙 탐지기
 - `skill-fin-fraud-velocity-risk-scorer`: `FintechLedgerKit.newFraudRiskScorer(window)` — IP·카드·디바이스 결제 이상거래(FDS) 리스크 스코어러
 - `skill-fin-chargeback-dispute-tracker`: `FintechLedgerKit.newChargebackTracker(clock)` — 차지백/분쟁 기한 관리 및 증빙 상태 머신
+
+
+## Batch 8 Expansion (Modules #36–#40)
+- `skill-fin-dunning-retry-scheduler`: `FintechLedgerKit.standardDunningScheduler()` — 결제 실패 구독 자동 재결제(Dunning) 스케줄러
+- `skill-fin-tax-nexus-rate-resolver`: `FintechLedgerKit.newTaxNexusResolver()` — 국가/주/품목별 부가세·판매세율 룰 해석기
+- `skill-fin-kr-cash-receipt-validator`: `FintechLedgerKit.validateKoreanCashReceipt(...)` — 한국 현금영수증 식별번호(휴대폰/사업자/카드) 검증기
+- `skill-fin-kr-resident-corp-reg-check`: `FintechLedgerKit.isValidKoreanCorpRegNumber(...)` — 한국 법인등록번호(13자리) 체크디지트 검증기
+- `skill-fin-currency-word-korean-check`: `FintechLedgerKit.toKoreanCheckAmount(...)` — 수표/계약서용 한글 금액 표기(`일금 일백이십만원정`) 변환기

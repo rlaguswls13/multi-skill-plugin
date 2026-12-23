@@ -236,3 +236,11 @@ Built JAR artifacts are placed under `modules/<skill-name>/build/libs/<skill-nam
 - `skill-val-schema-drift-field-detector`: `ValidationPolicyKit.detectSchemaDrift(schema, payload)` — 입력 페이로드 스키마 타입·필드 변화 자동 탐지기
 - `skill-val-enum-alias-lenient-parser`: `ValidationPolicyKit.newEnumAliasParser(enumType)` — 대소문자·별칭·코드 매핑 지원 관대한 Enum 파서
 - `skill-val-cron-policy-safety-guard`: `ValidationPolicyKit.evaluateCronSafety(...)` — 초당 실행·과도한 빈도 위험 크론 표현식 차단 정책 가드
+
+
+## Batch 8 Expansion (Modules #36–#40)
+- `skill-val-quota-plan-entitlement`: `ValidationPolicyKit.newQuotaEntitlementEngine()` — 구독 플랜별 기능(Entitlement)·사용량 한도 검증 엔진
+- `skill-val-age-gate-jurisdiction`: `ValidationPolicyKit.evaluateAgeGate(...)` — 국가별(COPPA/GDPR/한국) 미성년자/성인 연령 제한 판별기
+- `skill-val-profanity-homoglyph-shield`: `ValidationPolicyKit.newProfanityShield(...)` — 특수기호·유사문자 치환 비속어·스팸 차단기
+- `skill-val-disposable-email-domain`: `ValidationPolicyKit.isDisposableEmail(...)` — 일회용/임시 이메일 도메인 매칭 차단기
+- `skill-val-password-hibp-pattern-guard`: `ValidationPolicyKit.checkKeyboardPasswordPattern(...)` — 키보드 연속패턴(`qwerty`/`1234`)·반복문자 취약 비밀번호 차단기
