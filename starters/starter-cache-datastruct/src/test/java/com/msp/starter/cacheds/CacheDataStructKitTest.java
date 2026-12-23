@@ -504,4 +504,17 @@ class CacheDataStructKitTest {
         art.put("alpha", 1);
         assertEquals(1, art.get("alpha"));
     }
+
+    @Test
+    void testBatch10DataStructSkillsViaFacade() {
+        var bf = CacheDataStructKit.newBloomBlockSkipIndex(256, 3).indexBlock("b1", List.of("k1"));
+        assertTrue(bf.candidateBlocks("k1").contains("b1"));
+        int[] docs = {2, 10, 50};
+        assertArrayEquals(docs, CacheDataStructKit.decodeDeltaVarintPostings(CacheDataStructKit.encodeDeltaVarintPostings(docs)));
+        assertEquals(4, CacheDataStructKit.newByteSlabArena(16).allocate(4).length());
+        var interner = CacheDataStructKit.newBoundedStringInterner(4);
+        String s = new String("abc");
+        assertSame(interner.intern(s), interner.intern(new String("abc")));
+        assertEquals("ok", CacheDataStructKit.<String>newWildcardPathTrie().register("/a/*", "ok").match("/a/b").orElseThrow());
+    }
 }

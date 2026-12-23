@@ -55,4 +55,10 @@ dependencies {
     api project(':modules:skill-msg-retry-header-propagator')
     api project(':modules:skill-msg-envelope-hmac-integrity')
     api project(':modules:skill-msg-tenant-isolated-event-bus')
+    // Batch 10
+    api project(':modules:skill-msg-workflow-dsl-yaml-loader')
+    api project(':modules:skill-msg-job-queue-visibility-timeout')
+    api project(':modules:skill-msg-cron-event-trigger-bridge')
+    api project(':modules:skill-msg-event-replay-rate-controller')
+    api project(':modules:skill-msg-dead-letter-alert-summarizer')
 }

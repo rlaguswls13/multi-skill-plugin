@@ -416,4 +416,28 @@ public final class EventMessagingKit {
     public static <T> com.msp.msg.tenantbus.TenantIsolatedEventBus<T> newTenantIsolatedEventBus(long maxEventsPerTenant) {
         return new com.msp.msg.tenantbus.TenantIsolatedEventBus<>(maxEventsPerTenant);
     }
+
+    // --- 46–50. Batch 10 Expansion ---
+
+    public static com.msp.msg.wfyaml.WorkflowDslYamlLoader.WorkflowDef parseWorkflowYaml(String yaml) {
+        return com.msp.msg.wfyaml.WorkflowDslYamlLoader.parse(yaml);
+    }
+
+    public static <T> com.msp.msg.visqueue.VisibilityTimeoutJobQueue<T> newVisibilityTimeoutQueue(
+            java.time.Clock clock, Duration visibilityTimeout, int maxReceiveCount) {
+        return new com.msp.msg.visqueue.VisibilityTimeoutJobQueue<>(clock, visibilityTimeout, maxReceiveCount);
+    }
+
+    public static com.msp.msg.cronevt.CronEventTriggerBridge newCronEventTriggerBridge() {
+        return new com.msp.msg.cronevt.CronEventTriggerBridge();
+    }
+
+    public static com.msp.msg.replayrate.EventReplayRateController newReplayRateController(int maxEventsPerSecond) {
+        return new com.msp.msg.replayrate.EventReplayRateController(maxEventsPerSecond);
+    }
+
+    public static com.msp.msg.dlqsummary.DeadLetterAlertSummarizer.Summary summarizeDeadLetters(
+            List<com.msp.msg.dlqsummary.DeadLetterAlertSummarizer.DlqItem> items, int maxGroups) {
+        return com.msp.msg.dlqsummary.DeadLetterAlertSummarizer.summarize(items, maxGroups);
+    }
 }

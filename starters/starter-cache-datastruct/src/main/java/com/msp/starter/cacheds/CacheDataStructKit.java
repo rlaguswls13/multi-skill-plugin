@@ -438,4 +438,30 @@ public final class CacheDataStructKit {
     public static <V> com.msp.ds.art.AdaptiveRadixTree<V> newAdaptiveRadixTree() {
         return new com.msp.ds.art.AdaptiveRadixTree<>();
     }
+
+    // --- 46–50. Batch 10 Expansion ---
+
+    public static com.msp.ds.bloomskip.BloomBlockSkipIndex newBloomBlockSkipIndex(int bitsPerBlock, int numHashes) {
+        return new com.msp.ds.bloomskip.BloomBlockSkipIndex(bitsPerBlock, numHashes);
+    }
+
+    public static byte[] encodeDeltaVarintPostings(int[] sortedDocIds) {
+        return com.msp.ds.postings.CompressedPostingListEngine.encodeDeltaVarint(sortedDocIds);
+    }
+
+    public static int[] decodeDeltaVarintPostings(byte[] encoded) {
+        return com.msp.ds.postings.CompressedPostingListEngine.decodeDeltaVarint(encoded);
+    }
+
+    public static com.msp.ds.slabarena.ByteSlabArenaAllocator newByteSlabArena(int capacityBytes) {
+        return new com.msp.ds.slabarena.ByteSlabArenaAllocator(capacityBytes);
+    }
+
+    public static com.msp.ds.interner.BoundedStringInterner newBoundedStringInterner(int maxEntries) {
+        return new com.msp.ds.interner.BoundedStringInterner(maxEntries);
+    }
+
+    public static <V> com.msp.ds.pathtrie.WildcardPathTrieIndex<V> newWildcardPathTrie() {
+        return new com.msp.ds.pathtrie.WildcardPathTrieIndex<>();
+    }
 }
