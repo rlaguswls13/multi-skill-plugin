@@ -366,4 +366,30 @@ public final class CloudConfigKit {
     public static com.msp.cloud.spotint.SpotInterruptionHandler newSpotInterruptionHandler() {
         return new com.msp.cloud.spotint.SpotInterruptionHandler();
     }
+
+    // 36. Backup Manifest Catalog (Batch 8)
+    public static com.msp.cloud.backupcat.BackupManifestCatalog newBackupManifestCatalog() {
+        return new com.msp.cloud.backupcat.BackupManifestCatalog();
+    }
+
+    // 37. Migration Lock Coordinator (Batch 8)
+    public static com.msp.cloud.miglock.MigrationLockCoordinator newMigrationLockCoordinator(Clock clock) {
+        return new com.msp.cloud.miglock.MigrationLockCoordinator(clock);
+    }
+
+    // 38. Version Skew Detector (Batch 8)
+    public static com.msp.cloud.versionskew.VersionSkewDetector newVersionSkewDetector(
+            String minSupported, String recommended) {
+        return new com.msp.cloud.versionskew.VersionSkewDetector(minSupported, recommended);
+    }
+
+    // 39. Deprecation & Sunset Tracker (Batch 8)
+    public static com.msp.cloud.sunset.DeprecationSunsetTracker newDeprecationSunsetTracker(Clock clock) {
+        return new com.msp.cloud.sunset.DeprecationSunsetTracker(clock);
+    }
+
+    // 40. Webhook Event Catalog (Batch 8)
+    public static com.msp.cloud.webhookcat.WebhookEventCatalog newWebhookEventCatalog() {
+        return new com.msp.cloud.webhookcat.WebhookEventCatalog();
+    }
 }

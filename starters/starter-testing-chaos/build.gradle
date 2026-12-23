@@ -43,4 +43,10 @@ dependencies {
     api project(':modules:skill-test-temp-file-tree-builder')
     api project(':modules:skill-test-fixture-yaml-json-loader')
     api project(':modules:skill-test-golden-csv-comparator')
+    // Batch 8
+    api project(':modules:skill-test-shadow-traffic-comparator')
+    api project(':modules:skill-test-perf-regression-gate')
+    api project(':modules:skill-test-thread-leak-detector-rule')
+    api project(':modules:skill-test-resource-close-spy-guard')
+    api project(':modules:skill-test-retry-rule-verifier')
 }
