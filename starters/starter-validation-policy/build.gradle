@@ -43,4 +43,10 @@ dependencies {
     api project(':modules:skill-val-schema-drift-field-detector')
     api project(':modules:skill-val-enum-alias-lenient-parser')
     api project(':modules:skill-val-cron-policy-safety-guard')
+    // Batch 8
+    api project(':modules:skill-val-quota-plan-entitlement')
+    api project(':modules:skill-val-age-gate-jurisdiction')
+    api project(':modules:skill-val-profanity-homoglyph-shield')
+    api project(':modules:skill-val-disposable-email-domain')
+    api project(':modules:skill-val-password-hibp-pattern-guard')
 }

@@ -505,4 +505,17 @@ class ValidationPolicyKitTest {
         assertFalse(ValidationPolicyKit.evaluateCronSafety("* * * * * *", 60, true).allowed());
         assertTrue(ValidationPolicyKit.evaluateCronSafety("*/5 * * * *", 300, false).allowed());
     }
+
+    @Test
+    void batch8ValidationSkillsViaFacade() {
+        var ent = ValidationPolicyKit.newQuotaEntitlementEngine().registerPlan(
+                new com.msp.val.entitlement.QuotaPlanEntitlementEngine.PlanSpec("PRO", java.util.Set.of("sso"), Map.of("api", 100L)));
+        assertTrue(ent.hasFeature("PRO", "sso"));
+        assertTrue(ent.checkQuota("PRO", "api", 50, 10).allowed());
+
+        assertTrue(ValidationPolicyKit.evaluateAgeGate(LocalDate.of(2000, 1, 1), LocalDate.of(2026, 1, 1), "KR").isAdult());
+        assertTrue(ValidationPolicyKit.newProfanityShield(java.util.Set.of("spam")).containsBlockedTerm("$p@m"));
+        assertTrue(ValidationPolicyKit.isDisposableEmail("u@mailinator.com"));
+        assertFalse(ValidationPolicyKit.checkKeyboardPasswordPattern("myQwerty!", 4).safe());
+    }
 }
