@@ -498,4 +498,24 @@ class ObservabilityDiagKitTest {
         assertTrue(probe.runOne(new com.msp.obs.synthprobe.SyntheticHttpProbeRunner.ProbeSpec(
                 "h", "https://x", 200, "OK", java.time.Duration.ofMillis(100))).healthy());
     }
+
+    @Test
+    void batch8ObservabilitySkillsThroughFacade() {
+        var cid = ObservabilityDiagKit.newCorrelationIdGenerator("req").generate();
+        assertTrue(cid.startsWith("req-"));
+
+        var cost = ObservabilityDiagKit.newCostAttribution();
+        cost.record("t1", "search", 500, 1.5);
+        assertEquals(1.5, cost.totalCostForTenant("t1"), 1e-9);
+
+        assertTrue(ObservabilityDiagKit.annotateSqlCommenter("SELECT 1", Map.of("service", "api")).contains("service='api'"));
+
+        var tel = ObservabilityDiagKit.newFeatureUsageTelemetry();
+        tel.recordUsage("pdf", "u1");
+        assertEquals(1L, tel.statsOf("pdf").uniqueUsers());
+
+        var gate = ObservabilityDiagKit.newErrorBudgetPolicyGate(0.999, 0.2, 0.05, 14.4);
+        assertEquals(com.msp.obs.budgetgate.ErrorBudgetPolicyGate.Decision.ALLOW,
+                gate.evaluate(10_000, 1, 0.5).decision());
+    }
 }

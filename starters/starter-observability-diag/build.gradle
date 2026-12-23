@@ -44,4 +44,10 @@ dependencies {
     api project(':modules:skill-obs-canary-metric-comparator')
     api project(':modules:skill-obs-sla-uptime-downtime-ledger')
     api project(':modules:skill-obs-synthetic-http-probe-runner')
+    // Batch 8
+    api project(':modules:skill-obs-correlation-id-generator')
+    api project(':modules:skill-obs-baggage-cost-attribution')
+    api project(':modules:skill-obs-sql-query-tag-commenter')
+    api project(':modules:skill-obs-feature-usage-telemetry')
+    api project(':modules:skill-obs-error-budget-policy-gate')
 }

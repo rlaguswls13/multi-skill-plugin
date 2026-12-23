@@ -218,3 +218,11 @@ Built JAR artifacts are placed under `modules/<skill-name>/build/libs/<skill-nam
 - `skill-fmt-asciidoc-header-toc-parser`: `DataFormatDiffKit.parseAsciiDoc(adoc)` — AsciiDoc 헤더·섹션 트리·코드블록 추출기
 - `skill-fmt-rst-directive-parser-lite`: `DataFormatDiffKit.parseRst(rst)` — reStructuredText 섹션·지시어 경량 파서
 - `skill-fmt-unified-diff-patch-applier`: `DataFormatDiffKit.applyUnifiedDiff(orig, diff)` — GNU Unified Diff 파싱·검증·적용 엔진
+
+
+## Batch 8 Expansion (Modules #36–#40)
+- `skill-fmt-structured-map-diff-report`: `DataFormatDiffKit.diffStructuredMaps(...)` — 중첩 Map Added/Removed/Changed 경로 리포터
+- `skill-fmt-list-lcs-reorder-diff`: `DataFormatDiffKit.diffListById(...)` — ID 기반 리스트 추가/삭제/수정/이동(Reorder) Diff 엔진
+- `skill-fmt-table-row-key-diff-engine`: `DataFormatDiffKit.diffTableRows(...)` — PK 기준 테이블/CSV 행 단위 Diff 비교기
+- `skill-fmt-fixed-width-cobol-copybook`: `DataFormatDiffKit.newFixedWidthCodec(...)` — 고정폭 전문(은행/카드/COBOL) 파서·포맷터
+- `skill-fmt-edi-x12-edifact-tokenizer`: `DataFormatDiffKit.tokenizeEdi(...)` — EDI X12 / EDIFACT 세그먼트·엘리먼트 토크나이저
