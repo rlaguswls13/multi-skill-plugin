@@ -379,4 +379,27 @@ public final class ObservabilityDiagKit {
             double sloTarget, double warnRemaining, double freezeRemaining, double maxBurnRate) {
         return new com.msp.obs.budgetgate.ErrorBudgetPolicyGate(sloTarget, warnRemaining, freezeRemaining, maxBurnRate);
     }
+
+    // 41–45. Batch 9 Expansion
+    public static byte[] createDiagnosticZipBundle(Map<String, String> config, Map<String, String> extraFiles) {
+        return com.msp.obs.diagzip.DiagnosticBundleZipper.createBundle(config, extraFiles);
+    }
+
+    public static com.msp.obs.deadman.HeartbeatDeadmanSwitch newDeadmanSwitch(java.time.Clock clock) {
+        return new com.msp.obs.deadman.HeartbeatDeadmanSwitch(clock);
+    }
+
+    public static com.msp.obs.queuelag.QueueLagConsumerMonitor newQueueLagMonitor() {
+        return new com.msp.obs.queuelag.QueueLagConsumerMonitor();
+    }
+
+    public static com.msp.obs.cachestats.CacheHitMissAnalyzer newCacheHitMissAnalyzer() {
+        return new com.msp.obs.cachestats.CacheHitMissAnalyzer();
+    }
+
+    public static com.msp.obs.dnsdrift.DnsLatencyDriftMonitor newDnsDriftMonitor(
+            com.msp.obs.dnsdrift.DnsLatencyDriftMonitor.DnsResolver resolver,
+            java.util.function.LongSupplier nanoClock) {
+        return new com.msp.obs.dnsdrift.DnsLatencyDriftMonitor(resolver, nanoClock);
+    }
 }

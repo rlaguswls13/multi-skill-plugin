@@ -518,4 +518,25 @@ class ObservabilityDiagKitTest {
         assertEquals(com.msp.obs.budgetgate.ErrorBudgetPolicyGate.Decision.ALLOW,
                 gate.evaluate(10_000, 1, 0.5).decision());
     }
+
+    @Test
+    void batch9ObservabilitySkillsThroughFacade() {
+        byte[] zip = ObservabilityDiagKit.createDiagnosticZipBundle(Map.of("app.key", "secret"), Map.of());
+        assertTrue(com.msp.obs.diagzip.DiagnosticBundleZipper.listEntries(zip).contains("threads.txt"));
+
+        var sw = ObservabilityDiagKit.newDeadmanSwitch(java.time.Clock.systemUTC());
+        sw.register("job1", java.time.Duration.ofMinutes(5));
+        assertTrue(sw.overdueJobs().isEmpty());
+
+        var lag = ObservabilityDiagKit.newQueueLagMonitor();
+        lag.updateOffsets(0, 100, 80);
+        assertEquals(20L, lag.totalLag());
+
+        var cache = ObservabilityDiagKit.newCacheHitMissAnalyzer();
+        cache.recordHit("k");
+        assertEquals(1.0, cache.hitRatio(), 1e-6);
+
+        var dns = ObservabilityDiagKit.newDnsDriftMonitor(h -> java.util.Set.of("1.2.3.4"), () -> 100L);
+        assertFalse(dns.probe("api.test").drifted());
+    }
 }
