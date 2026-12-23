@@ -55,4 +55,10 @@ dependencies {
     api project(':modules:skill-test-encoding-mojibake-prober')
     api project(':modules:skill-test-security-payload-corpus')
     api project(':modules:skill-test-regex-redos-benchmark')
+    // Batch 10
+    api project(':modules:skill-test-api-latency-cdf-plotter')
+    api project(':modules:skill-test-mock-oauth-jwks-server')
+    api project(':modules:skill-test-mock-webhook-receiver')
+    api project(':modules:skill-test-test-impact-graph-lite')
+    api project(':modules:skill-test-chaos-disk-full-stream')
 }

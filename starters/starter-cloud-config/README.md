@@ -200,3 +200,10 @@ Built JAR artifacts are placed under `modules/<skill-name>/build/libs/<skill-nam
 - `skill-cloud-region-failover-planner`: `CloudConfigKit.evaluateRegionFailover(...)` — 헬스 스코어·RPO 기반 Primary↔DR 자동 리전 페일오버 판정기
 - `skill-cloud-cache-warmup-orchestrator`: `CloudConfigKit.newCacheWarmupOrchestrator(ratio)` — 기동 시 핫키 병렬 캐시 워밍업 및 Readiness 게이트
 - `skill-cloud-batch-job-checkpoint-store`: `CloudConfigKit.newBatchJobCheckpointStore(clock)` — 재시작 가능한 배치 작업 단조 증가 오프셋 체크포인트 저장소
+
+## Batch 10 Expansion (Modules #46–#50 — 50 Modules Complete)
+- `skill-cloud-distributed-cron-elector`: `CloudConfigKit.newDistributedCronSlotElector()` — 슬롯당 단일 노드 실행 분산 크론 선출기
+- `skill-cloud-secret-rotation-dual-key`: `CloudConfigKit.newDualKeySecretRotation(key)` — 무중단 이중 키 시크릿 로테이션(상수시간 비교) 매니저
+- `skill-cloud-build-info-git-metadata`: `CloudConfigKit.buildInfo(...)` — 불변 빌드/Git 릴리스 메타데이터 Properties 코덱
+- `skill-cloud-banner-startup-printer`: `CloudConfigKit.renderStartupBanner(...)` — 프레임 ASCII 기동 배너 렌더러
+- `skill-cloud-release-checklist-auditor`: `CloudConfigKit.auditReleaseChecklist(items)` — Go/No-Go 릴리스 체크리스트 자동 판정기

@@ -398,6 +398,22 @@ class TestingChaosKitTest {
         assertTrue(TestingChaosKit.probeRegexRedos("(a+a+)+b", "a", 25, "!", 2_000L).vulnerable());
     }
 
+    @Test
+    void batch10TestingSkillsThroughFacade() throws Exception {
+        assertTrue(TestingChaosKit.renderLatencyCdfAscii(new double[]{1, 2, 3}, 10).contains("P050"));
+        try (var jwks = TestingChaosKit.startMockJwksServer("{\"keys\":[]}");
+             var wh = TestingChaosKit.startMockWebhookReceiver()) {
+            assertTrue(jwks.port() > 0);
+            assertTrue(wh.requests().isEmpty());
+        }
+        var g = TestingChaosKit.newTestImpactGraph().addDependency("T1", "A").markTest("T1");
+        assertEquals(java.util.Set.of("T1"), g.impactedTests(java.util.Set.of("A")));
+        try (var ds = TestingChaosKit.newChaosDiskFullStream(new java.io.ByteArrayOutputStream(), 1)) {
+            ds.write(1);
+            assertThrows(java.io.IOException.class, () -> ds.write(2));
+        }
+    }
+
     private static boolean runSafely(ChaosMonkey monkey) {
         try {
             monkey.maybeFault();

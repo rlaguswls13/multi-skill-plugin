@@ -432,4 +432,20 @@ class CloudConfigKitTest {
         assertTrue(cp.advanceIfGreater("job1", 500L, "tok"));
         assertEquals(500L, cp.load("job1").orElseThrow().offset());
     }
+
+    @Test
+    void batch10CloudSkillsViaFacade() {
+        var el = CloudConfigKit.newDistributedCronSlotElector();
+        assertTrue(el.tryClaim("j", 1L, "n1"));
+        assertFalse(el.tryClaim("j", 1L, "n2"));
+
+        var dk = CloudConfigKit.newDualKeySecretRotation("k1");
+        dk.rotate("k2");
+        assertTrue(dk.verify("k1") && dk.verify("k2"));
+
+        assertEquals("abcdef1", CloudConfigKit.buildInfo("a", "1", "abcdef1234", "main", "").shortCommit());
+        assertTrue(CloudConfigKit.renderStartupBanner("a", "1.0", "prod", "21").contains("prod"));
+        assertTrue(CloudConfigKit.auditReleaseChecklist(List.of(
+                new com.msp.cloud.releasegate.ReleaseChecklistAuditor.CheckItem("ci", true, true, ""))).goForRelease());
+    }
 }
