@@ -207,3 +207,10 @@ Built JAR artifacts are located at `modules/<skill-name>/build/libs/<skill-name>
 - `skill-dsl-github-actions-yaml-linter`: `DslTemplateKit.lintGitHubActions(yaml)` — GitHub Actions SHA 피닝·권한·스크립트 인젝션·타임아웃 린터
 - `skill-dsl-nginx-conf-block-parser`: `DslTemplateKit.parseNginxConf(conf)` — Nginx `server`/`location` 중첩 블록 AST 파서 및 문법 검증기
 - `skill-dsl-crontab-file-parser-linter`: `DslTemplateKit.lintCrontab(text)` — 시스템 Crontab 환경변수·매크로·5필드 스케줄 일괄 파서/린터
+
+## Batch 9 Expansion (Modules #41–#45)
+- `skill-dsl-hosts-file-parser-editor`: `DslTemplateKit.parseHostsFile(text)` — `/etc/hosts` 주석 보존 안전 파서·편집기
+- `skill-dsl-ssh-config-host-resolver`: `DslTemplateKit.parseSshConfig(text)` — `~/.ssh/config` `Host` 와일드카드 매칭 및 옵션 해석기
+- `skill-dsl-semver-changelog-parser`: `DslTemplateKit.parseChangelog(md)` — Keep a Changelog 마크다운 파서·릴리스 노트 추출기
+- `skill-dsl-git-diff-stat-analyzer`: `DslTemplateKit.analyzeGitDiffStat(diff)` — `git diff` 파일별 추가/삭제/Churn 통계 분석기
+- `skill-dsl-makefile-target-parser`: `DslTemplateKit.parseMakefile(text)` — Makefile 타겟·의존성·`.PHONY` 규칙 추출 파서

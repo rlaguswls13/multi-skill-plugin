@@ -229,3 +229,10 @@ Built JAR artifacts are placed under `modules/<skill-name>/build/libs/<skill-nam
 - `skill-math-bigdecimal-transcendental`: `GraphMathKit.bigDecimalExp(x, mc)` — 임의 정밀도 `BigDecimal` 초월함수(`sqrt`/`exp`/`ln`/`pow`)
 - `skill-math-complex-number-algebra`: `GraphMathKit.complex(re, im)` — 불변 복소수 사칙연산·극좌표·오일러 공식 대수 엔진
 - `skill-math-quaternion-3d-rotation`: `GraphMathKit.quaternionFromAxisAngle(ax, ay, az, rad)` — 3D 회전·SLERP 보간 쿼터니언 수학 모듈
+
+## Batch 9 Expansion (Modules #41–#45)
+- `skill-math-convex-hull-andrew-2d`: `GraphMathKit.convexHull2d(points)` — Andrew's Monotone Chain O(N log N) 2D 볼록 껍질
+- `skill-math-polygon-area-centroid`: `GraphMathKit.polygonArea(vertices)` — 단순 다각형 Shoelace 면적·무게중심·내부 판정기
+- `skill-math-line-segment-intersection`: `GraphMathKit.segmentIntersection(a, b)` — 2D 선분 교차 여부 및 정확 교점 좌표 솔버
+- `skill-math-voronoi-nearest-region-2d`: `GraphMathKit.newVoronoi2d(sites)` — 2D 보로노이 최근접 영역 조회·수직이등분선 유틸
+- `skill-math-prime-miller-rabin-sieve`: `GraphMathKit.isPrime64(n)` / `sievePrimesUpTo(limit)` — 에라토스테네스 체 + 64비트 결정론적 Miller-Rabin 소수 판정기

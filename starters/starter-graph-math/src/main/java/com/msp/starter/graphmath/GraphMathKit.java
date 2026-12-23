@@ -457,4 +457,33 @@ public final class GraphMathKit {
             double ax, double ay, double az, double angleRad) {
         return com.msp.math.quaternion.Quaternion.fromAxisAngle(ax, ay, az, angleRad);
     }
+
+    // 41–45. Batch 9 Expansion
+    public static List<com.msp.math.convexhull.ConvexHullAndrew2D.Point2D> convexHull2d(
+            List<com.msp.math.convexhull.ConvexHullAndrew2D.Point2D> points) {
+        return com.msp.math.convexhull.ConvexHullAndrew2D.computeHull(points);
+    }
+
+    public static double polygonArea(List<com.msp.math.polygon2d.PolygonAreaCentroid.Point2D> vertices) {
+        return com.msp.math.polygon2d.PolygonAreaCentroid.area(vertices);
+    }
+
+    public static java.util.Optional<com.msp.math.seginter.LineSegmentIntersection.Point2D> segmentIntersection(
+            com.msp.math.seginter.LineSegmentIntersection.Segment2D a,
+            com.msp.math.seginter.LineSegmentIntersection.Segment2D b) {
+        return com.msp.math.seginter.LineSegmentIntersection.intersectionPoint(a, b);
+    }
+
+    public static com.msp.math.voronoi2d.VoronoiNearestRegion2D newVoronoi2d(
+            List<com.msp.math.voronoi2d.VoronoiNearestRegion2D.Site> sites) {
+        return new com.msp.math.voronoi2d.VoronoiNearestRegion2D(sites);
+    }
+
+    public static boolean isPrime64(long n) {
+        return com.msp.math.primes.PrimeMillerRabinSieve.isPrime(n);
+    }
+
+    public static List<Integer> sievePrimesUpTo(int limit) {
+        return com.msp.math.primes.PrimeMillerRabinSieve.primesUpTo(limit);
+    }
 }

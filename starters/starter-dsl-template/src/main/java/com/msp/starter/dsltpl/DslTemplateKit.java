@@ -415,4 +415,25 @@ public final class DslTemplateKit {
     public static com.msp.dsl.crontablint.CrontabFileParserLinter.ParseResult lintCrontab(String crontabText) {
         return com.msp.dsl.crontablint.CrontabFileParserLinter.parseAndLint(crontabText);
     }
+
+    // ==================== 41–45. Batch 9 Expansion ====================
+    public static com.msp.dsl.hostsfile.HostsFileParserEditor parseHostsFile(String content) {
+        return com.msp.dsl.hostsfile.HostsFileParserEditor.parse(content);
+    }
+
+    public static com.msp.dsl.sshconfig.SshConfigHostResolver parseSshConfig(String sshConfig) {
+        return com.msp.dsl.sshconfig.SshConfigHostResolver.parse(sshConfig);
+    }
+
+    public static List<com.msp.dsl.changelog.SemverChangelogParser.ReleaseSection> parseChangelog(String markdown) {
+        return com.msp.dsl.changelog.SemverChangelogParser.parse(markdown);
+    }
+
+    public static com.msp.dsl.gitdiffstat.GitDiffStatAnalyzer.DiffSummary analyzeGitDiffStat(String diffOutput) {
+        return com.msp.dsl.gitdiffstat.GitDiffStatAnalyzer.analyze(diffOutput);
+    }
+
+    public static com.msp.dsl.makefile.MakefileTargetParser.ParsedMakefile parseMakefile(String content) {
+        return com.msp.dsl.makefile.MakefileTargetParser.parse(content);
+    }
 }

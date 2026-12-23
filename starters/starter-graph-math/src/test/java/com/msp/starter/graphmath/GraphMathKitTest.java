@@ -455,4 +455,38 @@ class GraphMathKitTest {
         var q = GraphMathKit.quaternionFromAxisAngle(0, 0, 1, Math.PI / 2.0);
         assertArrayEquals(new double[]{0.0, 1.0, 0.0}, q.rotateVector(1, 0, 0), 1e-12);
     }
+
+    @Test
+    void batch9GeometryAndPrimesViaFacade() {
+        var hull = GraphMathKit.convexHull2d(List.of(
+                new com.msp.math.convexhull.ConvexHullAndrew2D.Point2D(0, 0),
+                new com.msp.math.convexhull.ConvexHullAndrew2D.Point2D(4, 0),
+                new com.msp.math.convexhull.ConvexHullAndrew2D.Point2D(2, 2),
+                new com.msp.math.convexhull.ConvexHullAndrew2D.Point2D(4, 4),
+                new com.msp.math.convexhull.ConvexHullAndrew2D.Point2D(0, 4)));
+        assertEquals(4, hull.size());
+
+        assertEquals(10.0, GraphMathKit.polygonArea(List.of(
+                new com.msp.math.polygon2d.PolygonAreaCentroid.Point2D(0, 0),
+                new com.msp.math.polygon2d.PolygonAreaCentroid.Point2D(5, 0),
+                new com.msp.math.polygon2d.PolygonAreaCentroid.Point2D(5, 2),
+                new com.msp.math.polygon2d.PolygonAreaCentroid.Point2D(0, 2))), 1e-9);
+
+        var inter = GraphMathKit.segmentIntersection(
+                new com.msp.math.seginter.LineSegmentIntersection.Segment2D(
+                        new com.msp.math.seginter.LineSegmentIntersection.Point2D(0, 0),
+                        new com.msp.math.seginter.LineSegmentIntersection.Point2D(2, 2)),
+                new com.msp.math.seginter.LineSegmentIntersection.Segment2D(
+                        new com.msp.math.seginter.LineSegmentIntersection.Point2D(0, 2),
+                        new com.msp.math.seginter.LineSegmentIntersection.Point2D(2, 0)));
+        assertEquals(1.0, inter.orElseThrow().x(), 1e-9);
+
+        var vor = GraphMathKit.newVoronoi2d(List.of(
+                new com.msp.math.voronoi2d.VoronoiNearestRegion2D.Site("A", 0, 0),
+                new com.msp.math.voronoi2d.VoronoiNearestRegion2D.Site("B", 10, 0)));
+        assertEquals("A", vor.nearestSite(1, 0).id());
+
+        assertTrue(GraphMathKit.isPrime64(2_147_483_647L));
+        assertEquals(4, GraphMathKit.sievePrimesUpTo(10).size());
+    }
 }

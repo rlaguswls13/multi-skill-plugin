@@ -49,4 +49,10 @@ dependencies {
     api project(':modules:skill-dsl-github-actions-yaml-linter')
     api project(':modules:skill-dsl-nginx-conf-block-parser')
     api project(':modules:skill-dsl-crontab-file-parser-linter')
+    // Batch 9
+    api project(':modules:skill-dsl-hosts-file-parser-editor')
+    api project(':modules:skill-dsl-ssh-config-host-resolver')
+    api project(':modules:skill-dsl-semver-changelog-parser')
+    api project(':modules:skill-dsl-git-diff-stat-analyzer')
+    api project(':modules:skill-dsl-makefile-target-parser')
 }
