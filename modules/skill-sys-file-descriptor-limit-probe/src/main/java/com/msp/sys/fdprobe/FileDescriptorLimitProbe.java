@@ -38,11 +38,13 @@ public final class FileDescriptorLimitProbe {
 
     private static long invokeLongGetter(Object target, String methodName) {
         try {
-            var method = target.getClass().getMethod(methodName);
-            method.setAccessible(true);
-            Object val = method.invoke(target);
+            Class<?> unixMxBean = Class.forName("com.sun.management.UnixOperatingSystemMXBean");
+            if (!unixMxBean.isInstance(target)) {
+                return -1L;
+            }
+            Object val = unixMxBean.getMethod(methodName).invoke(target);
             return val instanceof Number n ? n.longValue() : -1L;
-        } catch (ReflectiveOperationException e) {
+        } catch (ReflectiveOperationException | RuntimeException e) {
             return -1L;
         }
     }
