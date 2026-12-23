@@ -224,3 +224,11 @@ Built JAR artifacts are placed under `modules/<skill-name>/build/libs/<skill-nam
 - `skill-time-market-trading-hours-krx`: `CronSchedulingKit.marketSession(...)` — KRX/NYSE 주식시장 개장·폐장·동시호가 시간 판별기
 - `skill-time-sunrise-sunset-solar-calc`: `CronSchedulingKit.solarTimes(lat, lon, date)` — 위경도·날짜 기반 일출·일몰·남중 시각 계산기
 - `skill-time-moon-phase-calculator`: `CronSchedulingKit.moonPhase(date)` — 날짜 기반 월령·조도·달의 위상 계산기
+
+
+## Batch 8 Expansion (Modules #36–#40)
+- `skill-time-timezone-abbreviation-map`: `CronSchedulingKit.resolveTimezoneAbbreviation(...)` — KST/EST/PST/CST/IST 모호성 해소 타임존 약어 매퍼
+- `skill-time-dst-transition-auditor`: `CronSchedulingKit.auditDstTransitions(...)` — 연도/타임존별 서머타임 전환 시각 목록 추출기
+- `skill-time-fuzzy-date-parser-multi`: `CronSchedulingKit.parseFuzzyDate(...)` — 비정형 날짜 문자열(`2026.11.19`, `Nov 19th, 2026`, 한글) 다중 파서
+- `skill-time-relative-expression-parser`: `CronSchedulingKit.resolveRelativeDate(...)` — 상대 날짜 표현(`next monday`, `-7d`, `end of month`) 해석기
+- `skill-time-stopwatch-lap-percentile`: `CronSchedulingKit.newLapStopwatch(...)` — 구간별 랩타임 및 P50/P95/P99 통계 스톱워치

@@ -144,13 +144,18 @@ class PriorityWorkQueueTest {
     void testWorkerPoolPauseResume() throws Exception {
         PriorityWorkQueue<String> queue = new PriorityWorkQueue<>();
         List<String> processed = Collections.synchronizedList(new ArrayList<>());
+        CountDownLatch processedLatch = new CountDownLatch(1);
 
-        try (WorkerPool<String> pool = WorkerPool.builder(queue, processed::add)
+        try (WorkerPool<String> pool = WorkerPool.builder(queue, (String item) -> {
+                    processed.add(item);
+                    processedLatch.countDown();
+                })
                 .workers(2)
                 .build()) {
 
-            pool.start();
+            // Pause before starting workers so no worker is already blocked inside queue.poll()
             pool.pause();
+            pool.start();
             assertTrue(pool.isPaused());
 
             queue.submit("Paused-Item");
@@ -159,7 +164,7 @@ class PriorityWorkQueueTest {
 
             pool.resume();
             assertFalse(pool.isPaused());
-            Thread.sleep(150);
+            assertTrue(processedLatch.await(3, TimeUnit.SECONDS), "Item should be processed after resume");
             assertEquals(1, processed.size());
             assertEquals("Paused-Item", processed.get(0));
         }

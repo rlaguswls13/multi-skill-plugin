@@ -416,4 +416,20 @@ class CronSchedulingKitTest {
         assertTrue(CronSchedulingKit.solarTimes(37.5665, 126.9780, LocalDate.of(2026, 6, 21)).dayLength().toHours() >= 14);
         assertNotNull(CronSchedulingKit.moonPhase(LocalDate.of(2026, 6, 21)).phase());
     }
+
+    @Test
+    void batch8TimeSkillsThroughFacade() {
+        assertEquals(java.util.Optional.of(java.time.ZoneId.of("Asia/Shanghai")),
+                CronSchedulingKit.resolveTimezoneAbbreviation("CST", "Asia"));
+        assertEquals(2, CronSchedulingKit.auditDstTransitions(java.time.ZoneId.of("America/New_York"), 2026).size());
+        assertEquals(LocalDate.of(2026, 11, 19), CronSchedulingKit.parseFuzzyDate("Nov 19th, 2026"));
+        assertEquals(LocalDate.of(2026, 12, 31),
+                CronSchedulingKit.resolveRelativeDate("end of month", LocalDate.of(2026, 12, 23)));
+
+        var clk = new java.util.concurrent.atomic.AtomicLong(0L);
+        var sw = CronSchedulingKit.newLapStopwatch(clk::get);
+        clk.addAndGet(1_000L);
+        sw.lap("a");
+        assertEquals(1_000L, sw.summary().p50Nanos());
+    }
 }

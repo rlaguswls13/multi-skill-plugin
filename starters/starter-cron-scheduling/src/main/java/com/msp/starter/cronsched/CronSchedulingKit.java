@@ -548,4 +548,26 @@ public final class CronSchedulingKit {
     public static com.msp.time.moon.MoonPhaseCalculator.LunarInfo moonPhase(LocalDate utcDate) {
         return com.msp.time.moon.MoonPhaseCalculator.calculate(utcDate);
     }
+
+    // --- 36–40. Batch 8 Expansion ---
+
+    public static Optional<ZoneId> resolveTimezoneAbbreviation(String abbreviation, String regionHint) {
+        return com.msp.time.tzabbr.TimezoneAbbreviationMap.resolve(abbreviation, regionHint);
+    }
+
+    public static List<com.msp.time.dstaudit.DstTransitionAuditor.TransitionEvent> auditDstTransitions(ZoneId zoneId, int year) {
+        return com.msp.time.dstaudit.DstTransitionAuditor.auditYear(zoneId, year);
+    }
+
+    public static LocalDate parseFuzzyDate(String raw) {
+        return com.msp.time.fuzzydate.FuzzyDateParserMulti.parse(raw);
+    }
+
+    public static LocalDate resolveRelativeDate(String expression, LocalDate baseDate) {
+        return com.msp.time.relexpr.RelativeDateExpressionParser.resolve(expression, baseDate);
+    }
+
+    public static com.msp.time.laptimer.StopwatchLapPercentile newLapStopwatch(java.util.function.LongSupplier nanoClock) {
+        return new com.msp.time.laptimer.StopwatchLapPercentile(nanoClock);
+    }
 }

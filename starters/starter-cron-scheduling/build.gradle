@@ -44,4 +44,10 @@ dependencies {
     api project(':modules:skill-time-market-trading-hours-krx')
     api project(':modules:skill-time-sunrise-sunset-solar-calc')
     api project(':modules:skill-time-moon-phase-calculator')
+    // Batch 8
+    api project(':modules:skill-time-timezone-abbreviation-map')
+    api project(':modules:skill-time-dst-transition-auditor')
+    api project(':modules:skill-time-fuzzy-date-parser-multi')
+    api project(':modules:skill-time-relative-expression-parser')
+    api project(':modules:skill-time-stopwatch-lap-percentile')
 }
