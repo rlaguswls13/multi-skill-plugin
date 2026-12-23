@@ -49,4 +49,10 @@ dependencies {
     api project(':modules:skill-cloud-version-skew-detector')
     api project(':modules:skill-cloud-deprecation-sunset-tracker')
     api project(':modules:skill-cloud-webhook-event-catalog')
+    // Batch 9
+    api project(':modules:skill-cloud-audit-export-compliance')
+    api project(':modules:skill-cloud-ip-allowlist-sync-store')
+    api project(':modules:skill-cloud-region-failover-planner')
+    api project(':modules:skill-cloud-cache-warmup-orchestrator')
+    api project(':modules:skill-cloud-batch-job-checkpoint-store')
 }

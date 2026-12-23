@@ -383,6 +383,21 @@ class TestingChaosKitTest {
         assertEquals("done", stub.get());
     }
 
+    @Test
+    void batch9TestingSkillsThroughFacade() {
+        var sim = TestingChaosKit.newCircuitStateSimulator(
+                java.time.Clock.systemUTC(), 1, java.time.Duration.ofSeconds(10), 1);
+        sim.recordFailure();
+        assertEquals(com.msp.test.circuitsim.CircuitStateSimulator.State.OPEN, sim.state());
+
+        assertEquals(3, TestingChaosKit.probeRateLimitBurst(ts -> true, 0L, 3).allowed());
+        assertTrue(TestingChaosKit.probeEncodingMojibake(s -> s).allPassed());
+        assertTrue(TestingChaosKit.verifySecurityPayloadsBlocked(
+                com.msp.test.secpayload.SecurityPayloadCorpus.Category.CRLF,
+                s -> s.contains("\n")).allBlocked());
+        assertTrue(TestingChaosKit.probeRegexRedos("(a+a+)+b", "a", 25, "!", 2_000L).vulnerable());
+    }
+
     private static boolean runSafely(ChaosMonkey monkey) {
         try {
             monkey.maybeFault();
