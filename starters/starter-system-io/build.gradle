@@ -53,4 +53,10 @@ dependencies {
     api project(':modules:skill-sys-binary-file-patch-bsdiff')
     api project(':modules:skill-sys-checksum-manifest-sha256sum')
     api project(':modules:skill-sys-sparse-file-zero-puncher')
+    // Batch 9
+    api project(':modules:skill-sys-file-descriptor-limit-probe')
+    api project(':modules:skill-sys-network-interface-inventory')
+    api project(':modules:skill-sys-shutdown-hook-ordered-runner')
+    api project(':modules:skill-sys-signal-safe-reload-trigger')
+    api project(':modules:skill-sys-daemon-heartbeat-file-touch')
 }
