@@ -38,6 +38,8 @@ class AsyncBatcherTest {
             }
 
             assertTrue(latch.await(2, TimeUnit.SECONDS), "Two batches should have triggered by size");
+            // Wait for worker thread to finish post-consumer metric updates (totalItemsProcessed / totalBatchesProcessed)
+            batcher.flush();
             assertEquals(2, receivedBatches.size());
             assertEquals(List.of(1, 2, 3, 4, 5), receivedBatches.get(0));
             assertEquals(List.of(6, 7, 8, 9, 10), receivedBatches.get(1));
