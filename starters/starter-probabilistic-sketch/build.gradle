@@ -50,4 +50,10 @@ dependencies {
     api project(':modules:skill-prob-bm25-idf-corpus-stats')
     api project(':modules:skill-prob-kl-js-divergence-calc')
     api project(':modules:skill-prob-wasserstein-emd-1d-calc')
+    // Batch 9
+    api project(':modules:skill-prob-naive-bayes-text-classifier')
+    api project(':modules:skill-prob-kmeans-plus-plus-clusterer')
+    api project(':modules:skill-prob-cosine-lsh-vector-index')
+    api project(':modules:skill-prob-hnsw-vector-search-lite')
+    api project(':modules:skill-prob-markov-chain-transition')
 }

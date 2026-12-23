@@ -495,4 +495,31 @@ public final class ProbabilisticSketchKit {
     public static double wasserstein1dDistance(double[] u, double[] v) {
         return com.msp.prob.wasserstein.Wasserstein1dDistanceCalc.distance(u, v);
     }
+
+    // -------------------------------------------------------------------------
+    // 41–45. Batch 9 Expansion
+    // -------------------------------------------------------------------------
+
+    public static com.msp.prob.naivebayes.MultinomialNaiveBayesClassifier naiveBayesClassifier(double laplaceAlpha) {
+        return new com.msp.prob.naivebayes.MultinomialNaiveBayesClassifier(laplaceAlpha);
+    }
+
+    public static com.msp.prob.kmeans.KMeansPlusPlusClusterer.ClusterResult kMeansPlusPlus(
+            List<double[]> points, int k, int maxIterations, java.util.Random random) {
+        return com.msp.prob.kmeans.KMeansPlusPlusClusterer.fit(points, k, maxIterations, random);
+    }
+
+    public static <T> com.msp.prob.cosinelsh.CosineLshVectorIndex<T> cosineLshIndex(
+            int dimensions, int hashBits, int numTables, java.util.Random random) {
+        return new com.msp.prob.cosinelsh.CosineLshVectorIndex<>(dimensions, hashBits, numTables, random);
+    }
+
+    public static <T> com.msp.prob.hnsw.HnswVectorSearchLite<T> hnswIndex(
+            int dimensions, int maxNeighbors, int efSearch, java.util.Random random) {
+        return new com.msp.prob.hnsw.HnswVectorSearchLite<>(dimensions, maxNeighbors, efSearch, random);
+    }
+
+    public static <S> com.msp.prob.markov.MarkovChainTransitionModel<S> markovChain() {
+        return new com.msp.prob.markov.MarkovChainTransitionModel<>();
+    }
 }

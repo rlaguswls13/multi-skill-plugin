@@ -237,3 +237,10 @@ Built JAR artifacts are placed under `modules/<skill-name>/build/libs/<skill-nam
 - `skill-conc-rate-limited-executor-service`: `ResilienceFlowKit.rateLimitedExecutor(...)` — TPS 제한 ExecutorService 데코레이터
 - `skill-conc-priority-aging-work-queue`: `ResilienceFlowKit.priorityAgingWorkQueue(...)` — 기아 상태 방지 에이징 우선순위 작업 큐
 - `skill-conc-delayed-wheel-timer-hashed`: `ResilienceFlowKit.hashedWheelTimer(...)` — O(1) 해시 타이밍 휠(Hashed Timing Wheel) 지연 타이머
+
+## Batch 9 Expansion (Modules #41–#45)
+- `skill-conc-idempotent-async-task-dedup`: `ResilienceFlowKit.idempotentAsyncDedup()` — 동일 키 비동기 작업 중복 실행 병합 및 `CompletableFuture` 공유기
+- `skill-conc-health-aware-load-balancer`: `ResilienceFlowKit.healthAwareP2cBalancer(...)` — 실패율·인플라이트 부하 반영 P2C(Power of Two Choices) 로드밸런서
+- `skill-conc-ewma-latency-load-balancer`: `ResilienceFlowKit.ewmaLatencyBalancer(...)` — EWMA 지수가중이동평균 응답시간 기반 로드밸런서
+- `skill-conc-maglev-consistent-hasher`: `ResilienceFlowKit.maglevHasher(...)` — Google Maglev O(1) 룩업 테이블 일관성 해싱
+- `skill-conc-graceful-drain-in-flight-gate`: `ResilienceFlowKit.gracefulDrainGate()` — 종료 시 신규 요청 차단 및 진행 중 작업 완료 대기 게이트

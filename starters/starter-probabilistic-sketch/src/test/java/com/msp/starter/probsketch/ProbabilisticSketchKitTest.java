@@ -444,4 +444,28 @@ class ProbabilisticSketchKitTest {
         assertEquals(0.0, ProbabilisticSketchKit.jsDivergenceBits(new double[]{0.5, 0.5}, new double[]{0.5, 0.5}), 1e-12);
         assertEquals(2.0, ProbabilisticSketchKit.wasserstein1dDistance(new double[]{1, 2}, new double[]{3, 4}), 1e-9);
     }
+
+    @Test
+    void batch9ProbabilisticSkillsThroughFacade() {
+        var nb = ProbabilisticSketchKit.naiveBayesClassifier(1.0);
+        nb.train("pos", List.of("great", "fast"));
+        nb.train("neg", List.of("slow", "bug"));
+        assertEquals("pos", nb.predict(List.of("fast")));
+
+        var km = ProbabilisticSketchKit.kMeansPlusPlus(
+                List.of(new double[]{0, 0}, new double[]{10, 10}), 2, 10, new java.util.Random(1));
+        assertEquals(2, km.centroids().length);
+
+        var lsh = ProbabilisticSketchKit.<String>cosineLshIndex(2, 4, 4, new java.util.Random(1));
+        lsh.add("a", new double[]{1, 0});
+        assertEquals("a", lsh.queryTopK(new double[]{1, 0}, 1).get(0).id());
+
+        var hnsw = ProbabilisticSketchKit.<String>hnswIndex(2, 4, 8, new java.util.Random(1));
+        hnsw.insert("p1", new double[]{0, 0});
+        assertEquals("p1", hnsw.search(new double[]{0.1, 0.1}, 1).get(0).id());
+
+        var mc = ProbabilisticSketchKit.<String>markovChain();
+        mc.observeSequence(List.of("A", "B"));
+        assertEquals("B", mc.mostLikelyNext("A").orElseThrow());
+    }
 }

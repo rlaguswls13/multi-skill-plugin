@@ -50,4 +50,10 @@ dependencies {
     api project(':modules:skill-conc-rate-limited-executor-service')
     api project(':modules:skill-conc-priority-aging-work-queue')
     api project(':modules:skill-conc-delayed-wheel-timer-hashed')
+    // Batch 9
+    api project(':modules:skill-conc-idempotent-async-task-dedup')
+    api project(':modules:skill-conc-health-aware-load-balancer')
+    api project(':modules:skill-conc-ewma-latency-load-balancer')
+    api project(':modules:skill-conc-maglev-consistent-hasher')
+    api project(':modules:skill-conc-graceful-drain-in-flight-gate')
 }
