@@ -427,4 +427,21 @@ class ProbabilisticSketchKitTest {
         var ucb = ProbabilisticSketchKit.ucb1Bandit(List.of("a", "b"));
         assertEquals("a", ucb.selectArm());
     }
+
+    @Test
+    void batch8ProbabilisticSkillsThroughFacade() {
+        var ts = ProbabilisticSketchKit.thompsonSamplingBandit(List.of("a", "b"), new java.util.Random(7));
+        ts.recordOutcome("b", true);
+        assertNotNull(ts.selectArm());
+
+        var elo = ProbabilisticSketchKit.updateElo(1500, 1500, 1.0, 32.0);
+        assertEquals(1516.0, elo.ratingA(), 1e-9);
+
+        var bm25 = ProbabilisticSketchKit.bm25CorpusStats();
+        bm25.addDocument(List.of("java", "search"));
+        assertTrue(bm25.idf("java") > 0.0);
+
+        assertEquals(0.0, ProbabilisticSketchKit.jsDivergenceBits(new double[]{0.5, 0.5}, new double[]{0.5, 0.5}), 1e-12);
+        assertEquals(2.0, ProbabilisticSketchKit.wasserstein1dDistance(new double[]{1, 2}, new double[]{3, 4}), 1e-9);
+    }
 }

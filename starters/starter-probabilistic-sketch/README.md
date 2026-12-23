@@ -200,3 +200,11 @@ Built JAR artifacts are placed under `modules/<skill-name>/build/libs/<skill-nam
 - `skill-prob-ab-test-sample-size-calc`: `ProbabilisticSketchKit.requiredProportionSampleSize(...)` — 검정력(Power)·MDE 기반 필요 표본 크기 계산기
 - `skill-prob-mab-epsilon-greedy-bandit`: `ProbabilisticSketchKit.epsilonGreedyBandit(...)` — Multi-Armed Bandit Epsilon-Greedy 탐색/활용 엔진
 - `skill-prob-mab-ucb1-bandit-selector`: `ProbabilisticSketchKit.ucb1Bandit(...)` — 신뢰상한(UCB1) 기반 동적 트래픽 분배 밴딧
+
+
+## Batch 8 Expansion (Modules #36–#40)
+- `skill-prob-mab-thompson-sampling`: `ProbabilisticSketchKit.thompsonSamplingBandit(...)` — 베이지안 Beta-Bernoulli Thompson Sampling 멀티암드 밴딧
+- `skill-prob-elo-glicko-rating-calc`: `ProbabilisticSketchKit.updateElo(...)` — Elo 및 Glicko-1 매칭/랭킹 평점 갱신 계산기
+- `skill-prob-bm25-idf-corpus-stats`: `ProbabilisticSketchKit.bm25CorpusStats()` — 온라인 코퍼스 DF/Lucene IDF/평균 문서 길이 통계기
+- `skill-prob-kl-js-divergence-calc`: `ProbabilisticSketchKit.jsDivergenceBits(...)` — 이산 확률분포 KL-Divergence 및 Jensen-Shannon 거리 계산기
+- `skill-prob-wasserstein-emd-1d-calc`: `ProbabilisticSketchKit.wasserstein1dDistance(...)` — 1차원 Wasserstein-1(Earth Mover's Distance) 계산기

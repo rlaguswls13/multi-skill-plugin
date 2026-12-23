@@ -469,4 +469,30 @@ public final class ProbabilisticSketchKit {
     public static com.msp.prob.ucb1.Ucb1BanditSelector ucb1Bandit(List<String> arms) {
         return new com.msp.prob.ucb1.Ucb1BanditSelector(arms);
     }
+
+    // -------------------------------------------------------------------------
+    // 36–40. Batch 8 Expansion
+    // -------------------------------------------------------------------------
+
+    public static com.msp.prob.thompson.ThompsonSamplingBandit thompsonSamplingBandit(
+            List<String> arms, java.util.Random random) {
+        return new com.msp.prob.thompson.ThompsonSamplingBandit(arms, random);
+    }
+
+    public static com.msp.prob.eloglicko.EloGlickoRatingCalc.EloPair updateElo(
+            double ratingA, double ratingB, double scoreA, double kFactor) {
+        return com.msp.prob.eloglicko.EloGlickoRatingCalc.updateElo(ratingA, ratingB, scoreA, kFactor);
+    }
+
+    public static com.msp.prob.bm25stats.Bm25CorpusStats bm25CorpusStats() {
+        return new com.msp.prob.bm25stats.Bm25CorpusStats();
+    }
+
+    public static double jsDivergenceBits(double[] p, double[] q) {
+        return com.msp.prob.divergence.KlJsDivergenceCalc.jsDivergenceBits(p, q);
+    }
+
+    public static double wasserstein1dDistance(double[] u, double[] v) {
+        return com.msp.prob.wasserstein.Wasserstein1dDistanceCalc.distance(u, v);
+    }
 }

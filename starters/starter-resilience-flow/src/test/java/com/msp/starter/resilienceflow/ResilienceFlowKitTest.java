@@ -496,4 +496,32 @@ class ResilienceFlowKitTest {
         var multi = ResilienceFlowKit.orderedMultiLockAcquirer();
         assertEquals("done", multi.withLocks(List.of("b", "a"), () -> "done"));
     }
+
+    @Test
+    void batch8ResilienceSkillsThroughFacade() throws Exception {
+        var pipe = ResilienceFlowKit.<Integer>phaserStagePipeline().addStage(x -> x + 1).addStage(x -> x * 2);
+        assertEquals(List.of(4, 6), pipe.executeAll(List.of(1, 2)));
+
+        var dq = ResilienceFlowKit.<String>workStealingDeque(4);
+        dq.pushBottom("a");
+        dq.pushBottom("b");
+        assertEquals(Optional.of("a"), dq.stealTop());
+        assertEquals(Optional.of("b"), dq.popBottom());
+
+        AtomicLong clk = new AtomicLong(0L);
+        try (var rle = ResilienceFlowKit.rateLimitedExecutor(
+                java.util.concurrent.Executors.newVirtualThreadPerTaskExecutor(), 10, 1, clk::get)) {
+            assertEquals("ok", rle.trySubmit(() -> "ok").get());
+        }
+
+        var aq = ResilienceFlowKit.<String>priorityAgingWorkQueue(java.time.Clock.systemUTC(), 1.0);
+        aq.offer("x", 5.0);
+        assertEquals(Optional.of("x"), aq.poll());
+
+        var wheel = ResilienceFlowKit.hashedWheelTimer(10, 8);
+        int[] fired = {0};
+        wheel.schedule(20, () -> fired[0]++);
+        assertEquals(1, wheel.advanceTicks(2));
+        assertEquals(1, fired[0]);
+    }
 }

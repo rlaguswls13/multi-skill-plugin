@@ -44,4 +44,10 @@ dependencies {
     api project(':modules:skill-conc-lease-renewal-watchdog')
     api project(':modules:skill-conc-keyed-reentrant-mutex-pool')
     api project(':modules:skill-conc-ordered-multi-lock-acquirer')
+    // Batch 8
+    api project(':modules:skill-conc-phaser-stage-pipeline')
+    api project(':modules:skill-conc-work-stealing-deque-lite')
+    api project(':modules:skill-conc-rate-limited-executor-service')
+    api project(':modules:skill-conc-priority-aging-work-queue')
+    api project(':modules:skill-conc-delayed-wheel-timer-hashed')
 }
