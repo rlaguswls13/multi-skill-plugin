@@ -318,4 +318,14 @@ class TextSearchKitTest {
         assertEquals(List.of("Alfa", "Bravo"), TextSearchKit.encodeNatoPhonetic("AB"));
         assertEquals("hi", com.msp.text.braille.BrailleUnicodeCodec.decode(TextSearchKit.encodeBraille("hi")));
     }
+
+    @Test
+    void batch10TextSkillsThroughFacade() {
+        var bpe = TextSearchKit.trainBpeTokenizer(List.of("low low lower"), 4);
+        assertEquals("low", bpe.decode(bpe.tokenize("low")));
+        assertTrue(TextSearchKit.estimateLlmTokens("한글테스트") > TextSearchKit.estimateLlmTokens("hello"));
+        assertFalse(TextSearchKit.splitSemanticChunks("Para one.\n\nPara two.", 12, 0).isEmpty());
+        assertEquals("Linux", TextSearchKit.longestCommonSubstring("aLinuxb", "xLinuxy").substring());
+        assertFalse(TextSearchKit.patienceDiff(List.of("a", "b"), List.of("a", "c")).isEmpty());
+    }
 }

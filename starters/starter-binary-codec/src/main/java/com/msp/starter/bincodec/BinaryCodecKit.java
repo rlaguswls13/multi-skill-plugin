@@ -647,4 +647,28 @@ public final class BinaryCodecKit {
     public static com.msp.bin.sqids.SqidsObfuscatorLite defaultSqidsObfuscator() {
         return com.msp.bin.sqids.SqidsObfuscatorLite.defaultObfuscator();
     }
+
+    // -------------------------------------------------------------------------
+    // 46–50. Batch 10 Expansion
+    // -------------------------------------------------------------------------
+
+    public static com.msp.bin.execmagic.ExecutableMagicInspector.ExecHeader inspectExecutableMagic(byte[] data) {
+        return com.msp.bin.execmagic.ExecutableMagicInspector.inspect(data);
+    }
+
+    public static String encodeShortUuidBase58(UUID uuid) {
+        return com.msp.bin.shortuuid.ShortUuidBase58Codec.encode(uuid);
+    }
+
+    public static short floatToHalf16(float value) {
+        return com.msp.bin.float16.Ieee754HalfFloatCodec.floatToHalf(value);
+    }
+
+    public static byte[] encodePackedBcd(String digits, boolean negative) {
+        return com.msp.bin.packedbcd.PackedBcdComp3Codec.encode(digits, negative);
+    }
+
+    public static byte[] asciiToEbcdicCp037(String ascii) {
+        return com.msp.bin.ebcdic.EbcdicCp037AsciiCodec.asciiToEbcdic(ascii);
+    }
 }

@@ -224,3 +224,10 @@ UuXxCodec.DecodedFile xxFile = BinaryCodecKit.xxDecode(xx);
 - `skill-bin-gzip-member-header-reader`: `BinaryCodecKit.readGzipMemberHeader(...)` — RFC 1952 GZIP 헤더·원본파일명·ISIZE 메타 리더
 - `skill-bin-ksuid-nanoid-generator`: `BinaryCodecKit.generateKsuid(...)` — Segment KSUID 및 URL-safe NanoID 생성·디코더
 - `skill-bin-sqids-hashids-obfuscator`: `BinaryCodecKit.defaultSqidsObfuscator()` — 정수 ID ↔ 짧은 문자열 Sqids 양방향 난독화 코덱
+
+## Batch 10 Expansion (Modules #46–#50 — 50 Modules Complete)
+- `skill-bin-elf-pe-magic-inspector`: `BinaryCodecKit.inspectExecutableMagic(...)` — ELF/PE/Mach-O/WASM/Class 매직 헤더 인스펙터
+- `skill-bin-short-uuid-base58-codec`: `BinaryCodecKit.encodeShortUuidBase58(...)` — 비트코인 Base58 기반 Short UUID 양방향 코덱
+- `skill-bin-ieee754-half-float16-codec`: `BinaryCodecKit.floatToHalf16(...)` — IEEE 754 binary16 반정밀도 부동소수점 코덱
+- `skill-bin-bcd-packed-decimal-codec`: `BinaryCodecKit.encodePackedBcd(...)` — IBM COMP-3 Packed BCD 고정소수점 코덱
+- `skill-bin-ebcdic-ascii-table-codec`: `BinaryCodecKit.asciiToEbcdicCp037(...)` — 명시적 256-엔트리 CP037 EBCDIC↔ASCII 코덱

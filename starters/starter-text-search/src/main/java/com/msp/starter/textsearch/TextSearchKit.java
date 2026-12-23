@@ -432,4 +432,28 @@ public final class TextSearchKit {
     public static String encodeBraille(String text) {
         return com.msp.text.braille.BrailleUnicodeCodec.encode(text);
     }
+
+    // 46–50. Batch 10 Expansion
+    public static com.msp.text.bpe.BpeSubwordTokenizerLite trainBpeTokenizer(List<String> corpus, int numMerges) {
+        return com.msp.text.bpe.BpeSubwordTokenizerLite.train(corpus, numMerges);
+    }
+
+    public static int estimateLlmTokens(String text) {
+        return com.msp.text.llmtoken.LlmTokenBudgetEstimator.estimateTokens(text);
+    }
+
+    public static List<com.msp.text.semchunk.SemanticChunkSplitter.TextChunk> splitSemanticChunks(
+            String text, int maxChunkChars, int overlapChars) {
+        return com.msp.text.semchunk.SemanticChunkSplitter.split(text, maxChunkChars, overlapChars);
+    }
+
+    public static com.msp.text.lcsubstr.LongestCommonSubstringMatcher.MatchResult longestCommonSubstring(
+            String a, String b) {
+        return com.msp.text.lcsubstr.LongestCommonSubstringMatcher.find(a, b);
+    }
+
+    public static List<com.msp.text.patiencediff.PatienceDiffAlgorithm.DiffLine> patienceDiff(
+            List<String> a, List<String> b) {
+        return com.msp.text.patiencediff.PatienceDiffAlgorithm.diff(a, b);
+    }
 }
