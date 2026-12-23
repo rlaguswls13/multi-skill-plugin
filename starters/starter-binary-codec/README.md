@@ -209,3 +209,11 @@ UuXxCodec.DecodedFile xxFile = BinaryCodecKit.xxDecode(xx);
 - `skill-bin-qr-code-matrix-generator`: `BinaryCodecKit.generateQrCode(content)` — 순수 Java QR Code 매트릭스 및 SVG 생성기
 - `skill-bin-barcode-code128-ean13`: `BinaryCodecKit.encodeEan13Barcode(...)` / `encodeCode128B(...)` — Code128 / EAN-13 바코드 비트패턴 및 SVG 생성기
 - `skill-bin-png-chunk-metadata-reader`: `BinaryCodecKit.readPngIhdr(pngBytes)` — PNG 청크(IHDR/tEXt/IEND) CRC 검증·메타데이터 파서/스트리퍼
+
+
+## Batch 8 Expansion (Modules #36–#40)
+- `skill-bin-jpeg-exif-header-reader`: `BinaryCodecKit.readJpegHeader(...)` — JPEG SOF0/SOF2 해상도 및 EXIF APP1 헤더 리더
+- `skill-bin-gif-webp-header-prober`: `BinaryCodecKit.probeImageHeader(...)` — GIF/WebP/BMP/ICO 매직바이트 및 크기 프로버
+- `skill-bin-wav-riff-header-codec`: `BinaryCodecKit.parseWavHeader(...)` — RIFF/WAV 44바이트 PCM 헤더 인코더/파서 및 재생시간 계산기
+- `skill-bin-mp3-id3v2-tag-reader`: `BinaryCodecKit.readMp3Id3(...)` — MP3 ID3v1 / ID3v2.3 메타데이터 프레임 리더 & 빌더
+- `skill-bin-pdf-trailer-xref-inspector`: `BinaryCodecKit.inspectPdfSummary(...)` — PDF 버전·페이지 수·xref·메타데이터 경량 인스펙터

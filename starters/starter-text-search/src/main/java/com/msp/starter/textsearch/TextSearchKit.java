@@ -386,4 +386,29 @@ public final class TextSearchKit {
     public static String redactPii(String text) {
         return com.msp.text.piiredactor.PiiRegexScannerRedactor.redact(text);
     }
+
+    // 36–40. Batch 8 Expansion
+    public static String redactLeakedSecrets(String text) {
+        return com.msp.text.secretscan.SecretTokenLeakScanner.redactAll(text);
+    }
+
+    public static com.msp.text.grok.LogGrokPatternMatcher compileGrok(String grokExpression) {
+        return com.msp.text.grok.LogGrokPatternMatcher.compile(grokExpression);
+    }
+
+    public static com.msp.text.drain.LogDrainTemplateMiner newDrainTemplateMiner(double similarityThreshold) {
+        return new com.msp.text.drain.LogDrainTemplateMiner(similarityThreshold);
+    }
+
+    public static com.msp.text.csvsniff.CsvDialectAutoSniffer.CsvDialect sniffCsvDialect(String sample) {
+        return com.msp.text.csvsniff.CsvDialectAutoSniffer.sniff(sample);
+    }
+
+    public static String pluralizeEnglish(String word) {
+        return com.msp.text.pluralize.EnglishPluralizer.pluralize(word);
+    }
+
+    public static String singularizeEnglish(String word) {
+        return com.msp.text.pluralize.EnglishPluralizer.singularize(word);
+    }
 }

@@ -294,4 +294,19 @@ class TextSearchKitTest {
         assertTrue(TextSearchKit.generateHtmlExcerpt("<p>Fast Java engine</p>", "Java", 30).contains("<mark>Java</mark>"));
         assertEquals("mail=[REDACTED:EMAIL]", TextSearchKit.redactPii("mail=a@b.com"));
     }
+
+    @Test
+    void batch8TextSkillsThroughFacade() {
+        assertTrue(TextSearchKit.redactLeakedSecrets("key=AKIAIOSFODNN7EXAMPLE").contains("[REDACTED:AWS_ACCESS_KEY]"));
+        var grok = TextSearchKit.compileGrok("%{IP:ip} %{INT:code}");
+        assertEquals("200", grok.match("127.0.0.1 200").orElseThrow().get("code"));
+
+        var drain = TextSearchKit.newDrainTemplateMiner(0.5);
+        drain.ingest("Order 100 failed");
+        assertEquals("Order <*> failed", drain.ingest("Order 200 failed").templateString());
+
+        assertEquals(';', TextSearchKit.sniffCsvDialect("a;b\n1;2\n").delimiter());
+        assertEquals("cities", TextSearchKit.pluralizeEnglish("city"));
+        assertEquals("child", TextSearchKit.singularizeEnglish("children"));
+    }
 }

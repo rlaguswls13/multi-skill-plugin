@@ -44,4 +44,10 @@ dependencies {
     api project(':modules:skill-text-markdown-link-auditor')
     api project(':modules:skill-text-html-text-excerpt-generator')
     api project(':modules:skill-text-pii-regex-scanner-redactor')
+    // Batch 8
+    api project(':modules:skill-text-secret-token-leak-scanner')
+    api project(':modules:skill-text-log-grok-pattern-matcher')
+    api project(':modules:skill-text-log-drain-template-miner')
+    api project(':modules:skill-text-csv-dialect-auto-sniffer')
+    api project(':modules:skill-text-pluralize-singularize-en')
 }

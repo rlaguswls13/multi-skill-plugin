@@ -599,4 +599,28 @@ public final class BinaryCodecKit {
     public static com.msp.bin.pngmeta.PngChunkMetadataReader.IhdrInfo readPngIhdr(byte[] pngBytes) {
         return com.msp.bin.pngmeta.PngChunkMetadataReader.readIhdr(pngBytes);
     }
+
+    // -------------------------------------------------------------------------
+    // 36–40. Batch 8 Expansion
+    // -------------------------------------------------------------------------
+
+    public static com.msp.bin.jpegexif.JpegExifHeaderReader.JpegInfo readJpegHeader(byte[] jpegBytes) {
+        return com.msp.bin.jpegexif.JpegExifHeaderReader.read(jpegBytes);
+    }
+
+    public static com.msp.bin.imgprobe.ImageHeaderProber.ImageHeader probeImageHeader(byte[] imageBytes) {
+        return com.msp.bin.imgprobe.ImageHeaderProber.probe(imageBytes);
+    }
+
+    public static com.msp.bin.wavriff.WavRiffHeaderCodec.WavHeader parseWavHeader(byte[] wavBytes) {
+        return com.msp.bin.wavriff.WavRiffHeaderCodec.parse(wavBytes);
+    }
+
+    public static com.msp.bin.mp3id3.Mp3Id3TagReader.Id3Metadata readMp3Id3(byte[] mp3Bytes) {
+        return com.msp.bin.mp3id3.Mp3Id3TagReader.read(mp3Bytes);
+    }
+
+    public static com.msp.bin.pdfinspect.PdfHeaderMetaInspector.PdfSummary inspectPdfSummary(byte[] pdfBytes) {
+        return com.msp.bin.pdfinspect.PdfHeaderMetaInspector.inspect(pdfBytes);
+    }
 }

@@ -184,3 +184,11 @@ Built JAR artifacts are placed under `modules/<skill-name>/build/libs/<skill-nam
 - `skill-text-markdown-link-auditor`: `TextSearchKit.auditMarkdownLinks(md)` — Markdown 링크·앵커·이미지 참조 추출 및 깨진 앵커 검증기
 - `skill-text-html-text-excerpt-generator`: `TextSearchKit.generateHtmlExcerpt(html, query, maxLen)` — HTML 본문 추출 및 검색어 스니펫 하이라이터
 - `skill-text-pii-regex-scanner-redactor`: `TextSearchKit.redactPii(text)` — 이메일·전화·주민번호·카드·IP 통합 PII 탐지·치환기
+
+
+## Batch 8 Expansion (Modules #36–#40)
+- `skill-text-secret-token-leak-scanner`: `TextSearchKit.redactLeakedSecrets(...)` — AWS/GitHub/JWT/Stripe/PEM 비밀키 유출 탐지·마스킹기
+- `skill-text-log-grok-pattern-matcher`: `TextSearchKit.compileGrok(...)` — Logstash Grok 스타일 명명된 패턴 로그 파서
+- `skill-text-log-drain-template-miner`: `TextSearchKit.newDrainTemplateMiner(...)` — Drain 기반 비정형 로그 템플릿 온라인 클러스터러
+- `skill-text-csv-dialect-auto-sniffer`: `TextSearchKit.sniffCsvDialect(...)` — CSV 구분자/인용부호/헤더 자동 추론기
+- `skill-text-pluralize-singularize-en`: `TextSearchKit.pluralizeEnglish(...)` / `singularizeEnglish(...)` — 영어 명사 단수↔복수 변환기
