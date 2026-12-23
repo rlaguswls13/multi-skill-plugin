@@ -210,3 +210,11 @@ Built JAR artifacts are placed under `modules/<skill-name>/build/libs/<skill-nam
 - `skill-sql-hash-shard-consistent-mapper`: `SqlQueryKit.newHashShardMapper(nodes)` — 논리 샤드(1024개) → 물리 DB 노드 매핑 라우터
 - `skill-sql-cdc-row-diff-extractor`: `SqlQueryKit.extractCdcRowDiff(...)` — Before/After Row 맵 비교 및 변경 컬럼(CDC) 추출기
 - `skill-sql-audit-trigger-ddl-generator`: `SqlQueryKit.generateAuditTriggerDdl(...)` — 테이블 변경 이력 감사 트리거 DDL 방언별 생성기
+
+
+## Batch 8 Expansion (Modules #36–#40)
+- `skill-sql-comment-stripper-extractor`: `SqlQueryKit.stripSqlComments(...)` — SQL 주석 제거 및 옵티마이저 힌트(`/*+ ... */`) 추출기
+- `skill-sql-script-statement-splitter`: `SqlQueryKit.splitSqlScript(...)` — 문자열/`$$`/`DELIMITER` 인식 SQL 스크립트 분할기
+- `skill-sql-table-dependency-toposort`: `SqlQueryKit.newTableDependencySorter()` — FK 의존성 기반 테이블 CREATE/DROP 위상정렬기
+- `skill-sql-data-seed-fixture-generator`: `SqlQueryKit.newSqlSeedGenerator(...)` — 테이블 스키마 기반 INSERT 시드 픽스처 SQL 생성기
+- `skill-sql-null-safe-predicate-builder`: `SqlQueryKit.buildNullSafeEqualsSql(...)` — DB 방언별 NULL 안전 비교(`IS NOT DISTINCT FROM` / `<=>` / `IS`) 빌더

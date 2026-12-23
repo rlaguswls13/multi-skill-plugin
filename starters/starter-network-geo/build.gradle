@@ -46,4 +46,10 @@ dependencies {
     api project(':modules:skill-net-geo-vincenty-ellipsoid-dist')
     api project(':modules:skill-net-geo-wkt-geometry-parser')
     api project(':modules:skill-net-geo-geojson-feature-codec')
+    // Batch 8
+    api project(':modules:skill-net-geo-kdtree-nearest-neighbor')
+    api project(':modules:skill-net-geo-rtree-spatial-index')
+    api project(':modules:skill-net-geo-douglas-peucker-simplifier')
+    api project(':modules:skill-net-geo-dbscan-point-clusterer')
+    api project(':modules:skill-net-geo-utm-wgs84-converter')
 }

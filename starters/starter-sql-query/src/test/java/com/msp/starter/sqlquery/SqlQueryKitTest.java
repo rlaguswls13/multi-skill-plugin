@@ -456,4 +456,21 @@ class SqlQueryKitTest {
                 com.msp.sql.audittrigger.AuditTriggerDdlGenerator.Dialect.POSTGRESQL);
         assertTrue(trg.contains("CREATE TRIGGER trg_audit_orders"));
     }
+
+    @Test
+    void batch8SqlSkillsThroughFacade() {
+        var stripped = SqlQueryKit.stripSqlComments("SELECT /*+ FULL(t) */ 1 -- note");
+        assertEquals(List.of("FULL(t)"), stripped.optimizerHints());
+
+        assertEquals(2, SqlQueryKit.splitSqlScript("SELECT 1; SELECT 2;").size());
+
+        var topo = SqlQueryKit.newTableDependencySorter().addForeignKey("orders", "users");
+        assertEquals(List.of("users", "orders"), topo.createOrder());
+
+        String seed = SqlQueryKit.newSqlSeedGenerator("items").column("id", i -> i).generateInsertSql(2);
+        assertTrue(seed.contains("(2);"));
+
+        assertEquals("a <=> b", SqlQueryKit.buildNullSafeEqualsSql(
+                "a", "b", com.msp.sql.nullsafe.SqlNullSafePredicateBuilder.Dialect.MYSQL));
+    }
 }
