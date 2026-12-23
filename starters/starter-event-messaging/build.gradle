@@ -49,4 +49,10 @@ dependencies {
     api project(':modules:skill-msg-pub-sub-backpressure-broker')
     api project(':modules:skill-msg-event-time-joiner')
     api project(':modules:skill-msg-cep-sequence-pattern-matcher')
+    // Batch 9
+    api project(':modules:skill-msg-change-feed-cursor-streamer')
+    api project(':modules:skill-msg-command-dedup-idempotency')
+    api project(':modules:skill-msg-retry-header-propagator')
+    api project(':modules:skill-msg-envelope-hmac-integrity')
+    api project(':modules:skill-msg-tenant-isolated-event-bus')
 }

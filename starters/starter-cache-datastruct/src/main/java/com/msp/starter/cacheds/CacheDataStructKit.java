@@ -412,4 +412,30 @@ public final class CacheDataStructKit {
     public static <E> com.msp.ds.evictingdeque.CircularEvictingDeque<E> newCircularEvictingDeque(int capacity) {
         return new com.msp.ds.evictingdeque.CircularEvictingDeque<>(capacity);
     }
+
+    // --- 41–45. Batch 9 Expansion ---
+
+    public static void radixSortInts(int[] arr) {
+        com.msp.ds.radixsort.FastRadixSorter.sortInts(arr);
+    }
+
+    public static void radixSortLongs(long[] arr) {
+        com.msp.ds.radixsort.FastRadixSorter.sortLongs(arr);
+    }
+
+    public static <T> java.util.List<T> timSortCopy(java.util.List<T> input, java.util.Comparator<? super T> comparator) {
+        return com.msp.ds.timsort.RunOptimizedTimSorter.sortedCopy(input, comparator);
+    }
+
+    public static com.msp.ds.intmap.PrimitiveIntOpenHashMap newPrimitiveIntHashMap() {
+        return new com.msp.ds.intmap.PrimitiveIntOpenHashMap();
+    }
+
+    public static com.msp.ds.rankselect.CompactRankSelectBitSet newRankSelectBitSet(int length, int... setIndices) {
+        return com.msp.ds.rankselect.CompactRankSelectBitSet.fromBitIndices(length, setIndices);
+    }
+
+    public static <V> com.msp.ds.art.AdaptiveRadixTree<V> newAdaptiveRadixTree() {
+        return new com.msp.ds.art.AdaptiveRadixTree<>();
+    }
 }

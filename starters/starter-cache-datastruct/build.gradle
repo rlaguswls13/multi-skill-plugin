@@ -49,4 +49,10 @@ dependencies {
     api project(':modules:skill-ds-piece-table-undo-buffer')
     api project(':modules:skill-ds-persistent-hamt-map-lite')
     api project(':modules:skill-ds-circular-evicting-deque')
+    // Batch 9
+    api project(':modules:skill-ds-radix-sort-int-long-fast')
+    api project(':modules:skill-ds-timsort-custom-comparator')
+    api project(':modules:skill-ds-primitive-int-open-hashmap')
+    api project(':modules:skill-ds-compact-bitset-rank-select')
+    api project(':modules:skill-ds-art-adaptive-radix-tree')
 }

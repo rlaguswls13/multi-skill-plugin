@@ -597,4 +597,24 @@ class EventMessagingKitTest {
         cep.process(new com.msp.msg.cep.CepSequencePatternMatcher.Event("k", "A", Instant.EPOCH));
         assertTrue(cep.process(new com.msp.msg.cep.CepSequencePatternMatcher.Event("k", "B", Instant.EPOCH.plusSeconds(5))).isPresent());
     }
+
+    @Test
+    void batch9MessagingSkillsViaFacade() {
+        var feed = EventMessagingKit.<String>newChangeFeedStreamer();
+        feed.append("e1", "v1", Instant.EPOCH);
+        assertEquals(1, feed.poll(0, 10).events().size());
+
+        var dedup = EventMessagingKit.<String>newCommandIdempotencyDedup(Clock.systemUTC(), Duration.ofMinutes(1));
+        assertFalse(dedup.executeOnce("c", "p", () -> "ok").deduplicated());
+        assertTrue(dedup.executeOnce("c", "p", () -> "ok2").deduplicated());
+
+        var hdrs = EventMessagingKit.recordRetryFailureHeaders(Map.of(), "orders", "err", Instant.EPOCH);
+        assertEquals("1", hdrs.get(com.msp.msg.retryhdr.RetryHeaderPropagator.HEADER_RETRY_COUNT));
+
+        var hmac = EventMessagingKit.newEnvelopeHmacIntegrity("sec".getBytes(java.nio.charset.StandardCharsets.UTF_8));
+        assertTrue(hmac.verify(hmac.sign("1", "t", 1L, "body")));
+
+        var bus = EventMessagingKit.<String>newTenantIsolatedEventBus(5);
+        assertTrue(bus.publish("t1", "hello"));
+    }
 }

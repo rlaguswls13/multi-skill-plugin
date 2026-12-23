@@ -294,3 +294,10 @@ Built JAR artifacts are placed under `modules/<skill-name>/build/libs/<skill-nam
 - `skill-msg-pub-sub-backpressure-broker`: `EventMessagingKit.newBackpressureBroker()` — 구독자별 유계 큐·드롭 정책 인메모리 브로커
 - `skill-msg-event-time-joiner`: `EventMessagingKit.newEventTimeJoiner(...)` — 두 이벤트 스트림 시간 윈도우 조인 엔진
 - `skill-msg-cep-sequence-pattern-matcher`: `EventMessagingKit.newCepSequenceMatcher(...)` — 복합 이벤트 처리(CEP) `A→!C→B` 시간 패턴 감지기
+
+## Batch 9 Expansion (Modules #41–#45)
+- `skill-msg-change-feed-cursor-streamer`: `EventMessagingKit.newChangeFeedStreamer()` — 커서 기반 증분 Change Feed 스트리머
+- `skill-msg-command-dedup-idempotency`: `EventMessagingKit.newCommandIdempotencyDedup(...)` — 커맨드 페이로드 해시 중복 실행 방지·결과 캐시
+- `skill-msg-retry-header-propagator`: `EventMessagingKit.recordRetryFailureHeaders(...)` — 재시도 횟수·최초 실패 시각·근본 에러 헤더 전파기
+- `skill-msg-envelope-hmac-integrity`: `EventMessagingKit.newEnvelopeHmacIntegrity(key)` — 메시지 봉투 HMAC-SHA256 무결성 서명·검증기
+- `skill-msg-tenant-isolated-event-bus`: `EventMessagingKit.newTenantIsolatedEventBus(quota)` — 멀티테넌트 격리·쿼터 적용 이벤트 버스

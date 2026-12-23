@@ -257,3 +257,10 @@ Optional<String> user = neg.get("user:999999", key -> findUserInDb(key));
 - `skill-ds-piece-table-undo-buffer`: `CacheDataStructKit.newPieceTable(text)` — 불변 원본+추가 버퍼 Undo/Redo Piece Table
 - `skill-ds-persistent-hamt-map-lite`: `CacheDataStructKit.emptyPersistentMap()` — 구조 공유 불변 Persistent HAMT Map
 - `skill-ds-circular-evicting-deque`: `CacheDataStructKit.newCircularEvictingDeque(cap)` — 고정 용량 자동 축출 원형 덱
+
+## Batch 9 Expansion (Modules #41–#45)
+- `skill-ds-radix-sort-int-long-fast`: `CacheDataStructKit.radixSortInts(a)` / `radixSortLongs(a)` — 부호 있는 `int[]`/`long[]` O(N) LSD 기수 정렬
+- `skill-ds-timsort-custom-comparator`: `CacheDataStructKit.timSortCopy(list, cmp)` — 부분 정렬 최적화 안정 Run 병합 TimSort
+- `skill-ds-primitive-int-open-hashmap`: `CacheDataStructKit.newPrimitiveIntHashMap()` — Zero-Boxing 오픈 어드레싱 `int→int` 해시맵
+- `skill-ds-compact-bitset-rank-select`: `CacheDataStructKit.newRankSelectBitSet(len, bits...)` — O(1) `rank1` / O(log W) `select1` 압축 비트벡터
+- `skill-ds-art-adaptive-radix-tree`: `CacheDataStructKit.newAdaptiveRadixTree()` — 경로 압축 Adaptive Radix Tree(ART) 접두사 저장소
