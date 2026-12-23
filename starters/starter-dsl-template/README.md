@@ -214,3 +214,10 @@ Built JAR artifacts are located at `modules/<skill-name>/build/libs/<skill-name>
 - `skill-dsl-semver-changelog-parser`: `DslTemplateKit.parseChangelog(md)` — Keep a Changelog 마크다운 파서·릴리스 노트 추출기
 - `skill-dsl-git-diff-stat-analyzer`: `DslTemplateKit.analyzeGitDiffStat(diff)` — `git diff` 파일별 추가/삭제/Churn 통계 분석기
 - `skill-dsl-makefile-target-parser`: `DslTemplateKit.parseMakefile(text)` — Makefile 타겟·의존성·`.PHONY` 규칙 추출 파서
+
+## Batch 10 Expansion (Modules #46–#50 — 50 Modules Complete)
+- `skill-dsl-gradle-coords-parser`: `DslTemplateKit.parseMavenCoords(notation)` — Gradle/Maven 좌표 파서·저장소 경로 생성기
+- `skill-dsl-pom-xml-dependency-reader`: `DslTemplateKit.readPomDependencies(pomXml)` — XXE 차단 Maven `pom.xml` 의존성 리더
+- `skill-dsl-ini-section-interpolator`: `DslTemplateKit.parseAndInterpolateIni(ini)` — 섹션 간 `${section.key}` 치환·순환 감지 INI 파서
+- `skill-dsl-template-variable-extractor`: `DslTemplateKit.extractTemplateVariables(tpl)` — `{{var}}`/`${var}`/`{var}` 템플릿 변수 추출기
+- `skill-dsl-safe-eval-ast-whitelist`: `DslTemplateKit.checkSafeExpression(expr, allowed)` — 위험 토큰/미허용 식별자 차단 수식 화이트리스트 가드

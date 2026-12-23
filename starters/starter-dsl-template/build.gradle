@@ -55,4 +55,10 @@ dependencies {
     api project(':modules:skill-dsl-semver-changelog-parser')
     api project(':modules:skill-dsl-git-diff-stat-analyzer')
     api project(':modules:skill-dsl-makefile-target-parser')
+    // Batch 10
+    api project(':modules:skill-dsl-gradle-coords-parser')
+    api project(':modules:skill-dsl-pom-xml-dependency-reader')
+    api project(':modules:skill-dsl-ini-section-interpolator')
+    api project(':modules:skill-dsl-template-variable-extractor')
+    api project(':modules:skill-dsl-safe-eval-ast-whitelist')
 }

@@ -55,4 +55,10 @@ dependencies {
     api project(':modules:skill-math-line-segment-intersection')
     api project(':modules:skill-math-voronoi-nearest-region-2d')
     api project(':modules:skill-math-prime-miller-rabin-sieve')
+    // Batch 10
+    api project(':modules:skill-math-combinatorics-nck-perm')
+    api project(':modules:skill-math-chinese-remainder-theorem')
+    api project(':modules:skill-math-savitzky-golay-smoother')
+    api project(':modules:skill-math-dtw-timeseries-distance')
+    api project(':modules:skill-math-unit-dimensional-analysis')
 }
