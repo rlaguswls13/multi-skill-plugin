@@ -570,4 +570,32 @@ public final class SqlQueryKit {
     public static com.msp.sql.mergeinto.AnsiMergeIntoBuilder newAnsiMergeInto(String targetTable, String alias) {
         return new com.msp.sql.mergeinto.AnsiMergeIntoBuilder(targetTable, alias);
     }
+
+    // -------------------------------------------------------------------------
+    // 46–50. Batch 10 Expansion (Final — 50 Modules Complete)
+    // -------------------------------------------------------------------------
+
+    public static String insertWithReturningClause(
+            com.msp.sql.returning.SqlReturningClauseHelper.Dialect dialect,
+            String table, List<String> columns, List<String> returnColumns) {
+        return com.msp.sql.returning.SqlReturningClauseHelper.insertWithReturning(dialect, table, columns, returnColumns);
+    }
+
+    public static long advisoryLockKey64(String lockName) {
+        return com.msp.sql.advlock.SqlAdvisoryLockKeyHasher.toLockKey64(lockName);
+    }
+
+    public static com.msp.sql.procbuilder.StoredProcCallBuilder newStoredProcCall(
+            String qualifiedName, boolean hasReturnValue) {
+        return new com.msp.sql.procbuilder.StoredProcCallBuilder(qualifiedName, hasReturnValue);
+    }
+
+    public static com.msp.sql.rowdiff.SqlResultRowDiffComparator.ParityReport compareSqlResultRows(
+            List<Map<String, Object>> baselineRows, List<Map<String, Object>> candidateRows, String keyColumn) {
+        return com.msp.sql.rowdiff.SqlResultRowDiffComparator.compare(baselineRows, candidateRows, keyColumn);
+    }
+
+    public static com.msp.sql.slowdigest.SlowQueryDigestAggregator newSlowQueryDigest() {
+        return new com.msp.sql.slowdigest.SlowQueryDigestAggregator();
+    }
 }

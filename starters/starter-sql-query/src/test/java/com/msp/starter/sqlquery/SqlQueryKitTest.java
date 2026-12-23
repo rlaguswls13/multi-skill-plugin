@@ -489,4 +489,18 @@ class SqlQueryKitTest {
         assertEquals("GROUP BY ROLLUP (a, b)", SqlQueryKit.buildGroupByRollup(List.of("a", "b")));
         assertTrue(SqlQueryKit.newAnsiMergeInto("t", "tgt").usingTable("s", "src").onKey("id").build().startsWith("MERGE INTO t tgt"));
     }
+
+    @Test
+    void batch10SqlSkillsThroughFacade() {
+        assertTrue(SqlQueryKit.insertWithReturningClause(
+                com.msp.sql.returning.SqlReturningClauseHelper.Dialect.POSTGRESQL,
+                "items", List.of("name"), List.of("id")).endsWith("RETURNING id"));
+        assertEquals(SqlQueryKit.advisoryLockKey64("job"), SqlQueryKit.advisoryLockKey64("job"));
+        assertEquals("{call sp(?)}", SqlQueryKit.newStoredProcCall("sp", false).in("a", "INT", 1).build().jdbcEscapeSql());
+        assertTrue(SqlQueryKit.compareSqlResultRows(
+                List.of(Map.of("id", 1)), List.of(Map.of("id", 1)), "id").identical());
+        var digest = SqlQueryKit.newSlowQueryDigest();
+        digest.record("SELECT * FROM t WHERE id = 1", 100);
+        assertEquals(1, digest.topByTotalTime(1).size());
+    }
 }

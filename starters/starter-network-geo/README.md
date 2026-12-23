@@ -197,3 +197,10 @@ Built JAR artifacts are placed under `modules/<skill-name>/build/libs/<skill-nam
 - `skill-net-geo-kr-tm-coord-converter`: `NetworkGeoKit.wgs84ToKoreaTm5186(lat, lon)` — 한국 중부원점(EPSG:5186) ↔ WGS-84 양방향 변환기
 - `skill-net-geo-speed-eta-estimator`: `NetworkGeoKit.analyzeGpsTrack(...)` — GPS 궤적 속도·이상치 필터·ETA 예측기
 - `skill-net-geo-route-corridor-matcher`: `NetworkGeoKit.checkRouteCorridor(...)` — 차량 GPS 지정 경로(Corridor) 이탈 판별기
+
+## Batch 10 Expansion (Modules #46–#50 — 50 Modules Complete)
+- `skill-net-geo-timezone-boundary-lookup`: `NetworkGeoKit.lookupOfflineTimezone(lat, lon)` — 오프라인 경계 박스 및 경도 기반 IANA 타임존 추정기
+- `skill-net-cidr-trie-lpm-router`: `NetworkGeoKit.newCidrLpmRouter()` — 비트 트라이 기반 IPv4 Longest Prefix Match 라우팅 테이블
+- `skill-net-ip-whitelist-cidr-matcher`: `NetworkGeoKit.newIpAllowDenyMatcher(...)` — Deny-Overrides / 최장 프리픽스 CIDR 허용/차단 정책 매처
+- `skill-net-nat-port-mapping-table`: `NetworkGeoKit.newNatPortTable(...)` — 5-Tuple NAT 변환 테이블 및 유휴 타임아웃 회수 시뮬레이터
+- `skill-net-packet-pcap-header-reader`: `NetworkGeoKit.scanPcapHeaders(bytes)` — libpcap 글로벌/패킷 헤더 경량 바이너리 리더

@@ -518,4 +518,28 @@ public final class NetworkGeoKit {
             double corridorRadiusMeters) {
         return com.msp.net.corridor.RouteCorridorMatcher.check(route, position, corridorRadiusMeters);
     }
+
+    // --- 46–50. Batch 10 Expansion (Final — 50 Modules Complete) ---
+
+    public static java.time.ZoneId lookupOfflineTimezone(double latitude, double longitude) {
+        return com.msp.net.geotz.OfflineGeoTimezoneLookup.lookup(latitude, longitude);
+    }
+
+    public static <V> com.msp.net.lpmtrie.CidrTrieLpmRouter<V> newCidrLpmRouter() {
+        return new com.msp.net.lpmtrie.CidrTrieLpmRouter<>();
+    }
+
+    public static com.msp.net.ippolicy.IpAllowDenyCidrMatcher newIpAllowDenyMatcher(
+            com.msp.net.ippolicy.IpAllowDenyCidrMatcher.Decision defaultDecision) {
+        return new com.msp.net.ippolicy.IpAllowDenyCidrMatcher(defaultDecision);
+    }
+
+    public static com.msp.net.natmap.NatPortMappingTable newNatPortTable(
+            String publicIp, int startPort, int endPort, java.time.Duration idleTimeout, java.time.Clock clock) {
+        return new com.msp.net.natmap.NatPortMappingTable(publicIp, startPort, endPort, idleTimeout, clock);
+    }
+
+    public static com.msp.net.pcapread.PcapHeaderReader.PcapFile scanPcapHeaders(byte[] pcapBytes) {
+        return com.msp.net.pcapread.PcapHeaderReader.scanPacketHeaders(pcapBytes);
+    }
 }

@@ -58,4 +58,10 @@ dependencies {
     api project(':modules:skill-net-geo-kr-tm-coord-converter')
     api project(':modules:skill-net-geo-speed-eta-estimator')
     api project(':modules:skill-net-geo-route-corridor-matcher')
+    // Batch 10
+    api project(':modules:skill-net-geo-timezone-boundary-lookup')
+    api project(':modules:skill-net-cidr-trie-lpm-router')
+    api project(':modules:skill-net-ip-whitelist-cidr-matcher')
+    api project(':modules:skill-net-nat-port-mapping-table')
+    api project(':modules:skill-net-packet-pcap-header-reader')
 }

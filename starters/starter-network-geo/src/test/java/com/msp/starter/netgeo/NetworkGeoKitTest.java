@@ -445,4 +445,26 @@ class NetworkGeoKitTest {
                         new com.msp.net.corridor.RouteCorridorMatcher.GeoPoint(37.5, 127.02)),
                 new com.msp.net.corridor.RouteCorridorMatcher.GeoPoint(37.5001, 127.01), 50.0).insideCorridor());
     }
+
+    @Test
+    void batch10NetworkGeoSkillsThroughFacade() {
+        assertEquals(java.time.ZoneId.of("Asia/Seoul"), NetworkGeoKit.lookupOfflineTimezone(37.5665, 126.9780));
+        var lpm = NetworkGeoKit.<String>newCidrLpmRouter();
+        lpm.addRoute("10.0.0.0/8", "corp");
+        assertEquals("corp", lpm.lookup("10.1.2.3").orElseThrow());
+
+        var policy = NetworkGeoKit.newIpAllowDenyMatcher(com.msp.net.ippolicy.IpAllowDenyCidrMatcher.Decision.DENY)
+                .allow("10.0.0.0/24");
+        assertEquals(com.msp.net.ippolicy.IpAllowDenyCidrMatcher.Decision.ALLOW, policy.evaluateDenyOverrides("10.0.0.5"));
+
+        var nat = NetworkGeoKit.newNatPortTable("203.0.113.1", 40000, 40010,
+                java.time.Duration.ofMinutes(1), java.time.Clock.systemUTC());
+        var b = nat.translateOutbound(new com.msp.net.natmap.NatPortMappingTable.FiveTuple("TCP", "10.0.0.1", 1234, "1.1.1.1", 80));
+        assertTrue(nat.translateInbound(b.publicPort()).isPresent());
+
+        java.nio.ByteBuffer pcap = java.nio.ByteBuffer.allocate(24).order(java.nio.ByteOrder.LITTLE_ENDIAN);
+        pcap.putInt(com.msp.net.pcapread.PcapHeaderReader.MAGIC_LE_MICRO);
+        pcap.putShort((short) 2).putShort((short) 4).putInt(0).putInt(0).putInt(65535).putInt(1);
+        assertEquals(1, NetworkGeoKit.scanPcapHeaders(pcap.array()).globalHeader().linkType());
+    }
 }
