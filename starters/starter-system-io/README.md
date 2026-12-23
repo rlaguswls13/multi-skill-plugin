@@ -246,3 +246,10 @@ Built JAR artifacts are placed under `modules/<skill-name>/build/libs/<skill-nam
 - `skill-sys-shutdown-hook-ordered-runner`: `SystemIoKit.newOrderedShutdownRunner()` — 우선순위(Order) 기반 순차 실행 JVM 종료 훅 매니저
 - `skill-sys-signal-safe-reload-trigger`: `SystemIoKit.newFileReloadTrigger(...)` — 설정 파일 내용 해시 변경 감지 핫 리로드 트리거
 - `skill-sys-daemon-heartbeat-file-touch`: `SystemIoKit.newHeartbeatFileToucher(...)` — K8s `livenessProbe`용 헬스 파일 주기적 갱신·신선도 검증기
+
+## Batch 10 Expansion (Modules #46–#50 — 50 Modules Complete)
+- `skill-sys-pipe-tee-multiplex-stream`: `SystemIoKit.teeCopyStream(...)` — 다중 OutputStream 동시 미러링 Tee 스트림
+- `skill-sys-counting-digest-stream`: `SystemIoKit.digestStream(...)` — 단일 패스 바이트 카운터 및 SHA-256/512 다이제스트 스트림
+- `skill-sys-chunked-file-upload-assembler`: `SystemIoKit.newChunkedUploadAssembler(...)` — 비순차 분할 업로드 조립·무결성 검증기
+- `skill-sys-archive-tar-writer-ustar`: `SystemIoKit.writeUstarArchive(...)` — POSIX USTAR 512바이트 블록 TAR 아카이브 라이터/리더
+- `skill-sys-env-secret-file-resolver`: `SystemIoKit.newEnvSecretResolver(...)` — Docker/K8s `*_FILE` 마운트 시크릿 우선 리졸버

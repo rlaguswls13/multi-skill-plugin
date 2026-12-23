@@ -239,3 +239,10 @@ Built JAR artifacts are placed under `modules/<skill-name>/build/libs/<skill-nam
 - `skill-time-batch-window-watermark`: `CronSchedulingKit.newWatermarkTracker(...)` — 지연 도착 허용 스트림 워터마크 추적기
 - `skill-time-session-window-merger`: `CronSchedulingKit.mergeSessionWindows(...)` — 비활성 갭 기반 사용자 세션 윈도우 병합기
 - `skill-time-tumbling-hopping-window`: `CronSchedulingKit.assignTumblingWindow(...)` — 고정(Tumbling) 및 중첩(Hopping) 시간 윈도우 할당기
+
+## Batch 10 Expansion (Modules #46–#50 — 50 Modules Complete)
+- `skill-time-rate-schedule-ramp-up`: `CronSchedulingKit.newRateRampUp(...)` — LINEAR/EXPONENTIAL/STEP 트래픽 램프업 스케줄러
+- `skill-time-cron-expression-compressor`: `CronSchedulingKit.compressCron5(...)` — 5필드 크론 표현식 범위/스텝 압축기
+- `skill-time-date-mask-redactor`: `CronSchedulingKit.redactBirthDate(...)` — 생년월일 마스킹·연령대·연대 일반화기
+- `skill-time-payroll-overtime-splitter`: `CronSchedulingKit.splitPayrollShift(...)` — 정규/연장/야간/휴일 근무시간 분리기
+- `skill-time-appointment-reminder-queue`: `CronSchedulingKit.newAppointmentReminderQueue()` — 다중 리드타임 우선순위 알림 큐

@@ -490,4 +490,24 @@ class SystemIoKitTest {
         hb.touch();
         assertTrue(hb.isHealthy(java.time.Duration.ofSeconds(30)));
     }
+
+    @Test
+    void batch10SystemIoSkillsThroughFacade(@TempDir Path tempDir) throws Exception {
+        var s1 = new java.io.ByteArrayOutputStream();
+        var s2 = new java.io.ByteArrayOutputStream();
+        assertEquals(2L, SystemIoKit.teeCopyStream(new java.io.ByteArrayInputStream("ok".getBytes(StandardCharsets.UTF_8)), s1, s2));
+        assertEquals(3L, SystemIoKit.digestStream(new java.io.ByteArrayInputStream("abc".getBytes(StandardCharsets.UTF_8)), "SHA-256").byteCount());
+
+        var up = SystemIoKit.newChunkedUploadAssembler(tempDir.resolve("stg"), 1);
+        up.acceptChunk(0, "hi".getBytes(StandardCharsets.UTF_8));
+        assertEquals(2L, up.assemble(tempDir.resolve("out.txt"), null).totalBytes());
+
+        byte[] tar = SystemIoKit.writeUstarArchive(List.of(
+                new com.msp.sys.tarwriter.UstarTarArchiveWriter.TarEntry("a.txt", "x".getBytes(StandardCharsets.UTF_8), 0644)));
+        assertEquals(1, com.msp.sys.tarwriter.UstarTarArchiveWriter.readArchive(tar).size());
+
+        Path sec = tempDir.resolve("sec.txt");
+        Files.writeString(sec, "tok\n", StandardCharsets.UTF_8);
+        assertEquals("tok", SystemIoKit.newEnvSecretResolver(Map.of("K_FILE", sec.toString())).resolveRequired("K"));
+    }
 }

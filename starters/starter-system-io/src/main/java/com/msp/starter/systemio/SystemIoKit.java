@@ -519,4 +519,31 @@ public final class SystemIoKit {
             Path heartbeatFile, java.time.Clock clock) {
         return new com.msp.sys.heartbeatfile.DaemonHeartbeatFileToucher(heartbeatFile, clock);
     }
+
+    // -------------------------------------------------------------------------
+    // 46–50. Batch 10 Expansion
+    // -------------------------------------------------------------------------
+
+    public static long teeCopyStream(java.io.InputStream in, java.io.OutputStream... sinks) throws IOException {
+        return com.msp.sys.teestream.PipeTeeMultiplexStream.teeCopy(in, sinks);
+    }
+
+    public static com.msp.sys.digeststream.CountingDigestStream.DigestSummary digestStream(
+            java.io.InputStream in, String algorithm) throws IOException {
+        return com.msp.sys.digeststream.CountingDigestStream.digestOnly(in, algorithm);
+    }
+
+    public static com.msp.sys.chunkupload.ChunkedFileUploadAssembler newChunkedUploadAssembler(
+            Path stagingDir, int totalChunks) throws IOException {
+        return new com.msp.sys.chunkupload.ChunkedFileUploadAssembler(stagingDir, totalChunks);
+    }
+
+    public static byte[] writeUstarArchive(List<com.msp.sys.tarwriter.UstarTarArchiveWriter.TarEntry> entries)
+            throws IOException {
+        return com.msp.sys.tarwriter.UstarTarArchiveWriter.writeArchive(entries);
+    }
+
+    public static com.msp.sys.envsecret.EnvSecretFileResolver newEnvSecretResolver(Map<String, String> env) {
+        return new com.msp.sys.envsecret.EnvSecretFileResolver(env);
+    }
 }

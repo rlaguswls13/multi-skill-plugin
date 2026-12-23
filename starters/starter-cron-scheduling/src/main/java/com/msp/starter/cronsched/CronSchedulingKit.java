@@ -596,4 +596,30 @@ public final class CronSchedulingKit {
             Instant eventTime, Duration windowSize) {
         return com.msp.time.tumblingwin.TumblingHoppingWindowAssigner.assignTumbling(eventTime, windowSize);
     }
+
+    // --- 46–50. Batch 10 Expansion ---
+
+    public static com.msp.time.rampup.RateScheduleRampUp newRateRampUp(
+            double startRate, double targetRate, Duration duration,
+            com.msp.time.rampup.RateScheduleRampUp.Curve curve, int steps) {
+        return new com.msp.time.rampup.RateScheduleRampUp(startRate, targetRate, duration, curve, steps);
+    }
+
+    public static String compressCron5(String cron5) {
+        return com.msp.time.croncomp.CronExpressionCompressor.compressCron5(cron5);
+    }
+
+    public static String redactBirthDate(
+            LocalDate birthDate, com.msp.time.datemask.BirthDateMaskRedactor.Policy policy, LocalDate refDate) {
+        return com.msp.time.datemask.BirthDateMaskRedactor.redact(birthDate, policy, refDate);
+    }
+
+    public static com.msp.time.overtime.PayrollOvertimeSplitter.ShiftBreakdown splitPayrollShift(
+            LocalDateTime start, LocalDateTime end, int regularLimitMins, boolean holiday) {
+        return com.msp.time.overtime.PayrollOvertimeSplitter.splitShift(start, end, regularLimitMins, holiday);
+    }
+
+    public static com.msp.time.apptremind.AppointmentReminderQueue newAppointmentReminderQueue() {
+        return new com.msp.time.apptremind.AppointmentReminderQueue();
+    }
 }
