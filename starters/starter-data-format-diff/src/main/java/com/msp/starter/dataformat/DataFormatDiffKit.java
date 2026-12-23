@@ -447,4 +447,30 @@ public final class DataFormatDiffKit {
             String payload, com.msp.fmt.edi.EdiX12EdifactTokenizer.Standard standard) {
         return com.msp.fmt.edi.EdiX12EdifactTokenizer.tokenize(payload, standard);
     }
+
+    // --- 41–45. Batch 9 Expansion ---
+
+    public static com.msp.fmt.swiftmt.SwiftMtMessageParser.SwiftMessage parseSwiftMt(String raw) {
+        return com.msp.fmt.swiftmt.SwiftMtMessageParser.parse(raw);
+    }
+
+    public static com.msp.fmt.hl7v2.Hl7V2PipeMessageParser.Hl7Message parseHl7V2(String raw) {
+        return com.msp.fmt.hl7v2.Hl7V2PipeMessageParser.parse(raw);
+    }
+
+    public static String geoJsonToWkt(String geoJson) {
+        return com.msp.fmt.geojsonwkt.GeoJsonWktConverter.geoJsonToWkt(geoJson);
+    }
+
+    public static String wktToGeoJson(String wkt) {
+        return com.msp.fmt.geojsonwkt.GeoJsonWktConverter.wktToGeoJson(wkt);
+    }
+
+    public static com.msp.fmt.svgpath.SvgPathCommandParser.BoundingBox svgPathBoundingBox(String d) {
+        return com.msp.fmt.svgpath.SvgPathCommandParser.computeBoundingBox(d);
+    }
+
+    public static String sanitizeCssInlineStyle(String style, java.util.Set<String> allowedProperties) {
+        return com.msp.fmt.cssstyle.CssInlineStyleParser.sanitize(style, allowedProperties);
+    }
 }

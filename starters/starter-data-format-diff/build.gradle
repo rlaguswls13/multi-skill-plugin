@@ -53,4 +53,10 @@ dependencies {
     api project(':modules:skill-fmt-table-row-key-diff-engine')
     api project(':modules:skill-fmt-fixed-width-cobol-copybook')
     api project(':modules:skill-fmt-edi-x12-edifact-tokenizer')
+    // Batch 9
+    api project(':modules:skill-fmt-swift-mt-message-parser')
+    api project(':modules:skill-fmt-hl7-v2-pipe-message-parser')
+    api project(':modules:skill-fmt-geojson-to-wkt-converter')
+    api project(':modules:skill-fmt-svg-path-command-parser')
+    api project(':modules:skill-fmt-css-inline-style-parser')
 }

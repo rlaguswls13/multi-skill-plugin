@@ -505,4 +505,14 @@ class DataFormatDiffKitTest {
         assertEquals("GS", DataFormatDiffKit.tokenizeEdi("ISA*1~GS*2~",
                 com.msp.fmt.edi.EdiX12EdifactTokenizer.Standard.X12).get(1).tag());
     }
+
+    @Test
+    void batch9DataFormatSkillsThroughFacade() {
+        assertEquals("REF1", DataFormatDiffKit.parseSwiftMt("{4:\n:20:REF1\n-}").firstField("20").orElseThrow());
+        assertEquals("KIM", DataFormatDiffKit.parseHl7V2("MSH|^~\\&|A\rPID|1||P1||KIM^A").getComponent("PID", 5, 1).orElseThrow());
+        assertEquals("POINT (1 2)", DataFormatDiffKit.geoJsonToWkt("{\"type\":\"Point\",\"coordinates\":[1,2]}"));
+        assertEquals(10.0, DataFormatDiffKit.svgPathBoundingBox("M 0 0 L 10 5").width(), 1e-6);
+        assertEquals("color: red", DataFormatDiffKit.sanitizeCssInlineStyle(
+                "color: red; bg: url(x)", java.util.Set.of("color", "bg")));
+    }
 }

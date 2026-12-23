@@ -203,3 +203,10 @@ Built JAR artifacts are placed under `modules/<skill-name>/build/libs/<skill-nam
 - `skill-obs-sql-query-tag-commenter`: `ObservabilityDiagKit.annotateSqlCommenter(sql, tags)` — SQLCommenter 표준 트레이스 주석 부착/파싱기
 - `skill-obs-feature-usage-telemetry`: `ObservabilityDiagKit.newFeatureUsageTelemetry()` — 기능별 호출 빈도·고유 사용자 텔레메트리 수집기
 - `skill-obs-error-budget-policy-gate`: `ObservabilityDiagKit.newErrorBudgetPolicyGate(...)` — SLO 에러 버젯 배포 동결(Freeze) 자동 판정 게이트
+
+## Batch 9 Expansion (Modules #41–#45)
+- `skill-obs-diagnostic-bundle-zipper`: `ObservabilityDiagKit.createDiagnosticZipBundle(...)` — 스레드 덤프·JVM 메트릭·마스킹 설정 ZIP 번들 생성기
+- `skill-obs-heartbeat-deadman-switch`: `ObservabilityDiagKit.newDeadmanSwitch(clock)` — 배치/크론 미실행 감시 Dead-Man's Switch 워치독
+- `skill-obs-queue-lag-consumer-monitor`: `ObservabilityDiagKit.newQueueLagMonitor()` — 프로듀서/컨슈머 오프셋 랙 및 해소 ETA 추정기
+- `skill-obs-cache-hit-miss-analyzer`: `ObservabilityDiagKit.newCacheHitMissAnalyzer()` — 캐시 히트/미스/축출률 및 핫키 편중도 분석기
+- `skill-obs-dns-latency-drift-monitor`: `ObservabilityDiagKit.newDnsDriftMonitor(resolver, clock)` — 도메인별 DNS 응답 지연·IP 변경 드리프트 감시기

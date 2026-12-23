@@ -50,4 +50,10 @@ dependencies {
     api project(':modules:skill-obs-sql-query-tag-commenter')
     api project(':modules:skill-obs-feature-usage-telemetry')
     api project(':modules:skill-obs-error-budget-policy-gate')
+    // Batch 9
+    api project(':modules:skill-obs-diagnostic-bundle-zipper')
+    api project(':modules:skill-obs-heartbeat-deadman-switch')
+    api project(':modules:skill-obs-queue-lag-consumer-monitor')
+    api project(':modules:skill-obs-cache-hit-miss-analyzer')
+    api project(':modules:skill-obs-dns-latency-drift-monitor')
 }

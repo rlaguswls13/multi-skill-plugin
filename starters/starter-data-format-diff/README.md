@@ -226,3 +226,10 @@ Built JAR artifacts are placed under `modules/<skill-name>/build/libs/<skill-nam
 - `skill-fmt-table-row-key-diff-engine`: `DataFormatDiffKit.diffTableRows(...)` — PK 기준 테이블/CSV 행 단위 Diff 비교기
 - `skill-fmt-fixed-width-cobol-copybook`: `DataFormatDiffKit.newFixedWidthCodec(...)` — 고정폭 전문(은행/카드/COBOL) 파서·포맷터
 - `skill-fmt-edi-x12-edifact-tokenizer`: `DataFormatDiffKit.tokenizeEdi(...)` — EDI X12 / EDIFACT 세그먼트·엘리먼트 토크나이저
+
+## Batch 9 Expansion (Modules #41–#45)
+- `skill-fmt-swift-mt-message-parser`: `DataFormatDiffKit.parseSwiftMt(raw)` — 금융 SWIFT MT(103/940) 블록·태그 파서
+- `skill-fmt-hl7-v2-pipe-message-parser`: `DataFormatDiffKit.parseHl7V2(raw)` — 의료 HL7 v2.x 파이프(`|^~\&`) 세그먼트·필드 파서
+- `skill-fmt-geojson-to-wkt-converter`: `DataFormatDiffKit.geoJsonToWkt(...)` / `wktToGeoJson(...)` — GeoJSON ↔ WKT 양방향 지오메트리 변환기
+- `skill-fmt-svg-path-command-parser`: `DataFormatDiffKit.svgPathBoundingBox(d)` — SVG `<path d>` 명령어 파서 및 바운딩 박스 계산기
+- `skill-fmt-css-inline-style-parser`: `DataFormatDiffKit.sanitizeCssInlineStyle(...)` — CSS 인라인 스타일 파서·정규화 및 위험 속성 새니타이저
