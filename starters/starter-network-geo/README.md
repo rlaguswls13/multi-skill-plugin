@@ -182,3 +182,11 @@ Built JAR artifacts are placed under `modules/<skill-name>/build/libs/<skill-nam
 - `skill-net-geo-vincenty-ellipsoid-dist`: `NetworkGeoKit.vincentyDistanceMeters(...)` — WGS-84 타원체 Vincenty 고정밀 측지 거리 계산기
 - `skill-net-geo-wkt-geometry-parser`: `NetworkGeoKit.parseWkt(wkt)` — Well-Known Text(POINT/LINESTRING/POLYGON) 파서/라이터
 - `skill-net-geo-geojson-feature-codec`: `NetworkGeoKit.encodeGeoJsonFeature(feature)` — RFC 7946 GeoJSON Feature/Collection 경량 코덱
+
+
+## Batch 8 Expansion (Modules #36–#40)
+- `skill-net-geo-kdtree-nearest-neighbor`: `NetworkGeoKit.newGeoKdTree(...)` — 2D 위경도 KD-Tree k-NN 고속 탐색기
+- `skill-net-geo-rtree-spatial-index`: `NetworkGeoKit.newGeoRTree(...)` — 2D MBR R-Tree 공간 인덱스 및 교차/점 포함 질의
+- `skill-net-geo-douglas-peucker-simplifier`: `NetworkGeoKit.simplifyPolyline(...)` — GPS 경로 Douglas-Peucker 단순화 알고리즘
+- `skill-net-geo-dbscan-point-clusterer`: `NetworkGeoKit.clusterGeoDbscan(...)` — Haversine 기반 GPS DBSCAN 밀도 클러스터링
+- `skill-net-geo-utm-wgs84-converter`: `NetworkGeoKit.wgs84ToUtm(...)` — WGS-84 위경도 ↔ UTM 평면 직각 좌표계 양방향 변환기

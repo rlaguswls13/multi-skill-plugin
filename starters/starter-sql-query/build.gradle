@@ -44,4 +44,10 @@ dependencies {
     api project(':modules:skill-sql-hash-shard-consistent-mapper')
     api project(':modules:skill-sql-cdc-row-diff-extractor')
     api project(':modules:skill-sql-audit-trigger-ddl-generator')
+    // Batch 8
+    api project(':modules:skill-sql-comment-stripper-extractor')
+    api project(':modules:skill-sql-script-statement-splitter')
+    api project(':modules:skill-sql-table-dependency-toposort')
+    api project(':modules:skill-sql-data-seed-fixture-generator')
+    api project(':modules:skill-sql-null-safe-predicate-builder')
 }

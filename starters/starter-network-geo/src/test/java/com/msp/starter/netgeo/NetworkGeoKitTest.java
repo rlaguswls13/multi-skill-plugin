@@ -404,4 +404,29 @@ class NetworkGeoKitTest {
                 com.msp.net.geojson.GeoJsonFeatureCodec.Feature.point("p1", 126.978, 37.5665, java.util.Map.of("city", "Seoul")));
         assertTrue(geoJson.contains("\"city\":\"Seoul\""));
     }
+
+    @Test
+    void batch8NetworkGeoSkillsThroughFacade() {
+        var kd = NetworkGeoKit.newGeoKdTree(List.of(
+                new com.msp.net.geokdtree.GeoKdTreeNearestNeighbor.GeoItem<>(37.5665, 126.978, "Seoul")));
+        assertEquals("Seoul", kd.nearest(37.56, 126.98).orElseThrow().item().payload());
+
+        var rt = NetworkGeoKit.<String>newGeoRTree(4);
+        rt.insert(new com.msp.net.geortree.GeoRTreeSpatialIndex.BBox(0, 0, 10, 10), "A");
+        assertEquals(1, rt.queryPoint(5, 5).size());
+
+        var simp = NetworkGeoKit.simplifyPolyline(List.of(
+                new com.msp.net.geodp.DouglasPeuckerSimplifier.Point2D(0, 0),
+                new com.msp.net.geodp.DouglasPeuckerSimplifier.Point2D(5, 0.01),
+                new com.msp.net.geodp.DouglasPeuckerSimplifier.Point2D(10, 0)), 0.1);
+        assertEquals(2, simp.size());
+
+        var db = NetworkGeoKit.clusterGeoDbscan(List.of(
+                new com.msp.net.geodbscan.GeoDbscanClusterer.GeoPoint("1", 37.5665, 126.9780),
+                new com.msp.net.geodbscan.GeoDbscanClusterer.GeoPoint("2", 37.5666, 126.9781)), 500, 2);
+        assertEquals(1, db.clusters().size());
+
+        var utm = NetworkGeoKit.wgs84ToUtm(37.5665, 126.9780);
+        assertEquals(52, utm.zone());
+    }
 }

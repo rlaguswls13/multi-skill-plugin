@@ -519,4 +519,29 @@ public final class SqlQueryKit {
             com.msp.sql.audittrigger.AuditTriggerDdlGenerator.Dialect dialect) {
         return com.msp.sql.audittrigger.AuditTriggerDdlGenerator.generate(sourceTable, auditTable, pkColumn, dialect);
     }
+
+    // -------------------------------------------------------------------------
+    // 36–40. Batch 8 Expansion
+    // -------------------------------------------------------------------------
+
+    public static com.msp.sql.comment.SqlCommentStripperExtractor.StripResult stripSqlComments(String sql) {
+        return com.msp.sql.comment.SqlCommentStripperExtractor.stripAndExtract(sql);
+    }
+
+    public static List<String> splitSqlScript(String script) {
+        return com.msp.sql.splitter.SqlScriptStatementSplitter.split(script);
+    }
+
+    public static com.msp.sql.toposort.SqlTableDependencyTopoSort newTableDependencySorter() {
+        return new com.msp.sql.toposort.SqlTableDependencyTopoSort();
+    }
+
+    public static com.msp.sql.seedgen.SqlSeedFixtureGenerator newSqlSeedGenerator(String tableName) {
+        return new com.msp.sql.seedgen.SqlSeedFixtureGenerator(tableName);
+    }
+
+    public static String buildNullSafeEqualsSql(
+            String leftExpr, String rightExpr, com.msp.sql.nullsafe.SqlNullSafePredicateBuilder.Dialect dialect) {
+        return com.msp.sql.nullsafe.SqlNullSafePredicateBuilder.equalsNullSafe(leftExpr, rightExpr, dialect);
+    }
 }

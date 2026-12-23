@@ -467,4 +467,29 @@ public final class NetworkGeoKit {
     public static String encodeGeoJsonFeature(com.msp.net.geojson.GeoJsonFeatureCodec.Feature feature) {
         return com.msp.net.geojson.GeoJsonFeatureCodec.toGeoJson(feature);
     }
+
+    // --- 36–40. Batch 8 Expansion ---
+
+    public static <T> com.msp.net.geokdtree.GeoKdTreeNearestNeighbor<T> newGeoKdTree(
+            List<com.msp.net.geokdtree.GeoKdTreeNearestNeighbor.GeoItem<T>> items) {
+        return new com.msp.net.geokdtree.GeoKdTreeNearestNeighbor<>(items);
+    }
+
+    public static <T> com.msp.net.geortree.GeoRTreeSpatialIndex<T> newGeoRTree(int maxEntries) {
+        return new com.msp.net.geortree.GeoRTreeSpatialIndex<>(maxEntries);
+    }
+
+    public static List<com.msp.net.geodp.DouglasPeuckerSimplifier.Point2D> simplifyPolyline(
+            List<com.msp.net.geodp.DouglasPeuckerSimplifier.Point2D> points, double epsilon) {
+        return com.msp.net.geodp.DouglasPeuckerSimplifier.simplify(points, epsilon);
+    }
+
+    public static com.msp.net.geodbscan.GeoDbscanClusterer.ClusteringResult clusterGeoDbscan(
+            List<com.msp.net.geodbscan.GeoDbscanClusterer.GeoPoint> points, double epsilonMeters, int minPoints) {
+        return com.msp.net.geodbscan.GeoDbscanClusterer.cluster(points, epsilonMeters, minPoints);
+    }
+
+    public static com.msp.net.geoutm.UtmWgs84Converter.UtmCoord wgs84ToUtm(double lat, double lon) {
+        return com.msp.net.geoutm.UtmWgs84Converter.toUtm(lat, lon);
+    }
 }
