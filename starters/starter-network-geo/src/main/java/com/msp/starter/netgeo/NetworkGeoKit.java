@@ -492,4 +492,30 @@ public final class NetworkGeoKit {
     public static com.msp.net.geoutm.UtmWgs84Converter.UtmCoord wgs84ToUtm(double lat, double lon) {
         return com.msp.net.geoutm.UtmWgs84Converter.toUtm(lat, lon);
     }
+
+    // --- 41–45. Batch 9 Expansion ---
+
+    public static String encodePlusCode(double lat, double lon) {
+        return com.msp.net.pluscode.PlusCodeOlcCodec.encode(lat, lon);
+    }
+
+    public static String encodeMaidenhead(double lat, double lon, int precisionChars) {
+        return com.msp.net.maidenhead.MaidenheadGridCodec.encode(lat, lon, precisionChars);
+    }
+
+    public static com.msp.net.krtm.KoreaTmCoordConverter.TmCoord wgs84ToKoreaTm5186(double lat, double lon) {
+        return com.msp.net.krtm.KoreaTmCoordConverter.toEpsg5186(lat, lon);
+    }
+
+    public static com.msp.net.speedeta.GpsSpeedEtaEstimator.TrackSummary analyzeGpsTrack(
+            List<com.msp.net.speedeta.GpsSpeedEtaEstimator.GpsPoint> points, double maxPlausibleSpeedKmh) {
+        return com.msp.net.speedeta.GpsSpeedEtaEstimator.analyzeTrack(points, maxPlausibleSpeedKmh);
+    }
+
+    public static com.msp.net.corridor.RouteCorridorMatcher.CorridorCheck checkRouteCorridor(
+            List<com.msp.net.corridor.RouteCorridorMatcher.GeoPoint> route,
+            com.msp.net.corridor.RouteCorridorMatcher.GeoPoint position,
+            double corridorRadiusMeters) {
+        return com.msp.net.corridor.RouteCorridorMatcher.check(route, position, corridorRadiusMeters);
+    }
 }

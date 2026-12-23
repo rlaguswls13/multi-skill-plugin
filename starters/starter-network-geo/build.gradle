@@ -52,4 +52,10 @@ dependencies {
     api project(':modules:skill-net-geo-douglas-peucker-simplifier')
     api project(':modules:skill-net-geo-dbscan-point-clusterer')
     api project(':modules:skill-net-geo-utm-wgs84-converter')
+    // Batch 9
+    api project(':modules:skill-net-geo-pluscode-olc-codec')
+    api project(':modules:skill-net-geo-maidenhead-grid-codec')
+    api project(':modules:skill-net-geo-kr-tm-coord-converter')
+    api project(':modules:skill-net-geo-speed-eta-estimator')
+    api project(':modules:skill-net-geo-route-corridor-matcher')
 }

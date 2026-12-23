@@ -544,4 +544,30 @@ public final class SqlQueryKit {
             String leftExpr, String rightExpr, com.msp.sql.nullsafe.SqlNullSafePredicateBuilder.Dialect dialect) {
         return com.msp.sql.nullsafe.SqlNullSafePredicateBuilder.equalsNullSafe(leftExpr, rightExpr, dialect);
     }
+
+    // -------------------------------------------------------------------------
+    // 41–45. Batch 9 Expansion
+    // -------------------------------------------------------------------------
+
+    public static String encodeCompositeCursor(Map<String, String> keys) {
+        return com.msp.sql.compcursor.CompositeKeyCursorCodec.encode(keys);
+    }
+
+    public static com.msp.sql.timeoutbudget.QueryTimeoutBudgetTracker newQueryTimeoutBudget(
+            java.time.Instant deadline, java.time.Duration margin, int maxSeconds, java.time.Clock clock) {
+        return new com.msp.sql.timeoutbudget.QueryTimeoutBudgetTracker(deadline, margin, maxSeconds, clock);
+    }
+
+    public static com.msp.sql.dynproj.DynamicProjectionSelector newDynamicProjection(
+            Map<String, String> fieldToColumn, List<String> defaultFields) {
+        return new com.msp.sql.dynproj.DynamicProjectionSelector(fieldToColumn, defaultFields);
+    }
+
+    public static String buildGroupByRollup(List<String> columns) {
+        return com.msp.sql.rollupcube.AggregateRollupCubeBuilder.rollup(columns);
+    }
+
+    public static com.msp.sql.mergeinto.AnsiMergeIntoBuilder newAnsiMergeInto(String targetTable, String alias) {
+        return new com.msp.sql.mergeinto.AnsiMergeIntoBuilder(targetTable, alias);
+    }
 }

@@ -190,3 +190,10 @@ Built JAR artifacts are placed under `modules/<skill-name>/build/libs/<skill-nam
 - `skill-net-geo-douglas-peucker-simplifier`: `NetworkGeoKit.simplifyPolyline(...)` — GPS 경로 Douglas-Peucker 단순화 알고리즘
 - `skill-net-geo-dbscan-point-clusterer`: `NetworkGeoKit.clusterGeoDbscan(...)` — Haversine 기반 GPS DBSCAN 밀도 클러스터링
 - `skill-net-geo-utm-wgs84-converter`: `NetworkGeoKit.wgs84ToUtm(...)` — WGS-84 위경도 ↔ UTM 평면 직각 좌표계 양방향 변환기
+
+## Batch 9 Expansion (Modules #41–#45)
+- `skill-net-geo-pluscode-olc-codec`: `NetworkGeoKit.encodePlusCode(lat, lon)` — Google Open Location Code (Plus Codes) 인코더/디코더
+- `skill-net-geo-maidenhead-grid-codec`: `NetworkGeoKit.encodeMaidenhead(lat, lon, chars)` — Maidenhead(QTH) 지리 격자 로케이터 코덱
+- `skill-net-geo-kr-tm-coord-converter`: `NetworkGeoKit.wgs84ToKoreaTm5186(lat, lon)` — 한국 중부원점(EPSG:5186) ↔ WGS-84 양방향 변환기
+- `skill-net-geo-speed-eta-estimator`: `NetworkGeoKit.analyzeGpsTrack(...)` — GPS 궤적 속도·이상치 필터·ETA 예측기
+- `skill-net-geo-route-corridor-matcher`: `NetworkGeoKit.checkRouteCorridor(...)` — 차량 GPS 지정 경로(Corridor) 이탈 판별기

@@ -218,3 +218,10 @@ Built JAR artifacts are placed under `modules/<skill-name>/build/libs/<skill-nam
 - `skill-sql-table-dependency-toposort`: `SqlQueryKit.newTableDependencySorter()` — FK 의존성 기반 테이블 CREATE/DROP 위상정렬기
 - `skill-sql-data-seed-fixture-generator`: `SqlQueryKit.newSqlSeedGenerator(...)` — 테이블 스키마 기반 INSERT 시드 픽스처 SQL 생성기
 - `skill-sql-null-safe-predicate-builder`: `SqlQueryKit.buildNullSafeEqualsSql(...)` — DB 방언별 NULL 안전 비교(`IS NOT DISTINCT FROM` / `<=>` / `IS`) 빌더
+
+## Batch 9 Expansion (Modules #41–#45)
+- `skill-sql-composite-key-cursor-codec`: `SqlQueryKit.encodeCompositeCursor(...)` — 다중 컬럼 키셋 커서 Base64URL 코덱 및 튜플 비교 빌더
+- `skill-sql-query-timeout-budget-tracker`: `SqlQueryKit.newQueryTimeoutBudget(...)` — 요청 데드라인 기반 JDBC QueryTimeout 자동 계산기
+- `skill-sql-dynamic-projection-selector`: `SqlQueryKit.newDynamicProjection(...)` — 허용 DTO 필드 화이트리스트 동적 SELECT 프로젝터
+- `skill-sql-aggregate-rollup-cube-builder`: `SqlQueryKit.buildGroupByRollup(...)` — `GROUP BY ROLLUP`/`CUBE`/`GROUPING SETS` 빌더
+- `skill-sql-merge-into-ansi-builder`: `SqlQueryKit.newAnsiMergeInto(...)` — ANSI SQL `MERGE INTO` (PostgreSQL 15+/Oracle/MSSQL) 빌더
