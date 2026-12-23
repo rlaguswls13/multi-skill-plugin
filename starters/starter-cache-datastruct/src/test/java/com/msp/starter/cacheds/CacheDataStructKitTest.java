@@ -484,4 +484,24 @@ class CacheDataStructKitTest {
         dq.offerLast(1); dq.offerLast(2);
         assertEquals(Optional.of(1), dq.offerLast(3));
     }
+
+    @Test
+    void testBatch9DataStructSkillsViaFacade() {
+        int[] a = {3, -1, 2};
+        CacheDataStructKit.radixSortInts(a);
+        assertArrayEquals(new int[]{-1, 2, 3}, a);
+
+        assertEquals(List.of("a", "b"), CacheDataStructKit.timSortCopy(List.of("b", "a"), java.util.Comparator.naturalOrder()));
+
+        var imap = CacheDataStructKit.newPrimitiveIntHashMap();
+        imap.put(7, 70);
+        assertEquals(70, imap.getOrDefault(7, -1));
+
+        var bs = CacheDataStructKit.newRankSelectBitSet(128, 2, 65);
+        assertEquals(65, bs.select1(2));
+
+        var art = CacheDataStructKit.<Integer>newAdaptiveRadixTree();
+        art.put("alpha", 1);
+        assertEquals(1, art.get("alpha"));
+    }
 }

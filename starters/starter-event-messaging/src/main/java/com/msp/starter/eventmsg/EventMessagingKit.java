@@ -392,4 +392,28 @@ public final class EventMessagingKit {
             String startType, String endType, String forbiddenBetweenType, Duration maxWindow) {
         return new com.msp.msg.cep.CepSequencePatternMatcher(startType, endType, forbiddenBetweenType, maxWindow);
     }
+
+    // --- 41–45. Batch 9 Expansion ---
+
+    public static <T> com.msp.msg.changefeed.ChangeFeedCursorStreamer<T> newChangeFeedStreamer() {
+        return new com.msp.msg.changefeed.ChangeFeedCursorStreamer<>();
+    }
+
+    public static <R> com.msp.msg.cmddedup.CommandIdempotencyDedup<R> newCommandIdempotencyDedup(
+            java.time.Clock clock, Duration ttl) {
+        return new com.msp.msg.cmddedup.CommandIdempotencyDedup<>(clock, ttl);
+    }
+
+    public static Map<String, String> recordRetryFailureHeaders(
+            Map<String, String> headers, String originalTopic, String error, java.time.Instant now) {
+        return com.msp.msg.retryhdr.RetryHeaderPropagator.recordFailure(headers, originalTopic, error, now);
+    }
+
+    public static com.msp.msg.envhmac.MessageEnvelopeHmacIntegrity newEnvelopeHmacIntegrity(byte[] secretKey) {
+        return new com.msp.msg.envhmac.MessageEnvelopeHmacIntegrity(secretKey);
+    }
+
+    public static <T> com.msp.msg.tenantbus.TenantIsolatedEventBus<T> newTenantIsolatedEventBus(long maxEventsPerTenant) {
+        return new com.msp.msg.tenantbus.TenantIsolatedEventBus<>(maxEventsPerTenant);
+    }
 }
