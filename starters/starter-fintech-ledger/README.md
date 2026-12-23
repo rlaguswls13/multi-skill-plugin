@@ -221,3 +221,10 @@ Built JAR artifacts are placed under `modules/<skill-name>/build/libs/<skill-nam
 - `skill-fin-kr-cash-receipt-validator`: `FintechLedgerKit.validateKoreanCashReceipt(...)` — 한국 현금영수증 식별번호(휴대폰/사업자/카드) 검증기
 - `skill-fin-kr-resident-corp-reg-check`: `FintechLedgerKit.isValidKoreanCorpRegNumber(...)` — 한국 법인등록번호(13자리) 체크디지트 검증기
 - `skill-fin-currency-word-korean-check`: `FintechLedgerKit.toKoreanCheckAmount(...)` — 수표/계약서용 한글 금액 표기(`일금 일백이십만원정`) 변환기
+
+## Batch 9 Expansion (Modules #41–#45)
+- `skill-fin-balance-sheet-trial-check`: `FintechLedgerKit.verifyTrialBalance(lines)` — 계정별 시산표 차변/대변 대차평형 검증기
+- `skill-fin-journal-entry-template`: `FintechLedgerKit.saleJournalWithVat(...)` — 매출/환불/PG정산 표준 복식부기 분개 템플릿 생성기
+- `skill-fin-split-bill-debt-simplifier`: `FintechLedgerKit.simplifyGroupDebts(balances)` — 그룹 더치페이 최소 이체 횟수 채무 단순화 솔버
+- `skill-fin-usage-meter-aggregator`: `FintechLedgerKit.newUsageMeterAggregator()` — API/스토리지 종량제 사용량 집계 및 누진 티어 과금기
+- `skill-fin-prepaid-wallet-balance-guard`: `FintechLedgerKit.newPrepaidWallet(balance)` — 음수 방지 선불 지갑 Hold/Capture/Release 잔액 가드

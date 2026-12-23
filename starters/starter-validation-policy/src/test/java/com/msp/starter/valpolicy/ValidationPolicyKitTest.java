@@ -518,4 +518,21 @@ class ValidationPolicyKitTest {
         assertTrue(ValidationPolicyKit.isDisposableEmail("u@mailinator.com"));
         assertFalse(ValidationPolicyKit.checkKeyboardPasswordPattern("myQwerty!", 4).safe());
     }
+
+    @Test
+    void batch9ValidationSkillsViaFacade() {
+        assertTrue(ValidationPolicyKit.validateJsonPayloadContract(
+                Map.of("id", "A1"),
+                List.of(com.msp.val.jsoncontract.JsonPayloadContractChecker.FieldRule.requiredString("id", "^A\\d+$"))).valid());
+
+        assertTrue(ValidationPolicyKit.assessBotRisk(
+                new com.msp.val.botscore.RateAbuseBotHeuristics.RequestSignal("curl/8.0", Map.of(), 5), 50).likelyBot());
+
+        var dup = ValidationPolicyKit.newDuplicateSubmissionGuard(java.time.Clock.systemUTC(), java.time.Duration.ofSeconds(10));
+        assertTrue(dup.tryAcquire("u1", "pay", "p"));
+        assertFalse(dup.tryAcquire("u1", "pay", "p"));
+
+        assertFalse(ValidationPolicyKit.scanUnicodeBidiTrojan("a\u202Eb").safe());
+        assertEquals("a\\2ab", ValidationPolicyKit.escapeLdapFilterValue("a*b"));
+    }
 }

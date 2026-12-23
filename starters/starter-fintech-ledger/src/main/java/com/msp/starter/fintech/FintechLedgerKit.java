@@ -529,4 +529,29 @@ public final class FintechLedgerKit {
     public static String toKoreanCheckAmount(long amountKrw) {
         return com.msp.fin.krwordamt.KoreanCurrencyWordConverter.toFormalCheckText(amountKrw);
     }
+
+    // --- 41–45. Batch 9 Expansion ---
+
+    public static com.msp.fin.trialbal.TrialBalanceVerifier.TrialBalanceReport verifyTrialBalance(
+            List<com.msp.fin.trialbal.TrialBalanceVerifier.AccountLine> lines) {
+        return com.msp.fin.trialbal.TrialBalanceVerifier.verify(lines);
+    }
+
+    public static com.msp.fin.journal.JournalEntryTemplateEngine.JournalEntry saleJournalWithVat(
+            BigDecimal grossAmount, BigDecimal vatRate, int scale) {
+        return com.msp.fin.journal.JournalEntryTemplateEngine.saleWithVat(grossAmount, vatRate, scale);
+    }
+
+    public static List<com.msp.fin.splitbill.SplitBillDebtSimplifier.Transfer> simplifyGroupDebts(
+            Map<String, BigDecimal> netBalances) {
+        return com.msp.fin.splitbill.SplitBillDebtSimplifier.simplify(netBalances);
+    }
+
+    public static com.msp.fin.usagemeter.UsageMeterAggregator newUsageMeterAggregator() {
+        return new com.msp.fin.usagemeter.UsageMeterAggregator();
+    }
+
+    public static com.msp.fin.walletguard.PrepaidWalletBalanceGuard newPrepaidWallet(BigDecimal initialBalance) {
+        return new com.msp.fin.walletguard.PrepaidWalletBalanceGuard(initialBalance);
+    }
 }

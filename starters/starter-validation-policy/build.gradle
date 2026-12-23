@@ -49,4 +49,10 @@ dependencies {
     api project(':modules:skill-val-profanity-homoglyph-shield')
     api project(':modules:skill-val-disposable-email-domain')
     api project(':modules:skill-val-password-hibp-pattern-guard')
+    // Batch 9
+    api project(':modules:skill-val-json-payload-contract-check')
+    api project(':modules:skill-val-rate-abuse-bot-heuristics')
+    api project(':modules:skill-val-duplicate-submission-guard')
+    api project(':modules:skill-val-unicode-bidi-trojan-guard')
+    api project(':modules:skill-val-ldap-filter-dn-escaper')
 }

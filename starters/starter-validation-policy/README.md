@@ -244,3 +244,10 @@ Built JAR artifacts are placed under `modules/<skill-name>/build/libs/<skill-nam
 - `skill-val-profanity-homoglyph-shield`: `ValidationPolicyKit.newProfanityShield(...)` — 특수기호·유사문자 치환 비속어·스팸 차단기
 - `skill-val-disposable-email-domain`: `ValidationPolicyKit.isDisposableEmail(...)` — 일회용/임시 이메일 도메인 매칭 차단기
 - `skill-val-password-hibp-pattern-guard`: `ValidationPolicyKit.checkKeyboardPasswordPattern(...)` — 키보드 연속패턴(`qwerty`/`1234`)·반복문자 취약 비밀번호 차단기
+
+## Batch 9 Expansion (Modules #41–#45)
+- `skill-val-json-payload-contract-check`: `ValidationPolicyKit.validateJsonPayloadContract(...)` — API 페이로드 필수 필드·타입·정규식 경량 계약 검사기
+- `skill-val-rate-abuse-bot-heuristics`: `ValidationPolicyKit.assessBotRisk(...)` — User-Agent·헤더 누락·초고속 요청 간격 봇 휴리스틱 점수기
+- `skill-val-duplicate-submission-guard`: `ValidationPolicyKit.newDuplicateSubmissionGuard(...)` — 페이로드 해시 기반 단시간 중복 폼/결제 제출 차단기
+- `skill-val-unicode-bidi-trojan-guard`: `ValidationPolicyKit.scanUnicodeBidiTrojan(text)` — Trojan Source 유니코드 BiDi 제어문자 탐지·제거기
+- `skill-val-ldap-filter-dn-escaper`: `ValidationPolicyKit.escapeLdapFilterValue(...)` / `escapeLdapDnValue(...)` — RFC 4514/4515 LDAP 인젝션 이스케이퍼
