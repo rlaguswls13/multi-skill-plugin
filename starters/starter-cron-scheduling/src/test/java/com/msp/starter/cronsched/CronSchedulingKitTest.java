@@ -450,4 +450,20 @@ class CronSchedulingKitTest {
         assertEquals(1, CronSchedulingKit.mergeSessionWindows(List.of(t0, t0.plusSeconds(30)), Duration.ofMinutes(1)).size());
         assertEquals(t0, CronSchedulingKit.assignTumblingWindow(t0.plusSeconds(30), Duration.ofMinutes(5)).start());
     }
+
+    @Test
+    void batch10TimeSkillsThroughFacade() {
+        Instant t0 = Instant.parse("2026-12-01T00:00:00Z");
+        var ramp = CronSchedulingKit.newRateRampUp(0.0, 100.0, Duration.ofMinutes(10),
+                com.msp.time.rampup.RateScheduleRampUp.Curve.LINEAR, 1);
+        assertEquals(50.0, ramp.rateAt(t0, t0.plus(Duration.ofMinutes(5))), 1e-6);
+        assertEquals("*/15 9-12 * * 1-5", CronSchedulingKit.compressCron5("0,15,30,45 9,10,11,12 * * 1,2,3,4,5"));
+        assertEquals("1994-**-**", CronSchedulingKit.redactBirthDate(
+                LocalDate.of(1994, 7, 15), com.msp.time.datemask.BirthDateMaskRedactor.Policy.MASK_MONTH_DAY, null));
+        assertEquals(120, CronSchedulingKit.splitPayrollShift(
+                LocalDateTime.of(2026, 12, 1, 9, 0), LocalDateTime.of(2026, 12, 1, 19, 0), 480, false).overtimeMinutes());
+        var rq = CronSchedulingKit.newAppointmentReminderQueue();
+        rq.schedule("a1", t0.plus(Duration.ofHours(2)), List.of(Duration.ofHours(1)), "PUSH");
+        assertEquals(1, rq.pollDue(t0.plus(Duration.ofHours(1))).size());
+    }
 }

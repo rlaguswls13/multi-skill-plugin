@@ -56,4 +56,10 @@ dependencies {
     api project(':modules:skill-time-batch-window-watermark')
     api project(':modules:skill-time-session-window-merger')
     api project(':modules:skill-time-tumbling-hopping-window')
+    // Batch 10
+    api project(':modules:skill-time-rate-schedule-ramp-up')
+    api project(':modules:skill-time-cron-expression-compressor')
+    api project(':modules:skill-time-date-mask-redactor')
+    api project(':modules:skill-time-payroll-overtime-splitter')
+    api project(':modules:skill-time-appointment-reminder-queue')
 }

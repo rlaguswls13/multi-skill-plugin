@@ -59,4 +59,10 @@ dependencies {
     api project(':modules:skill-sys-shutdown-hook-ordered-runner')
     api project(':modules:skill-sys-signal-safe-reload-trigger')
     api project(':modules:skill-sys-daemon-heartbeat-file-touch')
+    // Batch 10
+    api project(':modules:skill-sys-pipe-tee-multiplex-stream')
+    api project(':modules:skill-sys-counting-digest-stream')
+    api project(':modules:skill-sys-chunked-file-upload-assembler')
+    api project(':modules:skill-sys-archive-tar-writer-ustar')
+    api project(':modules:skill-sys-env-secret-file-resolver')
 }
