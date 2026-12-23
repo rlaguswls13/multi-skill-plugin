@@ -361,6 +361,28 @@ class TestingChaosKitTest {
         assertTrue(TestingChaosKit.compareGoldenCsv("a,b\n1,2.0", "b,a\n2.001,1", 0.01).equal());
     }
 
+    @Test
+    void batch8TestingSkillsViaFacade() throws Exception {
+        var cmp = TestingChaosKit.<Integer, Integer>newShadowTrafficComparator(
+                x -> x + 1, x -> x + 1, java.util.Objects::equals, Runnable::run);
+        assertTrue(cmp.executeAndCompare(5).join().matched());
+
+        assertTrue(TestingChaosKit.evaluatePerfRegressionP95(
+                new double[]{10, 11, 12}, new double[]{10, 11, 12.5}, 0.10).passed());
+
+        assertFalse(TestingChaosKit.newThreadLeakDetector().check(() -> {}).hasLeaks());
+
+        var closeSpy = TestingChaosKit.newResourceCloseSpyGuard();
+        try (var r = closeSpy.track("r1", () -> {})) {
+            assertEquals("r1", r.label());
+        }
+        assertDoesNotThrow(closeSpy::assertAllClosed);
+
+        var stub = TestingChaosKit.failTimesThenReturn(1, "done");
+        assertThrows(IllegalStateException.class, stub::get);
+        assertEquals("done", stub.get());
+    }
+
     private static boolean runSafely(ChaosMonkey monkey) {
         try {
             monkey.maybeFault();

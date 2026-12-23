@@ -343,4 +343,34 @@ public final class TestingChaosKit {
             String expectedCsv, String actualCsv, double epsilon) {
         return com.msp.test.goldencsv.GoldenCsvComparator.compare(expectedCsv, actualCsv, epsilon);
     }
+
+    // --- 36. Shadow Traffic Comparator (Batch 8) ---
+    public static <Req, Res> com.msp.test.shadowcmp.ShadowTrafficComparator<Req, Res> newShadowTrafficComparator(
+            java.util.function.Function<Req, Res> primary,
+            java.util.function.Function<Req, Res> candidate,
+            java.util.function.BiPredicate<Res, Res> equality,
+            java.util.concurrent.Executor executor) {
+        return new com.msp.test.shadowcmp.ShadowTrafficComparator<>(primary, candidate, equality, executor);
+    }
+
+    // --- 37. Performance Regression Gate (Batch 8) ---
+    public static com.msp.test.perfgate.PerfRegressionGate.GateResult evaluatePerfRegressionP95(
+            double[] baselineSamples, double[] candidateSamples, double maxRegressionRatio) {
+        return com.msp.test.perfgate.PerfRegressionGate.evaluateP95(baselineSamples, candidateSamples, maxRegressionRatio);
+    }
+
+    // --- 38. Thread Leak Detector (Batch 8) ---
+    public static com.msp.test.threadleak.ThreadLeakDetector newThreadLeakDetector() {
+        return com.msp.test.threadleak.ThreadLeakDetector.defaultDetector();
+    }
+
+    // --- 39. Resource Close Spy Guard (Batch 8) ---
+    public static com.msp.test.closespy.ResourceCloseSpyGuard newResourceCloseSpyGuard() {
+        return new com.msp.test.closespy.ResourceCloseSpyGuard();
+    }
+
+    // --- 40. Retry Rule Verifier Stub (Batch 8) ---
+    public static <T> com.msp.test.retryverify.RetryRuleVerifierStub<T> failTimesThenReturn(int failCount, T value) {
+        return com.msp.test.retryverify.RetryRuleVerifierStub.failTimesThenReturn(failCount, value);
+    }
 }

@@ -171,3 +171,10 @@ Built JAR artifacts are placed under `modules/<skill-name>/build/libs/<skill-nam
 - `skill-test-temp-file-tree-builder`: `TestingChaosKit.newTempFileTree()` — 선언적 DSL 임시 디렉터리·파일 트리 빌더
 - `skill-test-fixture-yaml-json-loader`: `TestingChaosKit.interpolateFixture(...)` — 클래스패스 테스트 픽스처 로딩·변수 치환 로더
 - `skill-test-golden-csv-comparator`: `TestingChaosKit.compareGoldenCsv(...)` — 컬럼 순서 무시·부동소수점 오차 허용 CSV 비교기
+
+## Batch 8 Expansion (Modules #36–#40)
+- `skill-test-shadow-traffic-comparator`: `TestingChaosKit.newShadowTrafficComparator(...)` — 비동기 섀도우 트래픽(Prod vs Candidate) 비교기 및 예외 격리 통계
+- `skill-test-perf-regression-gate`: `TestingChaosKit.evaluatePerfRegressionP95(...)` — 기준 대비 P95 지연시간 성능 회귀 게이트
+- `skill-test-thread-leak-detector-rule`: `TestingChaosKit.newThreadLeakDetector()` — 실행 전후 비데몬 스레드 누수 감지기
+- `skill-test-resource-close-spy-guard`: `TestingChaosKit.newResourceCloseSpyGuard()` — `AutoCloseable` `close()` 누락 및 이중 해제 감시 스파이
+- `skill-test-retry-rule-verifier`: `TestingChaosKit.failTimesThenReturn(n, val)` — 재시도 로직 검증용 N회 실패 후 성공 결정론적 스텁

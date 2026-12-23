@@ -43,4 +43,10 @@ dependencies {
     api project(':modules:skill-cloud-cost-unit-calculator')
     api project(':modules:skill-cloud-autoscaler-hpa-simulator')
     api project(':modules:skill-cloud-spot-interruption-handler')
+    // Batch 8
+    api project(':modules:skill-cloud-backup-manifest-catalog')
+    api project(':modules:skill-cloud-migration-lock-coordinator')
+    api project(':modules:skill-cloud-version-skew-detector')
+    api project(':modules:skill-cloud-deprecation-sunset-tracker')
+    api project(':modules:skill-cloud-webhook-event-catalog')
 }

@@ -1,0 +1,1 @@
+description = 'Deterministic fail-N-times-then-succeed counting stub for retry logic verification'

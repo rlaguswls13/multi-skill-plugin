@@ -382,4 +382,30 @@ class CloudConfigKitTest {
         var spot = CloudConfigKit.newSpotInterruptionHandler().registerHook("save", () -> {});
         assertTrue(spot.onInterruptionNotice(Instant.now()).allSucceeded());
     }
+
+    @Test
+    void batch8CloudSkillsViaFacade() {
+        var bcat = CloudConfigKit.newBackupManifestCatalog();
+        bcat.register(new com.msp.cloud.backupcat.BackupManifestCatalog.SnapshotManifest(
+                "full-1", com.msp.cloud.backupcat.BackupManifestCatalog.SnapshotType.FULL, null, "sha", 100, Instant.EPOCH));
+        assertEquals(1, bcat.resolveRestoreChain("full-1").size());
+
+        var lock = CloudConfigKit.newMigrationLockCoordinator(Clock.fixed(Instant.parse("2026-12-01T00:00:00Z"), ZoneOffset.UTC));
+        var lease = lock.tryAcquire("pod-1", Duration.ofSeconds(30)).orElseThrow();
+        assertTrue(lock.release("pod-1", lease.fencingToken()));
+
+        var skew = CloudConfigKit.newVersionSkewDetector("2.0.0", "2.2.0");
+        assertEquals(com.msp.cloud.versionskew.VersionSkewDetector.CompatibilityStatus.FORCE_UPDATE_REQUIRED,
+                skew.evaluate("1.9.0").status());
+
+        var sunset = CloudConfigKit.newDeprecationSunsetTracker(Clock.fixed(Instant.parse("2026-06-01T00:00:00Z"), ZoneOffset.UTC))
+                .register("/v1/items", Instant.parse("2026-01-01T00:00:00Z"), Instant.parse("2026-12-31T00:00:00Z"), "/v2/items");
+        assertTrue(sunset.recordAndAdvise("/v1/items", "app").deprecated());
+
+        var wh = CloudConfigKit.newWebhookEventCatalog().register(
+                new com.msp.cloud.webhookcat.WebhookEventCatalog.EventSchema(
+                        "order.created", "1.0", java.util.Set.of("id"),
+                        new com.msp.cloud.webhookcat.WebhookEventCatalog.DeliveryPolicy(Duration.ofSeconds(3), 2)));
+        assertEquals(1, wh.matchSubscriptionPattern("order.*").size());
+    }
 }

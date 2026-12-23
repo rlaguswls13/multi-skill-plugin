@@ -186,3 +186,10 @@ Built JAR artifacts are placed under `modules/<skill-name>/build/libs/<skill-nam
 - `skill-cloud-cost-unit-calculator`: `CloudConfigKit.estimateCloudCost(usage, rates)` — CPU/메모리/스토리지/트래픽 클라우드 원가 추정기
 - `skill-cloud-autoscaler-hpa-simulator`: `CloudConfigKit.newHpaSimulator(policy, initial)` — 목표 사용률·쿨다운 반영 HPA 레플리카 시뮬레이터
 - `skill-cloud-spot-interruption-handler`: `CloudConfigKit.newSpotInterruptionHandler()` — 스팟 인스턴스 종료 예고 체크포인트·드레인 핸들러
+
+## Batch 8 Expansion (Modules #36–#40)
+- `skill-cloud-backup-manifest-catalog`: `CloudConfigKit.newBackupManifestCatalog()` — 백업 스냅샷 메타데이터·체크섬·증분 복원 체인 카탈로그
+- `skill-cloud-migration-lock-coordinator`: `CloudConfigKit.newMigrationLockCoordinator(clock)` — 다중 인스턴스 스키마 마이그레이션 단일 실행 리스 락 가드
+- `skill-cloud-version-skew-detector`: `CloudConfigKit.newVersionSkewDetector(min, rec)` — 클라이언트-서버 최소 API 버전 호환성·강제 업데이트 감지기
+- `skill-cloud-deprecation-sunset-tracker`: `CloudConfigKit.newDeprecationSunsetTracker(clock)` — 폐기 예정 API 호출 통계 및 RFC 8594 Sunset 경고 헤더 생성기
+- `skill-cloud-webhook-event-catalog`: `CloudConfigKit.newWebhookEventCatalog()` — 구독 가능한 웹훅 이벤트 스키마·와일드카드 필터·전송 정책 레지스트리

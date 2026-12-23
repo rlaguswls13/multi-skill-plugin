@@ -1,0 +1,1 @@
+description = 'AutoCloseable close() omission and double-close spy guard for resource leak testing'
