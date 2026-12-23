@@ -204,3 +204,11 @@ boolean allowed = CryptoPkiKit.jwtHasScope(List.of("orders:*"), "orders:read");
 - `skill-crypto-format-preserving-feistel`: `CryptoPkiKit.newFormatPreservingFeistel(key)` — Feistel 네트워크 기반 포맷 보존 암호화(FPE-Lite)
 - `skill-crypto-deterministic-siv-token`: `CryptoPkiKit.newDeterministicSivToken(masterKey)` — 검색 가능한 결정적 SIV 토큰화/역토큰화 엔진
 - `skill-crypto-blind-index-hmac-builder`: `CryptoPkiKit.newBlindIndexHmacBuilder(key, bytes)` — 암호화 DB 컬럼 검색용 정규화 Blind Index HMAC 빌더
+
+
+## Batch 8 Expansion (Modules #36–#40)
+- `skill-crypto-password-breach-kanonymity`: `CryptoPkiKit.checkPasswordBreachRange(...)` — SHA-1 5바이트 k-Anonymity 유출 비밀번호 프리픽스 매처
+- `skill-crypto-password-policy-validator`: `CryptoPkiKit.newNistPasswordPolicyValidator()` — NIST SP 800-63B 비밀번호 정책·사전어·반복문자 검증기
+- `skill-crypto-otp-backup-recovery-codes`: `CryptoPkiKit.generateBackupRecoveryCodes(...)` — 일회용 2FA 복구 코드 생성·솔트 SHA-256 해싱·소진 관리기
+- `skill-crypto-mtls-client-dn-extractor`: `CryptoPkiKit.parseMtlsClientDn(...)` — mTLS 클라이언트 인증서 RFC 2253 DN/CN/OU/O/C 파서
+- `skill-crypto-jwk-thumbprint-uri-builder`: `CryptoPkiKit.buildJwkThumbprintUri(...)` — RFC 9278 JWK Thumbprint URI 생성·파싱기

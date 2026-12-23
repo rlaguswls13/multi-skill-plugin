@@ -434,4 +434,25 @@ class HttpProtocolKitTest {
         assertFalse(robots.isAllowed("Bot", "/private/x"));
         assertTrue(robots.isAllowed("Bot", "/private/ok"));
     }
+
+    @Test
+    void batch8HttpSkillsThroughFacade() {
+        String sitemap = HttpProtocolKit.buildSitemapXml(List.of(
+                new com.msp.http.sitemap.SitemapXmlStreamBuilder.UrlEntry("https://example.com/", "2026-12-23", "daily", 1.0)));
+        assertTrue(sitemap.contains("<loc>https://example.com/</loc>"));
+
+        String rss = com.msp.http.feed.RssAtomFeedParser.buildRss2("Blog", "https://example.com", "Desc", List.of());
+        assertEquals("Blog", HttpProtocolKit.parseRssOrAtomFeed(rss).title());
+
+        var og = HttpProtocolKit.extractOpenGraphMeta("<meta property=\"og:title\" content=\"Hi\"/>");
+        assertEquals("Hi", og.openGraph().get("og:title"));
+
+        var router = HttpProtocolKit.newStandardApiVersionRouter("v1", java.util.Set.of("v1", "v2"));
+        assertEquals("v2", router.resolve(new com.msp.http.apiversion.ApiVersionHeaderRouter.RequestContext(
+                "/v2/items", Map.of(), Map.of())).version());
+
+        var ant = HttpProtocolKit.newAntPathMatcher("/api/{ver}/**");
+        assertTrue(ant.matches("/api/v2/orders/1"));
+        assertEquals("v2", ant.extractVariables("/api/v2/orders/1").get("ver"));
+    }
 }

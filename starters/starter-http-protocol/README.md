@@ -185,3 +185,11 @@ byte[] wire = HttpProtocolKit.encodeChunkedTransfer(body, 1024, Map.of("X-Checks
 - `skill-http-server-timing-header-builder`: `HttpProtocolKit.newServerTimingBuilder()` — W3C Server-Timing 성능 계측 응답 헤더 빌더
 - `skill-http-early-hints-103-link-builder`: `HttpProtocolKit.newEarlyHintsLinkBuilder()` — HTTP 103 Early Hints preload/preconnect 헤더 빌더
 - `skill-http-robots-txt-rule-matcher`: `HttpProtocolKit.parseRobotsTxt(...)` — RFC 9309 robots.txt Allow/Disallow/Crawl-delay 매처
+
+
+## Batch 8 Expansion (Modules #36–#40)
+- `skill-http-sitemap-xml-stream-builder`: `HttpProtocolKit.buildSitemapXml(...)` — 대용량 `sitemap.xml` & `sitemapindex.xml` 스트리밍 빌더
+- `skill-http-rss-atom-feed-parser`: `HttpProtocolKit.parseRssOrAtomFeed(...)` — XXE 차단 RSS 2.0 / Atom 1.0 피드 파서 및 빌더
+- `skill-http-opengraph-meta-extractor`: `HttpProtocolKit.extractOpenGraphMeta(...)` — HTML OpenGraph(`og:*`), Twitter Card, `<title>`, canonical 추출기
+- `skill-http-api-version-header-router`: `HttpProtocolKit.newStandardApiVersionRouter(...)` — Path/Header/Accept/Query API 버전 라우팅 해석기
+- `skill-http-path-pattern-ant-matcher`: `HttpProtocolKit.newAntPathMatcher(...)` — Ant/Spring 스타일 URL 패턴 매칭(`?`/`*`/`**`/`{var}`) 및 변수 추출기

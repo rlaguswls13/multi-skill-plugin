@@ -506,4 +506,22 @@ class CryptoPkiKitTest {
                 bi.buildIndex("users.email", "BOB@example.com", com.msp.crypto.blindindex.BlindIndexHmacBuilder.Normalizer.EMAIL_CANONICAL),
                 bi.buildIndex("users.email", "bob+tag@example.com", com.msp.crypto.blindindex.BlindIndexHmacBuilder.Normalizer.EMAIL_CANONICAL));
     }
+
+    @Test
+    void batch8CryptoSkillsThroughFacade() {
+        var breach = CryptoPkiKit.checkPasswordBreachRange("password", "1E4C9B93F3F0682250B6CF8331B7EE68FD8:10\n");
+        assertTrue(breach.breached());
+
+        assertTrue(CryptoPkiKit.newNistPasswordPolicyValidator().validate("correct-horse-battery-2026").valid());
+
+        var codes = CryptoPkiKit.generateBackupRecoveryCodes(4, 4, 2);
+        assertTrue(com.msp.crypto.recoverycodes.OtpBackupRecoveryCodes
+                .verifyAndConsume(codes.plaintextCodes().get(0), codes.storedCodes()).matched());
+
+        var dn = CryptoPkiKit.parseMtlsClientDn("CN=svc.prod,OU=Core,O=Acme,C=KR");
+        assertEquals("svc.prod", dn.commonName().orElseThrow());
+
+        String uri = CryptoPkiKit.buildJwkThumbprintUri(java.util.Map.of("kty", "OKP", "crv", "Ed25519", "x", "abc"));
+        assertTrue(uri.startsWith("urn:ietf:params:oauth:jwk-thumbprint:sha-256:"));
+    }
 }
