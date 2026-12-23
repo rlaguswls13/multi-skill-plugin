@@ -373,4 +373,31 @@ public final class TestingChaosKit {
     public static <T> com.msp.test.retryverify.RetryRuleVerifierStub<T> failTimesThenReturn(int failCount, T value) {
         return com.msp.test.retryverify.RetryRuleVerifierStub.failTimesThenReturn(failCount, value);
     }
+
+    // --- 41–45. Batch 9 Expansion ---
+    public static com.msp.test.circuitsim.CircuitStateSimulator newCircuitStateSimulator(
+            java.time.Clock clock, int failureThreshold, java.time.Duration openDuration, int halfOpenSuccesses) {
+        return new com.msp.test.circuitsim.CircuitStateSimulator(clock, failureThreshold, openDuration, halfOpenSuccesses);
+    }
+
+    public static com.msp.test.rateprobe.RateLimitBurstProber.ProbeReport probeRateLimitBurst(
+            java.util.function.LongPredicate tryAcquireAtMillis, long startMillis, int count) {
+        return com.msp.test.rateprobe.RateLimitBurstProber.probeBurst(tryAcquireAtMillis, startMillis, count);
+    }
+
+    public static com.msp.test.mojibake.EncodingMojibakeProber.ProbeReport probeEncodingMojibake(
+            java.util.function.UnaryOperator<String> pipeline) {
+        return com.msp.test.mojibake.EncodingMojibakeProber.verifyRoundTrip(pipeline);
+    }
+
+    public static com.msp.test.secpayload.SecurityPayloadCorpus.DefenseReport verifySecurityPayloadsBlocked(
+            com.msp.test.secpayload.SecurityPayloadCorpus.Category category,
+            java.util.function.Predicate<String> isBlocked) {
+        return com.msp.test.secpayload.SecurityPayloadCorpus.verifyAllBlocked(category, isBlocked);
+    }
+
+    public static com.msp.test.redosbench.RegexRedosBenchmark.ProbeResult probeRegexRedos(
+            String regex, String repeatUnit, int repeatCount, String suffix, long maxCharReads) {
+        return com.msp.test.redosbench.RegexRedosBenchmark.probe(regex, repeatUnit, repeatCount, suffix, maxCharReads);
+    }
 }

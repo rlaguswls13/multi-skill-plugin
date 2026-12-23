@@ -178,3 +178,10 @@ Built JAR artifacts are placed under `modules/<skill-name>/build/libs/<skill-nam
 - `skill-test-thread-leak-detector-rule`: `TestingChaosKit.newThreadLeakDetector()` — 실행 전후 비데몬 스레드 누수 감지기
 - `skill-test-resource-close-spy-guard`: `TestingChaosKit.newResourceCloseSpyGuard()` — `AutoCloseable` `close()` 누락 및 이중 해제 감시 스파이
 - `skill-test-retry-rule-verifier`: `TestingChaosKit.failTimesThenReturn(n, val)` — 재시도 로직 검증용 N회 실패 후 성공 결정론적 스텁
+
+## Batch 9 Expansion (Modules #41–#45)
+- `skill-test-circuit-state-simulator`: `TestingChaosKit.newCircuitStateSimulator(...)` — 결정론적 서킷 브레이커 상태 전이 시나리오 시뮬레이터
+- `skill-test-rate-limit-burst-prober`: `TestingChaosKit.probeRateLimitBurst(...)` — 레이트 리미터 버스트·지속 처리량 정확도 검증 프로버
+- `skill-test-encoding-mojibake-prober`: `TestingChaosKit.probeEncodingMojibake(pipeline)` — 한글·이모지·다국어 UTF-8 깨짐(Mojibake) 회귀 코퍼스
+- `skill-test-security-payload-corpus`: `TestingChaosKit.verifySecurityPayloadsBlocked(...)` — SQLi/XSS/PathTraversal/SSRF/CRLF 방어 회귀 페이로드 코퍼스
+- `skill-test-regex-redos-benchmark`: `TestingChaosKit.probeRegexRedos(...)` — 스텝 예산 기반 결정론적 ReDoS 역추적 벤치마크 프로브

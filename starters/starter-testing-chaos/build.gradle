@@ -49,4 +49,10 @@ dependencies {
     api project(':modules:skill-test-thread-leak-detector-rule')
     api project(':modules:skill-test-resource-close-spy-guard')
     api project(':modules:skill-test-retry-rule-verifier')
+    // Batch 9
+    api project(':modules:skill-test-circuit-state-simulator')
+    api project(':modules:skill-test-rate-limit-burst-prober')
+    api project(':modules:skill-test-encoding-mojibake-prober')
+    api project(':modules:skill-test-security-payload-corpus')
+    api project(':modules:skill-test-regex-redos-benchmark')
 }

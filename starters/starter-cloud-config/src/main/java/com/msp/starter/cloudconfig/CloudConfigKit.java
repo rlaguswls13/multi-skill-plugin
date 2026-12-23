@@ -392,4 +392,32 @@ public final class CloudConfigKit {
     public static com.msp.cloud.webhookcat.WebhookEventCatalog newWebhookEventCatalog() {
         return new com.msp.cloud.webhookcat.WebhookEventCatalog();
     }
+
+    // 41–45. Batch 9 Expansion
+    public static com.msp.cloud.compliance.ComplianceAuditSnapshotExporter.ComplianceSnapshot exportComplianceSnapshot(
+            String framework, java.time.Instant generatedAt,
+            Map<String, String> config, Map<String, java.util.Set<String>> rolePermissions) {
+        return com.msp.cloud.compliance.ComplianceAuditSnapshotExporter.export(
+                framework, generatedAt, config, rolePermissions);
+    }
+
+    public static com.msp.cloud.ipallowlist.IpAllowlistSyncStore newIpAllowlistSyncStore() {
+        return new com.msp.cloud.ipallowlist.IpAllowlistSyncStore();
+    }
+
+    public static com.msp.cloud.failover.RegionFailoverPlanner.FailoverDecision evaluateRegionFailover(
+            com.msp.cloud.failover.RegionFailoverPlanner.RegionHealth primary,
+            com.msp.cloud.failover.RegionFailoverPlanner.RegionHealth dr,
+            com.msp.cloud.failover.RegionFailoverPlanner.FailoverPolicy policy) {
+        return com.msp.cloud.failover.RegionFailoverPlanner.evaluate(primary, dr, policy);
+    }
+
+    public static <K, V> com.msp.cloud.warmup.CacheWarmupOrchestrator<K, V> newCacheWarmupOrchestrator(
+            double minSuccessRatioForReady) {
+        return new com.msp.cloud.warmup.CacheWarmupOrchestrator<>(minSuccessRatioForReady);
+    }
+
+    public static com.msp.cloud.checkpoint.BatchJobCheckpointStore newBatchJobCheckpointStore(Clock clock) {
+        return new com.msp.cloud.checkpoint.BatchJobCheckpointStore(clock);
+    }
 }

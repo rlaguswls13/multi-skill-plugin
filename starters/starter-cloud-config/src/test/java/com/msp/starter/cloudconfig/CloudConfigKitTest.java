@@ -408,4 +408,28 @@ class CloudConfigKitTest {
                         new com.msp.cloud.webhookcat.WebhookEventCatalog.DeliveryPolicy(Duration.ofSeconds(3), 2)));
         assertEquals(1, wh.matchSubscriptionPattern("order.*").size());
     }
+
+    @Test
+    void batch9CloudSkillsViaFacade() {
+        var snap = CloudConfigKit.exportComplianceSnapshot(
+                "SOC2", Instant.EPOCH, Map.of("api.secret", "x"), Map.of("admin", java.util.Set.of("READ")));
+        assertTrue(snap.canonicalJson().contains("***REDACTED***"));
+
+        var allow = CloudConfigKit.newIpAllowlistSyncStore();
+        allow.sync(List.of("10.0.0.0/24"));
+        assertTrue(allow.isAllowed("10.0.0.5"));
+
+        var fo = CloudConfigKit.evaluateRegionFailover(
+                new com.msp.cloud.failover.RegionFailoverPlanner.RegionHealth("p", 0.2, 0),
+                new com.msp.cloud.failover.RegionFailoverPlanner.RegionHealth("dr", 0.99, 2),
+                new com.msp.cloud.failover.RegionFailoverPlanner.FailoverPolicy(0.8, 0.9, 10));
+        assertEquals(com.msp.cloud.failover.RegionFailoverPlanner.Action.FAILOVER_TO_DR, fo.action());
+
+        var warmup = CloudConfigKit.<String, String>newCacheWarmupOrchestrator(1.0);
+        assertTrue(warmup.warmUp(List.of("k1"), k -> "v", (k, v) -> {}).ready());
+
+        var cp = CloudConfigKit.newBatchJobCheckpointStore(Clock.systemUTC());
+        assertTrue(cp.advanceIfGreater("job1", 500L, "tok"));
+        assertEquals(500L, cp.load("job1").orElseThrow().offset());
+    }
 }

@@ -193,3 +193,10 @@ Built JAR artifacts are placed under `modules/<skill-name>/build/libs/<skill-nam
 - `skill-cloud-version-skew-detector`: `CloudConfigKit.newVersionSkewDetector(min, rec)` — 클라이언트-서버 최소 API 버전 호환성·강제 업데이트 감지기
 - `skill-cloud-deprecation-sunset-tracker`: `CloudConfigKit.newDeprecationSunsetTracker(clock)` — 폐기 예정 API 호출 통계 및 RFC 8594 Sunset 경고 헤더 생성기
 - `skill-cloud-webhook-event-catalog`: `CloudConfigKit.newWebhookEventCatalog()` — 구독 가능한 웹훅 이벤트 스키마·와일드카드 필터·전송 정책 레지스트리
+
+## Batch 9 Expansion (Modules #41–#45)
+- `skill-cloud-audit-export-compliance`: `CloudConfigKit.exportComplianceSnapshot(...)` — SOC2/ISO27001 설정·권한 스냅샷 및 SHA-256 무결성 익스포터
+- `skill-cloud-ip-allowlist-sync-store`: `CloudConfigKit.newIpAllowlistSyncStore()` — Atomic-Swap IPv4 CIDR 허용목록 동기화 저장소
+- `skill-cloud-region-failover-planner`: `CloudConfigKit.evaluateRegionFailover(...)` — 헬스 스코어·RPO 기반 Primary↔DR 자동 리전 페일오버 판정기
+- `skill-cloud-cache-warmup-orchestrator`: `CloudConfigKit.newCacheWarmupOrchestrator(ratio)` — 기동 시 핫키 병렬 캐시 워밍업 및 Readiness 게이트
+- `skill-cloud-batch-job-checkpoint-store`: `CloudConfigKit.newBatchJobCheckpointStore(clock)` — 재시작 가능한 배치 작업 단조 증가 오프셋 체크포인트 저장소
