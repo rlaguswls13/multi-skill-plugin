@@ -331,4 +331,13 @@ class DslTemplateKitTest {
         assertEquals(1, DslTemplateKit.parseNginxConf("server { listen 80; }").findByName("server").size());
         assertTrue(DslTemplateKit.lintCrontab("@daily /opt/run.sh\n").isValid());
     }
+
+    @Test
+    void batch9DslConfigParsersViaFacade() {
+        assertEquals("127.0.0.1", DslTemplateKit.parseHostsFile("127.0.0.1 local").resolveIp("local").orElseThrow());
+        assertEquals("ops", DslTemplateKit.parseSshConfig("Host prod-*\n  User ops\n").resolve("prod-1").get("user"));
+        assertEquals("1.0.0", DslTemplateKit.parseChangelog("## [1.0.0] - 2026-01-01\n### Added\n- init\n").get(0).version());
+        assertEquals(1, DslTemplateKit.analyzeGitDiffStat("diff --git a/x b/x\n+line\n").totalAdditions());
+        assertTrue(DslTemplateKit.parseMakefile(".PHONY: test\ntest:\n\techo ok\n").targets().get("test").phony());
+    }
 }

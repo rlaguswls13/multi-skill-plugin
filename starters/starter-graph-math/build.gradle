@@ -49,4 +49,10 @@ dependencies {
     api project(':modules:skill-math-bigdecimal-transcendental')
     api project(':modules:skill-math-complex-number-algebra')
     api project(':modules:skill-math-quaternion-3d-rotation')
+    // Batch 9
+    api project(':modules:skill-math-convex-hull-andrew-2d')
+    api project(':modules:skill-math-polygon-area-centroid')
+    api project(':modules:skill-math-line-segment-intersection')
+    api project(':modules:skill-math-voronoi-nearest-region-2d')
+    api project(':modules:skill-math-prime-miller-rabin-sieve')
 }
