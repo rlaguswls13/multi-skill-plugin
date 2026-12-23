@@ -44,4 +44,10 @@ dependencies {
     api project(':modules:skill-bin-qr-code-matrix-generator')
     api project(':modules:skill-bin-barcode-code128-ean13')
     api project(':modules:skill-bin-png-chunk-metadata-reader')
+    // Batch 8
+    api project(':modules:skill-bin-jpeg-exif-header-reader')
+    api project(':modules:skill-bin-gif-webp-header-prober')
+    api project(':modules:skill-bin-wav-riff-header-codec')
+    api project(':modules:skill-bin-mp3-id3v2-tag-reader')
+    api project(':modules:skill-bin-pdf-trailer-xref-inspector')
 }

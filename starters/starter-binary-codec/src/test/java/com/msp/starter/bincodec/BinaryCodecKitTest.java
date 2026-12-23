@@ -376,4 +376,22 @@ class BinaryCodecKitTest {
         com.msp.bin.pngmeta.PngChunkMetadataReader.writeChunk(png, "IEND", new byte[0]);
         assertEquals(10, BinaryCodecKit.readPngIhdr(png.toByteArray()).width());
     }
+
+    @Test
+    void batch8BinarySkillsThroughFacade() {
+        byte[] jpg = new byte[]{(byte) 0xFF, (byte) 0xD8, (byte) 0xFF, (byte) 0xC0, 0x00, 0x0B, 8, 0x00, 0x10, 0x00, 0x20, 3, 0, 0, 0};
+        assertEquals(32, BinaryCodecKit.readJpegHeader(jpg).width());
+
+        byte[] gif = new byte[]{'G', 'I', 'F', '8', '9', 'a', 0x10, 0x00, 0x08, 0x00};
+        assertEquals(16, BinaryCodecKit.probeImageHeader(gif).width());
+
+        byte[] wav = com.msp.bin.wavriff.WavRiffHeaderCodec.encodePcmHeader(1, 16_000, 16, 32_000);
+        assertEquals(1.0, BinaryCodecKit.parseWavHeader(wav).durationSeconds(), 1e-9);
+
+        byte[] id3 = com.msp.bin.mp3id3.Mp3Id3TagReader.buildId3v23(java.util.Map.of("TIT2", "Track1"));
+        assertEquals("Track1", BinaryCodecKit.readMp3Id3(id3).title());
+
+        var pdf = BinaryCodecKit.inspectPdfSummary("%PDF-1.7\n<< /Type /Pages /Count 2 >>\n%%EOF".getBytes(StandardCharsets.ISO_8859_1));
+        assertEquals(2, pdf.pageCount());
+    }
 }
