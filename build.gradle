@@ -4,7 +4,7 @@ plugins {
 
 allprojects {
     group = 'com.msp'
-    version = '2.0.0'
+    version = '4.0.0'
 
     repositories {
         mavenLocal()
