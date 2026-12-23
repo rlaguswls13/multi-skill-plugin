@@ -473,4 +473,21 @@ class SystemIoKitTest {
         sparse[0] = 1;
         assertEquals(63L, SystemIoKit.scanSparseZeros(sparse, 16).zeroHoleBytes());
     }
+
+    @Test
+    void batch9SystemIoSkillsThroughFacade(@TempDir Path tempDir) throws Exception {
+        org.junit.jupiter.api.Assertions.assertNotNull(SystemIoKit.probeFileDescriptorLimit(0.75, 0.90).status());
+        assertFalse(SystemIoKit.collectNetworkInterfaces().isEmpty());
+
+        var shutdown = SystemIoKit.newOrderedShutdownRunner().register("a", 1, () -> {});
+        assertTrue(shutdown.runAll().get(0).succeeded());
+
+        Path cfg = tempDir.resolve("cfg.ini");
+        Files.writeString(cfg, "k=1", StandardCharsets.UTF_8);
+        assertTrue(SystemIoKit.newFileReloadTrigger(cfg).pollAndTriggerIfChanged());
+
+        var hb = SystemIoKit.newHeartbeatFileToucher(tempDir.resolve("hb"), java.time.Clock.systemUTC());
+        hb.touch();
+        assertTrue(hb.isHealthy(java.time.Duration.ofSeconds(30)));
+    }
 }

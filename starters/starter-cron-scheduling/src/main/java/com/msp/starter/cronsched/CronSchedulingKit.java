@@ -570,4 +570,30 @@ public final class CronSchedulingKit {
     public static com.msp.time.laptimer.StopwatchLapPercentile newLapStopwatch(java.util.function.LongSupplier nanoClock) {
         return new com.msp.time.laptimer.StopwatchLapPercentile(nanoClock);
     }
+
+    // --- 41–45. Batch 9 Expansion ---
+
+    public static com.msp.time.canarysched.CanaryRolloutScheduler newCanaryRolloutScheduler(
+            List<com.msp.time.canarysched.CanaryRolloutScheduler.Stage> stages) {
+        return new com.msp.time.canarysched.CanaryRolloutScheduler(stages);
+    }
+
+    public static com.msp.time.reliability.MtbfMttrCalculator.ReliabilityMetrics calculateMtbfMttr(
+            Duration observationWindow, List<com.msp.time.reliability.MtbfMttrCalculator.Outage> outages) {
+        return com.msp.time.reliability.MtbfMttrCalculator.calculate(observationWindow, outages);
+    }
+
+    public static com.msp.time.watermark.StreamWatermarkTracker newWatermarkTracker(Duration maxOutOfOrderness) {
+        return new com.msp.time.watermark.StreamWatermarkTracker(maxOutOfOrderness);
+    }
+
+    public static List<com.msp.time.sessionwin.SessionWindowMerger.SessionWindow> mergeSessionWindows(
+            List<Instant> eventTimestamps, Duration inactivityGap) {
+        return com.msp.time.sessionwin.SessionWindowMerger.merge(eventTimestamps, inactivityGap);
+    }
+
+    public static com.msp.time.tumblingwin.TumblingHoppingWindowAssigner.TimeWindow assignTumblingWindow(
+            Instant eventTime, Duration windowSize) {
+        return com.msp.time.tumblingwin.TumblingHoppingWindowAssigner.assignTumbling(eventTime, windowSize);
+    }
 }

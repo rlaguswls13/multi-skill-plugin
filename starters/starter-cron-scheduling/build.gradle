@@ -50,4 +50,10 @@ dependencies {
     api project(':modules:skill-time-fuzzy-date-parser-multi')
     api project(':modules:skill-time-relative-expression-parser')
     api project(':modules:skill-time-stopwatch-lap-percentile')
+    // Batch 9
+    api project(':modules:skill-time-canary-rollout-schedule')
+    api project(':modules:skill-time-mtbf-mttr-reliability-calc')
+    api project(':modules:skill-time-batch-window-watermark')
+    api project(':modules:skill-time-session-window-merger')
+    api project(':modules:skill-time-tumbling-hopping-window')
 }

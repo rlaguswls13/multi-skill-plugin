@@ -232,3 +232,10 @@ Built JAR artifacts are placed under `modules/<skill-name>/build/libs/<skill-nam
 - `skill-time-fuzzy-date-parser-multi`: `CronSchedulingKit.parseFuzzyDate(...)` — 비정형 날짜 문자열(`2026.11.19`, `Nov 19th, 2026`, 한글) 다중 파서
 - `skill-time-relative-expression-parser`: `CronSchedulingKit.resolveRelativeDate(...)` — 상대 날짜 표현(`next monday`, `-7d`, `end of month`) 해석기
 - `skill-time-stopwatch-lap-percentile`: `CronSchedulingKit.newLapStopwatch(...)` — 구간별 랩타임 및 P50/P95/P99 통계 스톱워치
+
+## Batch 9 Expansion (Modules #41–#45)
+- `skill-time-canary-rollout-schedule`: `CronSchedulingKit.newCanaryRolloutScheduler(...)` — 카나리 배포 단계별 시간·비율 자동 승격 스케줄러
+- `skill-time-mtbf-mttr-reliability-calc`: `CronSchedulingKit.calculateMtbfMttr(...)` — 장애 이력 기반 MTBF/MTTR/가용률 신뢰성 지표 계산기
+- `skill-time-batch-window-watermark`: `CronSchedulingKit.newWatermarkTracker(...)` — 지연 도착 허용 스트림 워터마크 추적기
+- `skill-time-session-window-merger`: `CronSchedulingKit.mergeSessionWindows(...)` — 비활성 갭 기반 사용자 세션 윈도우 병합기
+- `skill-time-tumbling-hopping-window`: `CronSchedulingKit.assignTumblingWindow(...)` — 고정(Tumbling) 및 중첩(Hopping) 시간 윈도우 할당기

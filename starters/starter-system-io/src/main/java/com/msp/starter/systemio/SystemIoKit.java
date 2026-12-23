@@ -492,4 +492,31 @@ public final class SystemIoKit {
     public static com.msp.sys.sparsezero.SparseZeroChunkScanner.SparseImage scanSparseZeros(byte[] raw, int minHoleBytes) {
         return com.msp.sys.sparsezero.SparseZeroChunkScanner.scan(raw, minHoleBytes);
     }
+
+    // -------------------------------------------------------------------------
+    // 41–45. Batch 9 Expansion
+    // -------------------------------------------------------------------------
+
+    public static com.msp.sys.fdprobe.FileDescriptorLimitProbe.ProbeSnapshot probeFileDescriptorLimit(
+            double warningRatio, double criticalRatio) {
+        return com.msp.sys.fdprobe.FileDescriptorLimitProbe.probe(warningRatio, criticalRatio);
+    }
+
+    public static List<com.msp.sys.nicinv.NetworkInterfaceInventory.NicInfo> collectNetworkInterfaces()
+            throws java.net.SocketException {
+        return com.msp.sys.nicinv.NetworkInterfaceInventory.collectAll();
+    }
+
+    public static com.msp.sys.shutdownorder.OrderedShutdownHookRunner newOrderedShutdownRunner() {
+        return new com.msp.sys.shutdownorder.OrderedShutdownHookRunner();
+    }
+
+    public static com.msp.sys.reloadtrig.FileChangeReloadTrigger newFileReloadTrigger(Path filePath) {
+        return new com.msp.sys.reloadtrig.FileChangeReloadTrigger(filePath);
+    }
+
+    public static com.msp.sys.heartbeatfile.DaemonHeartbeatFileToucher newHeartbeatFileToucher(
+            Path heartbeatFile, java.time.Clock clock) {
+        return new com.msp.sys.heartbeatfile.DaemonHeartbeatFileToucher(heartbeatFile, clock);
+    }
 }

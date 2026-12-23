@@ -432,4 +432,22 @@ class CronSchedulingKitTest {
         sw.lap("a");
         assertEquals(1_000L, sw.summary().p50Nanos());
     }
+
+    @Test
+    void batch9TimeSkillsThroughFacade() {
+        Instant t0 = Instant.parse("2026-12-01T00:00:00Z");
+        var canary = CronSchedulingKit.newCanaryRolloutScheduler(
+                List.of(new com.msp.time.canarysched.CanaryRolloutScheduler.Stage(10, Duration.ofMinutes(5))));
+        assertEquals(10, canary.evaluate(t0, t0.plusSeconds(60)).trafficPercent());
+
+        var rel = CronSchedulingKit.calculateMtbfMttr(Duration.ofSeconds(100),
+                List.of(new com.msp.time.reliability.MtbfMttrCalculator.Outage(t0, t0.plusSeconds(10))));
+        assertEquals(0.90, rel.availabilityRatio(), 1e-9);
+
+        var wm = CronSchedulingKit.newWatermarkTracker(Duration.ofSeconds(5));
+        assertFalse(wm.observe(t0).late());
+
+        assertEquals(1, CronSchedulingKit.mergeSessionWindows(List.of(t0, t0.plusSeconds(30)), Duration.ofMinutes(1)).size());
+        assertEquals(t0, CronSchedulingKit.assignTumblingWindow(t0.plusSeconds(30), Duration.ofMinutes(5)).start());
+    }
 }

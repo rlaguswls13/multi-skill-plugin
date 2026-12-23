@@ -239,3 +239,10 @@ Built JAR artifacts are placed under `modules/<skill-name>/build/libs/<skill-nam
 - `skill-sys-binary-file-patch-bsdiff`: `SystemIoKit.diffBinaryPatch(...)` — 바이너리 파일 델타 패치(COPY/INSERT) 생성·적용 엔진
 - `skill-sys-checksum-manifest-sha256sum`: `SystemIoKit.generateSha256Manifest(...)` — `sha256sum` 호환 체크섬 매니페스트 생성·일괄 검증기
 - `skill-sys-sparse-file-zero-puncher`: `SystemIoKit.scanSparseZeros(...)` — 연속 0바이트 홀 압축/복원 희소 파일 청크 스캐너
+
+## Batch 9 Expansion (Modules #41–#45)
+- `skill-sys-file-descriptor-limit-probe`: `SystemIoKit.probeFileDescriptorLimit(...)` — 열린 파일 디스크립터 수 및 ulimit 임계치 경고 프로버
+- `skill-sys-network-interface-inventory`: `SystemIoKit.collectNetworkInterfaces()` — 로컬 NIC IPv4/IPv6/MAC/MTU/루프백 인벤토리 수집기
+- `skill-sys-shutdown-hook-ordered-runner`: `SystemIoKit.newOrderedShutdownRunner()` — 우선순위(Order) 기반 순차 실행 JVM 종료 훅 매니저
+- `skill-sys-signal-safe-reload-trigger`: `SystemIoKit.newFileReloadTrigger(...)` — 설정 파일 내용 해시 변경 감지 핫 리로드 트리거
+- `skill-sys-daemon-heartbeat-file-touch`: `SystemIoKit.newHeartbeatFileToucher(...)` — K8s `livenessProbe`용 헬스 파일 주기적 갱신·신선도 검증기
