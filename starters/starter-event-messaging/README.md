@@ -286,3 +286,11 @@ Built JAR artifacts are placed under `modules/<skill-name>/build/libs/<skill-nam
 - `skill-msg-batch-ack-offset-tracker`: `EventMessagingKit.newBatchAckOffsetTracker(offset)` — 비동기 병렬 처리 연속 완료 오프셋(High-Watermark) 커미터
 - `skill-msg-webhook-delivery-queue`: `EventMessagingKit.newWebhookDeliveryQueue(...)` — 웹훅 발송 큐·지수백오프·엔드포인트 자동 비활성화 관리기
 - `skill-msg-notification-channel-router`: `EventMessagingKit.routeNotificationChannels(...)` — 사용자 선호도·방해금지(DND) 기반 멀티채널 알림 라우터
+
+
+## Batch 8 Expansion (Modules #36–#40)
+- `skill-msg-notification-digest-batcher`: `EventMessagingKit.newNotificationDigestBatcher(...)` — 단기간 다중 알림 요약 다이제스트 배처
+- `skill-msg-sse-topic-multiplexer`: `EventMessagingKit.newSseTopicMultiplexer()` — 다중 클라이언트 토픽별 SSE 구독·하트비트 멀티플렉서
+- `skill-msg-pub-sub-backpressure-broker`: `EventMessagingKit.newBackpressureBroker()` — 구독자별 유계 큐·드롭 정책 인메모리 브로커
+- `skill-msg-event-time-joiner`: `EventMessagingKit.newEventTimeJoiner(...)` — 두 이벤트 스트림 시간 윈도우 조인 엔진
+- `skill-msg-cep-sequence-pattern-matcher`: `EventMessagingKit.newCepSequenceMatcher(...)` — 복합 이벤트 처리(CEP) `A→!C→B` 시간 패턴 감지기

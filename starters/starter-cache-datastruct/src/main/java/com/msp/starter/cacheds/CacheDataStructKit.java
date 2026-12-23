@@ -390,4 +390,26 @@ public final class CacheDataStructKit {
     public static <V> com.msp.ds.rangemap.NonOverlappingRangeMap<V> newRangeMap() {
         return new com.msp.ds.rangemap.NonOverlappingRangeMap<>();
     }
+
+    // --- 36–40. Batch 8 Expansion ---
+
+    public static com.msp.ds.rope.ImmutableRope newRope(String text) {
+        return com.msp.ds.rope.ImmutableRope.of(text);
+    }
+
+    public static com.msp.ds.gapbuf.GapBufferTextEditor newGapBuffer(String initialText) {
+        return new com.msp.ds.gapbuf.GapBufferTextEditor(initialText);
+    }
+
+    public static com.msp.ds.piecetable.PieceTableUndoBuffer newPieceTable(String initialText) {
+        return new com.msp.ds.piecetable.PieceTableUndoBuffer(initialText);
+    }
+
+    public static <K, V> com.msp.ds.hamt.PersistentHamtMapLite<K, V> emptyPersistentMap() {
+        return com.msp.ds.hamt.PersistentHamtMapLite.empty();
+    }
+
+    public static <E> com.msp.ds.evictingdeque.CircularEvictingDeque<E> newCircularEvictingDeque(int capacity) {
+        return new com.msp.ds.evictingdeque.CircularEvictingDeque<>(capacity);
+    }
 }
