@@ -53,4 +53,10 @@ dependencies {
     api project(':modules:skill-http-opengraph-meta-extractor')
     api project(':modules:skill-http-api-version-header-router')
     api project(':modules:skill-http-path-pattern-ant-matcher')
+    // Batch 9
+    api project(':modules:skill-http-host-header-whitelist-guard')
+    api project(':modules:skill-http-ssrf-url-target-validator')
+    api project(':modules:skill-http-proxy-pac-rule-evaluator')
+    api project(':modules:skill-http-circuit-aware-retry-policy')
+    api project(':modules:skill-http-status-code-rfc9110-catalog')
 }

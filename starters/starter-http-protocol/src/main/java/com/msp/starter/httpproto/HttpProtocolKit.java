@@ -521,4 +521,28 @@ public final class HttpProtocolKit {
     public static com.msp.http.antpath.AntPathPatternMatcher newAntPathMatcher(String pattern) {
         return new com.msp.http.antpath.AntPathPatternMatcher(pattern);
     }
+
+    // ==================== 41–45. Batch 9 Expansion ====================
+
+    public static com.msp.http.hostguard.HostHeaderWhitelistGuard newHostHeaderGuard(java.util.Set<String> allowedHosts) {
+        return new com.msp.http.hostguard.HostHeaderWhitelistGuard(allowedHosts);
+    }
+
+    public static com.msp.http.ssrfguard.SsrfUrlTargetValidator newSsrfUrlValidator(
+            java.util.function.Function<String, List<java.net.InetAddress>> dnsResolver) {
+        return new com.msp.http.ssrfguard.SsrfUrlTargetValidator(dnsResolver);
+    }
+
+    public static com.msp.http.proxypac.ProxyBypassRuleEvaluator newProxyBypassEvaluator(String noProxyCsv) {
+        return new com.msp.http.proxypac.ProxyBypassRuleEvaluator(noProxyCsv);
+    }
+
+    public static com.msp.http.retrypolicy.HttpCircuitAwareRetryPolicy newHttpRetryPolicy(
+            int maxAttempts, Duration baseDelay, Duration maxDelay) {
+        return new com.msp.http.retrypolicy.HttpCircuitAwareRetryPolicy(maxAttempts, baseDelay, maxDelay);
+    }
+
+    public static Optional<com.msp.http.statuscat.Rfc9110StatusCodeCatalog.StatusInfo> lookupHttpStatus(int statusCode) {
+        return com.msp.http.statuscat.Rfc9110StatusCodeCatalog.lookup(statusCode);
+    }
 }

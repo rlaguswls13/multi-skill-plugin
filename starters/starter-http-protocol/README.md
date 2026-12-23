@@ -193,3 +193,10 @@ byte[] wire = HttpProtocolKit.encodeChunkedTransfer(body, 1024, Map.of("X-Checks
 - `skill-http-opengraph-meta-extractor`: `HttpProtocolKit.extractOpenGraphMeta(...)` — HTML OpenGraph(`og:*`), Twitter Card, `<title>`, canonical 추출기
 - `skill-http-api-version-header-router`: `HttpProtocolKit.newStandardApiVersionRouter(...)` — Path/Header/Accept/Query API 버전 라우팅 해석기
 - `skill-http-path-pattern-ant-matcher`: `HttpProtocolKit.newAntPathMatcher(...)` — Ant/Spring 스타일 URL 패턴 매칭(`?`/`*`/`**`/`{var}`) 및 변수 추출기
+
+## Batch 9 Expansion (Modules #41–#45)
+- `skill-http-host-header-whitelist-guard`: `HttpProtocolKit.newHostHeaderGuard(...)` — Host Header Injection 방어 화이트리스트 검증기
+- `skill-http-ssrf-url-target-validator`: `HttpProtocolKit.newSsrfUrlValidator(...)` — SSRF 방어용 사설IP·메타데이터·스킴 URL 검증기
+- `skill-http-proxy-pac-rule-evaluator`: `HttpProtocolKit.newProxyBypassEvaluator(...)` — `NO_PROXY` 도메인·와일드카드·CIDR 프록시 우회 평가기
+- `skill-http-circuit-aware-retry-policy`: `HttpProtocolKit.newHttpRetryPolicy(...)` — HTTP 상태코드(429/502/503/504)·서킷브레이커 연동 재시도 결정 엔진
+- `skill-http-status-code-rfc9110-catalog`: `HttpProtocolKit.lookupHttpStatus(code)` — RFC 9110 HTTP 상태코드 메타데이터·캐시·재시도 가능 판별 카탈로그

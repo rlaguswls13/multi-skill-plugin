@@ -1,0 +1,1 @@
+description = 'HMAC-SHA256 tamper-evident signed cookie value wrapper with optional TTL'

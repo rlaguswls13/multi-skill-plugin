@@ -1,0 +1,1 @@
+description = 'SSRF defense URL target validator blocking private, loopback, link-local, and metadata IPs'

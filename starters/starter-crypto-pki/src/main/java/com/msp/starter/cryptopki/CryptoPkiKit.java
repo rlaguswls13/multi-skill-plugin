@@ -626,4 +626,28 @@ public final class CryptoPkiKit {
     public static String buildJwkThumbprintUri(java.util.Map<String, String> jwkMembers) {
         return com.msp.crypto.jwkuri.JwkThumbprintUriBuilder.buildSha256Uri(jwkMembers);
     }
+
+    // -------------------------------------------------------------------------
+    // 41–45. Batch 9 Expansion
+    // -------------------------------------------------------------------------
+
+    public static String signFlattenedJwsJsonHs256(String payloadUtf8, byte[] secretKey, String kid) {
+        return com.msp.crypto.jwsjson.JwsJsonSerializationCodec.signFlattenedHs256(payloadUtf8, secretKey, kid);
+    }
+
+    public static String signPasetoV4Public(byte[] payload, PrivateKey privateKey, byte[] footer, byte[] implicitAssertion) {
+        return com.msp.crypto.pasetov4.PasetoV4PublicCodec.sign(payload, privateKey, footer, implicitAssertion);
+    }
+
+    public static com.msp.crypto.signedcookie.SignedCookieTamperGuard newSignedCookieGuard(byte[] secretKey, Clock clock) {
+        return new com.msp.crypto.signedcookie.SignedCookieTamperGuard(secretKey, clock);
+    }
+
+    public static com.msp.crypto.signedurl.SignedUrlExpiryGenerator newSignedUrlGenerator(byte[] secretKey, Clock clock) {
+        return new com.msp.crypto.signedurl.SignedUrlExpiryGenerator(secretKey, clock);
+    }
+
+    public static com.msp.crypto.csrf.CsrfDoubleSubmitTokenGuard newCsrfDoubleSubmitGuard(byte[] secretKey) {
+        return new com.msp.crypto.csrf.CsrfDoubleSubmitTokenGuard(secretKey);
+    }
 }

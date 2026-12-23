@@ -1,0 +1,1 @@
+description = 'RFC 7515 JWS Flattened and General JSON Serialization encoder, decoder, and HMAC-SHA256 verifier'

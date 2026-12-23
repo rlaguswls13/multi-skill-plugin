@@ -1,0 +1,1 @@
+description = 'HTTP proxy bypass rule evaluator supporting NO_PROXY domains, wildcards, ports, and IPv4 CIDRs'
