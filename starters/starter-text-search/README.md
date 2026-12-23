@@ -199,3 +199,10 @@ Built JAR artifacts are placed under `modules/<skill-name>/build/libs/<skill-nam
 - `skill-text-morse-prosign-extended`: `TextSearchKit.encodeExtendedMorse(...)` — 확장 국제 모스 부호(`<SOS>` 등 프로사인 포함) 타이밍 코덱
 - `skill-text-nato-phonetic-alphabet`: `TextSearchKit.encodeNatoPhonetic(...)` — ICAO/NATO 음성 알파벳(Alfa/Bravo) 변환 및 복원기
 - `skill-text-braille-unicode-codec`: `TextSearchKit.encodeBraille(...)` — 영문/숫자 ↔ 유니코드 점자(Braille) 변환 코덱
+
+## Batch 10 Expansion (Modules #46–#50 — 50 Modules Complete)
+- `skill-text-bpe-subword-tokenizer-lite`: `TextSearchKit.trainBpeTokenizer(...)` — 경량 Byte-Pair Encoding(BPE) 서브워드 학습·인코더/디코더
+- `skill-text-llm-token-budget-estimator`: `TextSearchKit.estimateLlmTokens(...)` — 한/영/코드 가중치 LLM 토큰 예산 추정·절삭기
+- `skill-text-semantic-chunk-splitter`: `TextSearchKit.splitSemanticChunks(...)` — RAG용 문단·문장 경계 인식 오버랩 청크 분할기
+- `skill-text-longest-common-substring`: `TextSearchKit.longestCommonSubstring(...)` — 공간 최적화 DP 최장 공통 부분 문자열(LCS) 매처
+- `skill-text-diff-patience-algorithm`: `TextSearchKit.patienceDiff(...)` — 고유 라인 앵커(LIS) 기반 Patience Diff 알고리즘

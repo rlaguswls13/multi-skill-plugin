@@ -56,4 +56,10 @@ dependencies {
     api project(':modules:skill-bin-gzip-member-header-reader')
     api project(':modules:skill-bin-ksuid-nanoid-generator')
     api project(':modules:skill-bin-sqids-hashids-obfuscator')
+    // Batch 10
+    api project(':modules:skill-bin-elf-pe-magic-inspector')
+    api project(':modules:skill-bin-short-uuid-base58-codec')
+    api project(':modules:skill-bin-ieee754-half-float16-codec')
+    api project(':modules:skill-bin-bcd-packed-decimal-codec')
+    api project(':modules:skill-bin-ebcdic-ascii-table-codec')
 }

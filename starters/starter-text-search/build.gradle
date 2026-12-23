@@ -56,4 +56,10 @@ dependencies {
     api project(':modules:skill-text-morse-prosign-extended')
     api project(':modules:skill-text-nato-phonetic-alphabet')
     api project(':modules:skill-text-braille-unicode-codec')
+    // Batch 10
+    api project(':modules:skill-text-bpe-subword-tokenizer-lite')
+    api project(':modules:skill-text-llm-token-budget-estimator')
+    api project(':modules:skill-text-semantic-chunk-splitter')
+    api project(':modules:skill-text-longest-common-substring')
+    api project(':modules:skill-text-diff-patience-algorithm')
 }

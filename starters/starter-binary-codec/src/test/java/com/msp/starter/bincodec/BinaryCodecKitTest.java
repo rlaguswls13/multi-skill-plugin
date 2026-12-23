@@ -422,4 +422,15 @@ class BinaryCodecKitTest {
         var sqids = BinaryCodecKit.defaultSqidsObfuscator();
         assertEquals(java.util.List.of(42L), sqids.decode(sqids.encode(42L)));
     }
+
+    @Test
+    void batch10BinarySkillsThroughFacade() {
+        assertEquals(com.msp.bin.execmagic.ExecutableMagicInspector.Format.WASM,
+                BinaryCodecKit.inspectExecutableMagic(new byte[]{0x00, 'a', 's', 'm'}).format());
+        UUID id = UUID.fromString("550e8400-e29b-41d4-a716-446655440000");
+        assertEquals(id, com.msp.bin.shortuuid.ShortUuidBase58Codec.decode(BinaryCodecKit.encodeShortUuidBase58(id)));
+        assertEquals((short) 0x3C00, BinaryCodecKit.floatToHalf16(1.0f));
+        assertArrayEquals(new byte[]{0x12, 0x34, 0x5C}, BinaryCodecKit.encodePackedBcd("12345", false));
+        assertEquals("HELLO", com.msp.bin.ebcdic.EbcdicCp037AsciiCodec.ebcdicToAscii(BinaryCodecKit.asciiToEbcdicCp037("HELLO")));
+    }
 }
