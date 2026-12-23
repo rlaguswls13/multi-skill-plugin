@@ -251,3 +251,10 @@ Built JAR artifacts are placed under `modules/<skill-name>/build/libs/<skill-nam
 - `skill-val-duplicate-submission-guard`: `ValidationPolicyKit.newDuplicateSubmissionGuard(...)` — 페이로드 해시 기반 단시간 중복 폼/결제 제출 차단기
 - `skill-val-unicode-bidi-trojan-guard`: `ValidationPolicyKit.scanUnicodeBidiTrojan(text)` — Trojan Source 유니코드 BiDi 제어문자 탐지·제거기
 - `skill-val-ldap-filter-dn-escaper`: `ValidationPolicyKit.escapeLdapFilterValue(...)` / `escapeLdapDnValue(...)` — RFC 4514/4515 LDAP 인젝션 이스케이퍼
+
+## Batch 10 Expansion (Modules #46–#50 — 50 Modules Complete)
+- `skill-val-ip-geofence-country-policy`: `ValidationPolicyKit.allowCountriesOnly(...)` — 국가코드 기반 허용/차단 지오펜싱 정책 엔진
+- `skill-val-xpath-injection-sanitizer`: `ValidationPolicyKit.quoteXPathLiteral(input)` — XPath 1.0 리터럴 안전 인용·인젝션 탐지기
+- `skill-val-csv-formula-injection-guard`: `ValidationPolicyKit.neutralizeCsvFormula(cell)` — OWASP CWE-1236 CSV/Excel 수식 인젝션 방어기
+- `skill-val-open-redirect-target-guard`: `ValidationPolicyKit.isSafeRedirectTarget(target, hosts)` — Open Redirect 방어 검증기
+- `skill-val-policy-as-code-opa-lite`: `ValidationPolicyKit.newPolicyAsCodeEvaluator()` — Explicit Deny 우선 OPA-Lite Policy-as-Code 평가기

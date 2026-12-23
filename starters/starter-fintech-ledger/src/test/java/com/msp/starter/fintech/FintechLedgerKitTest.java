@@ -453,4 +453,15 @@ class FintechLedgerKitTest {
         assertTrue(wallet.capture("h1"));
         assertEquals(0, wallet.totalBalance().compareTo(new BigDecimal("300")));
     }
+
+    @Test
+    void batch10FintechSkillsViaFacade() {
+        String code = FintechLedgerKit.generateVoucherCode("GC", 8, new java.util.Random(1L));
+        assertTrue(com.msp.fin.giftcard.GiftCardVoucherGenerator.isValid(code));
+        assertEquals(1000.0, FintechLedgerKit.bondPrice(1000.0, 0.05, 0.05, 5, 2), 1e-6);
+        assertEquals(10.4506, FintechLedgerKit.blackScholesCall(100, 100, 1, 0.05, 0.2), 1e-3);
+        assertEquals(new BigDecimal("500"), FintechLedgerKit.prorateSalary(new BigDecimal("1000"), 30, 15, 0));
+        assertEquals(2.0, FintechLedgerKit.analyzeFinancialRatios(
+                new com.msp.fin.finratio.FinancialRatioAnalyzer.Statements(200, 100, 0, 100, 100, 10)).currentRatio(), 1e-9);
+    }
 }

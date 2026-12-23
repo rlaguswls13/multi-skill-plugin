@@ -554,4 +554,27 @@ public final class FintechLedgerKit {
     public static com.msp.fin.walletguard.PrepaidWalletBalanceGuard newPrepaidWallet(BigDecimal initialBalance) {
         return new com.msp.fin.walletguard.PrepaidWalletBalanceGuard(initialBalance);
     }
+
+    // --- 46–50. Batch 10 Expansion ---
+
+    public static String generateVoucherCode(String prefix, int bodyLength, java.util.Random random) {
+        return com.msp.fin.giftcard.GiftCardVoucherGenerator.generate(prefix, bodyLength, random);
+    }
+
+    public static double bondPrice(double faceValue, double couponRate, double ytm, int years, int freq) {
+        return com.msp.fin.bondyield.BondYieldPriceCalculator.price(faceValue, couponRate, ytm, years, freq);
+    }
+
+    public static double blackScholesCall(double spot, double strike, double years, double rate, double sigma) {
+        return com.msp.fin.blackscholes.BlackScholesOptionCalculator.callPrice(spot, strike, years, rate, sigma);
+    }
+
+    public static BigDecimal prorateSalary(BigDecimal monthlySalary, int totalDays, int workedDays, int scale) {
+        return com.msp.fin.proratedpay.ProratedSalaryCalculator.prorate(monthlySalary, totalDays, workedDays, scale);
+    }
+
+    public static com.msp.fin.finratio.FinancialRatioAnalyzer.Ratios analyzeFinancialRatios(
+            com.msp.fin.finratio.FinancialRatioAnalyzer.Statements statements) {
+        return com.msp.fin.finratio.FinancialRatioAnalyzer.analyze(statements);
+    }
 }
