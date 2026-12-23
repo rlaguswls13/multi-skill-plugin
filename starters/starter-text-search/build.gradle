@@ -50,4 +50,10 @@ dependencies {
     api project(':modules:skill-text-log-drain-template-miner')
     api project(':modules:skill-text-csv-dialect-auto-sniffer')
     api project(':modules:skill-text-pluralize-singularize-en')
+    // Batch 9
+    api project(':modules:skill-text-human-number-word-parser')
+    api project(':modules:skill-text-roman-numeral-codec')
+    api project(':modules:skill-text-morse-prosign-extended')
+    api project(':modules:skill-text-nato-phonetic-alphabet')
+    api project(':modules:skill-text-braille-unicode-codec')
 }

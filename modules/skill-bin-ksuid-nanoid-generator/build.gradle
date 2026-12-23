@@ -1,0 +1,1 @@
+description = 'Segment KSUID (27-char Base62 time-sortable) and URL-safe NanoID generator/parser'

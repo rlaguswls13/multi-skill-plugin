@@ -411,4 +411,25 @@ public final class TextSearchKit {
     public static String singularizeEnglish(String word) {
         return com.msp.text.pluralize.EnglishPluralizer.singularize(word);
     }
+
+    // 41–45. Batch 9 Expansion
+    public static long parseKoreanNumberWords(String koreanNumberWords) {
+        return com.msp.text.numwords.HumanNumberWordParser.parseKorean(koreanNumberWords);
+    }
+
+    public static String toRomanNumeral(int value) {
+        return com.msp.text.roman.RomanNumeralCodec.toRoman(value);
+    }
+
+    public static String encodeExtendedMorse(String text) {
+        return com.msp.text.morseext.ExtendedMorseProsignCodec.encode(text);
+    }
+
+    public static List<String> encodeNatoPhonetic(String text) {
+        return com.msp.text.nato.NatoPhoneticAlphabetCodec.encode(text);
+    }
+
+    public static String encodeBraille(String text) {
+        return com.msp.text.braille.BrailleUnicodeCodec.encode(text);
+    }
 }

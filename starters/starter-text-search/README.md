@@ -192,3 +192,10 @@ Built JAR artifacts are placed under `modules/<skill-name>/build/libs/<skill-nam
 - `skill-text-log-drain-template-miner`: `TextSearchKit.newDrainTemplateMiner(...)` — Drain 기반 비정형 로그 템플릿 온라인 클러스터러
 - `skill-text-csv-dialect-auto-sniffer`: `TextSearchKit.sniffCsvDialect(...)` — CSV 구분자/인용부호/헤더 자동 추론기
 - `skill-text-pluralize-singularize-en`: `TextSearchKit.pluralizeEnglish(...)` / `singularizeEnglish(...)` — 영어 명사 단수↔복수 변환기
+
+## Batch 9 Expansion (Modules #41–#45)
+- `skill-text-human-number-word-parser`: `TextSearchKit.parseKoreanNumberWords(...)` — 영어/한국어 자연어 숫자 표현(삼천오백→3500) 파서
+- `skill-text-roman-numeral-codec`: `TextSearchKit.toRomanNumeral(n)` — 로마 숫자(I~MMMCMXCIX) ↔ 아라비아 숫자 양방향 코덱
+- `skill-text-morse-prosign-extended`: `TextSearchKit.encodeExtendedMorse(...)` — 확장 국제 모스 부호(`<SOS>` 등 프로사인 포함) 타이밍 코덱
+- `skill-text-nato-phonetic-alphabet`: `TextSearchKit.encodeNatoPhonetic(...)` — ICAO/NATO 음성 알파벳(Alfa/Bravo) 변환 및 복원기
+- `skill-text-braille-unicode-codec`: `TextSearchKit.encodeBraille(...)` — 영문/숫자 ↔ 유니코드 점자(Braille) 변환 코덱
