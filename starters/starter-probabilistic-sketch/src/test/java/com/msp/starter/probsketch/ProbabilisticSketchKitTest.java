@@ -468,4 +468,13 @@ class ProbabilisticSketchKitTest {
         mc.observeSequence(List.of("A", "B"));
         assertEquals("B", mc.mostLikelyNext("A").orElseThrow());
     }
+
+    @Test
+    void batch10ProbabilisticSkillsThroughFacade() {
+        assertEquals(3, ProbabilisticSketchKit.kalmanSmooth1d(new double[]{1, 2, 1.5}, 0.1, 1.0).length);
+        assertEquals(2.0, ProbabilisticSketchKit.fitLinearOls(new double[]{1, 2, 3}, new double[]{2, 4, 6}).slope(), 1e-9);
+        assertEquals(0.5, ProbabilisticSketchKit.newLogisticRegressionSgd(2, 0.1).predictProbability(new double[]{1, 1}), 1e-9);
+        assertEquals(1.0, ProbabilisticSketchKit.shannonEntropyBits(new long[]{5, 5}), 1e-9);
+        assertEquals(1, ProbabilisticSketchKit.checkBenfordLaw(List.of(100.0), 15.5).sampleCount());
+    }
 }

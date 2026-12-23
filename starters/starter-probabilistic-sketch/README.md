@@ -215,3 +215,10 @@ Built JAR artifacts are placed under `modules/<skill-name>/build/libs/<skill-nam
 - `skill-prob-cosine-lsh-vector-index`: `ProbabilisticSketchKit.cosineLshIndex(...)` — 랜덤 하이퍼플레인 코사인 LSH 근사 최근접 벡터 검색
 - `skill-prob-hnsw-vector-search-lite`: `ProbabilisticSketchKit.hnswIndex(...)` — 순수 Java 경량 HNSW 그래프 근사 벡터 검색 인덱스
 - `skill-prob-markov-chain-transition`: `ProbabilisticSketchKit.markovChain()` — 상태 전이 행렬 학습 및 다음 상태 예측 마르코프 체인
+
+## Batch 10 Expansion (Modules #46–#50 — 50 Modules Complete)
+- `skill-prob-kalman-filter-1d-smoother`: `ProbabilisticSketchKit.kalmanSmooth1d(...)` — 센서/지표 노이즈 제거 1D 이산 칼만 필터
+- `skill-prob-linear-regression-ols`: `ProbabilisticSketchKit.fitLinearOls(x, y)` — 단순 선형 회귀(OLS) 기울기·절편·R² 계산기
+- `skill-prob-logistic-regression-sgd`: `ProbabilisticSketchKit.newLogisticRegressionSgd(...)` — 온라인 SGD 이진 분류 로지스틱 회귀 엔진
+- `skill-prob-entropy-gini-impurity-calc`: `ProbabilisticSketchKit.shannonEntropyBits(counts)` — 샤넌 엔트로피·지니 불순도·정보 이득(IG) 계산기
+- `skill-prob-benford-law-fraud-checker`: `ProbabilisticSketchKit.checkBenfordLaw(...)` — 벤포드 법칙 기반 수치 이상·부정 탐지기

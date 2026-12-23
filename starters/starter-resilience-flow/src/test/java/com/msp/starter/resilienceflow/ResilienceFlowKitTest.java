@@ -545,4 +545,14 @@ class ResilienceFlowKitTest {
         var gate = ResilienceFlowKit.gracefulDrainGate();
         assertTrue(gate.beginDrainAndAwait(Duration.ofMillis(50)));
     }
+
+    @Test
+    void batch10ResilienceSkillsThroughFacade() {
+        assertTrue(ResilienceFlowKit.runParallelSaga(List.of(
+                new com.msp.conc.parallelsaga.AsyncParallelSagaRunner.SagaStep("s1", () -> "ok", () -> {}))).succeeded());
+        assertEquals(List.of(2, 4), ResilienceFlowKit.pullStreamOf(List.of(1, 2, 3)).map(x -> x * 2).request(2));
+        assertFalse(ResilienceFlowKit.deadlockWatcher().scanOnce().deadlockDetected());
+        assertEquals("ok", ResilienceFlowKit.virtualThreadLockGuard().callLocked(() -> "ok"));
+        assertEquals("ok", ResilienceFlowKit.chaosFaultInjector(0.0, 0.0, 10L, new java.util.Random(1), d -> {}).execute(() -> "ok"));
+    }
 }

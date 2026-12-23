@@ -460,4 +460,28 @@ public final class ResilienceFlowKit {
     public static com.msp.conc.draingate.GracefulDrainInFlightGate gracefulDrainGate() {
         return new com.msp.conc.draingate.GracefulDrainInFlightGate();
     }
+
+    // --- 46–50. Batch 10 Expansion (Final — 50 Modules Complete) ---
+
+    public static com.msp.conc.parallelsaga.AsyncParallelSagaRunner.SagaResult runParallelSaga(
+            List<com.msp.conc.parallelsaga.AsyncParallelSagaRunner.SagaStep> steps) {
+        return com.msp.conc.parallelsaga.AsyncParallelSagaRunner.executeParallel(steps);
+    }
+
+    public static <T> com.msp.conc.pullstream.ReactivePullStreamLite<T> pullStreamOf(Iterable<T> iterable) {
+        return com.msp.conc.pullstream.ReactivePullStreamLite.fromIterable(iterable);
+    }
+
+    public static com.msp.conc.deadlockwatch.ThreadDeadlockWatcher deadlockWatcher() {
+        return com.msp.conc.deadlockwatch.ThreadDeadlockWatcher.jvmDefault();
+    }
+
+    public static com.msp.conc.vtpin.VirtualThreadLockGuard virtualThreadLockGuard() {
+        return new com.msp.conc.vtpin.VirtualThreadLockGuard();
+    }
+
+    public static com.msp.conc.chaosfault.ChaosFaultInjector chaosFaultInjector(
+            double faultProb, double latencyProb, long maxDelayMs, java.util.Random rng, java.util.function.LongConsumer delayHook) {
+        return new com.msp.conc.chaosfault.ChaosFaultInjector(faultProb, latencyProb, maxDelayMs, rng, delayHook);
+    }
 }
