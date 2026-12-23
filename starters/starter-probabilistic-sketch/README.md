@@ -208,3 +208,10 @@ Built JAR artifacts are placed under `modules/<skill-name>/build/libs/<skill-nam
 - `skill-prob-bm25-idf-corpus-stats`: `ProbabilisticSketchKit.bm25CorpusStats()` — 온라인 코퍼스 DF/Lucene IDF/평균 문서 길이 통계기
 - `skill-prob-kl-js-divergence-calc`: `ProbabilisticSketchKit.jsDivergenceBits(...)` — 이산 확률분포 KL-Divergence 및 Jensen-Shannon 거리 계산기
 - `skill-prob-wasserstein-emd-1d-calc`: `ProbabilisticSketchKit.wasserstein1dDistance(...)` — 1차원 Wasserstein-1(Earth Mover's Distance) 계산기
+
+## Batch 9 Expansion (Modules #41–#45)
+- `skill-prob-naive-bayes-text-classifier`: `ProbabilisticSketchKit.naiveBayesClassifier(alpha)` — 라플라스 스무딩 다항 나이브 베이즈 경량 텍스트 분류기
+- `skill-prob-kmeans-plus-plus-clusterer`: `ProbabilisticSketchKit.kMeansPlusPlus(...)` — K-Means++ 다차원 벡터 경량 클러스터링 엔진
+- `skill-prob-cosine-lsh-vector-index`: `ProbabilisticSketchKit.cosineLshIndex(...)` — 랜덤 하이퍼플레인 코사인 LSH 근사 최근접 벡터 검색
+- `skill-prob-hnsw-vector-search-lite`: `ProbabilisticSketchKit.hnswIndex(...)` — 순수 Java 경량 HNSW 그래프 근사 벡터 검색 인덱스
+- `skill-prob-markov-chain-transition`: `ProbabilisticSketchKit.markovChain()` — 상태 전이 행렬 학습 및 다음 상태 예측 마르코프 체인

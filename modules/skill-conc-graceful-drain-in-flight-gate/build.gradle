@@ -1,0 +1,1 @@
+description = 'Graceful shutdown gate rejecting new arrivals while awaiting completion of in-flight work'

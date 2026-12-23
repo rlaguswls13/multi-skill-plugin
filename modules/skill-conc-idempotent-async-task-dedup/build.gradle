@@ -1,0 +1,1 @@
+description = 'Singleflight-style idempotent async task deduplicator sharing in-flight CompletableFutures by key'

@@ -436,4 +436,28 @@ public final class ResilienceFlowKit {
     public static com.msp.conc.wheeltimer.HashedWheelTimerLite hashedWheelTimer(long tickDurationMs, int wheelSize) {
         return new com.msp.conc.wheeltimer.HashedWheelTimerLite(tickDurationMs, wheelSize);
     }
+
+    // --- 41–45. Batch 9 Expansion ---
+
+    public static <K, V> com.msp.conc.asyncdedup.IdempotentAsyncTaskDedup<K, V> idempotentAsyncDedup() {
+        return new com.msp.conc.asyncdedup.IdempotentAsyncTaskDedup<>();
+    }
+
+    public static <T> com.msp.conc.p2clb.HealthAwareP2cLoadBalancer<T> healthAwareP2cBalancer(
+            List<T> nodes, java.util.Random random) {
+        return new com.msp.conc.p2clb.HealthAwareP2cLoadBalancer<>(nodes, random);
+    }
+
+    public static <T> com.msp.conc.ewmalb.EwmaLatencyLoadBalancer<T> ewmaLatencyBalancer(
+            List<T> nodes, double alpha, double initialLatencyMs) {
+        return new com.msp.conc.ewmalb.EwmaLatencyLoadBalancer<>(nodes, alpha, initialLatencyMs);
+    }
+
+    public static com.msp.conc.maglev.MaglevConsistentHasher maglevHasher(List<String> backends, int primeTableSize) {
+        return new com.msp.conc.maglev.MaglevConsistentHasher(backends, primeTableSize);
+    }
+
+    public static com.msp.conc.draingate.GracefulDrainInFlightGate gracefulDrainGate() {
+        return new com.msp.conc.draingate.GracefulDrainInFlightGate();
+    }
 }

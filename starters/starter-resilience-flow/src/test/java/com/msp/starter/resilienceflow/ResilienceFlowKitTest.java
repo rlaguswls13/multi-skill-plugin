@@ -524,4 +524,25 @@ class ResilienceFlowKitTest {
         assertEquals(1, wheel.advanceTicks(2));
         assertEquals(1, fired[0]);
     }
+
+    @Test
+    void batch9ResilienceSkillsThroughFacade() throws Exception {
+        var dedup = ResilienceFlowKit.<String, String>idempotentAsyncDedup();
+        assertEquals("ok", dedup.execute("k", () -> java.util.concurrent.CompletableFuture.completedFuture("ok")).join());
+
+        var p2c = ResilienceFlowKit.healthAwareP2cBalancer(List.of("n1", "n2"), new java.util.Random(1));
+        String chosen = p2c.selectAndAcquire();
+        p2c.release(chosen, true);
+        assertEquals(0, p2c.inFlightCount(chosen));
+
+        var ewma = ResilienceFlowKit.ewmaLatencyBalancer(List.of("a", "b"), 0.5, 10.0);
+        ewma.recordLatency("b", 2.0);
+        assertEquals("b", ewma.selectFastest());
+
+        var maglev = ResilienceFlowKit.maglevHasher(List.of("b1", "b2", "b3"), 101);
+        assertNotNull(maglev.lookup("user-1"));
+
+        var gate = ResilienceFlowKit.gracefulDrainGate();
+        assertTrue(gate.beginDrainAndAwait(Duration.ofMillis(50)));
+    }
 }
