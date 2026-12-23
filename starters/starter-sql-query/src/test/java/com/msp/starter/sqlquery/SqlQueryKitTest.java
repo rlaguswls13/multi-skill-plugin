@@ -473,4 +473,20 @@ class SqlQueryKitTest {
         assertEquals("a <=> b", SqlQueryKit.buildNullSafeEqualsSql(
                 "a", "b", com.msp.sql.nullsafe.SqlNullSafePredicateBuilder.Dialect.MYSQL));
     }
+
+    @Test
+    void batch9SqlSkillsThroughFacade() {
+        String cur = SqlQueryKit.encodeCompositeCursor(Map.of("id", "42"));
+        assertEquals("42", com.msp.sql.compcursor.CompositeKeyCursorCodec.decode(cur).get("id"));
+
+        var now = java.time.Instant.parse("2026-12-01T00:00:00Z");
+        assertEquals(3, SqlQueryKit.newQueryTimeoutBudget(
+                now.plusSeconds(4), java.time.Duration.ofSeconds(1), 10, java.time.Clock.fixed(now, java.time.ZoneOffset.UTC))
+                .nextJdbcTimeoutSeconds());
+
+        assertEquals("u.id AS id", SqlQueryKit.newDynamicProjection(Map.of("id", "u.id"), List.of("id"))
+                .buildSelectClause(List.of("id"), true));
+        assertEquals("GROUP BY ROLLUP (a, b)", SqlQueryKit.buildGroupByRollup(List.of("a", "b")));
+        assertTrue(SqlQueryKit.newAnsiMergeInto("t", "tgt").usingTable("s", "src").onKey("id").build().startsWith("MERGE INTO t tgt"));
+    }
 }

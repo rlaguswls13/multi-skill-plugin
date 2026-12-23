@@ -50,4 +50,10 @@ dependencies {
     api project(':modules:skill-sql-table-dependency-toposort')
     api project(':modules:skill-sql-data-seed-fixture-generator')
     api project(':modules:skill-sql-null-safe-predicate-builder')
+    // Batch 9
+    api project(':modules:skill-sql-composite-key-cursor-codec')
+    api project(':modules:skill-sql-query-timeout-budget-tracker')
+    api project(':modules:skill-sql-dynamic-projection-selector')
+    api project(':modules:skill-sql-aggregate-rollup-cube-builder')
+    api project(':modules:skill-sql-merge-into-ansi-builder')
 }

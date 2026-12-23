@@ -429,4 +429,20 @@ class NetworkGeoKitTest {
         var utm = NetworkGeoKit.wgs84ToUtm(37.5665, 126.9780);
         assertEquals(52, utm.zone());
     }
+
+    @Test
+    void batch9GeoSkillsThroughFacade() {
+        assertEquals(11, NetworkGeoKit.encodePlusCode(37.5665, 126.9780).length());
+        assertEquals("PM37ln", NetworkGeoKit.encodeMaidenhead(37.5665, 126.9780, 6));
+        assertEquals(200_000.0, NetworkGeoKit.wgs84ToKoreaTm5186(38.0, 127.0).eastingX(), 1e-4);
+        var now = java.time.Instant.parse("2026-12-01T00:00:00Z");
+        assertTrue(NetworkGeoKit.analyzeGpsTrack(List.of(
+                new com.msp.net.speedeta.GpsSpeedEtaEstimator.GpsPoint(37.5, 127.0, now),
+                new com.msp.net.speedeta.GpsSpeedEtaEstimator.GpsPoint(37.509, 127.0, now.plusSeconds(60))), 200.0)
+                .averageSpeedKmh() > 40.0);
+        assertTrue(NetworkGeoKit.checkRouteCorridor(
+                List.of(new com.msp.net.corridor.RouteCorridorMatcher.GeoPoint(37.5, 127.0),
+                        new com.msp.net.corridor.RouteCorridorMatcher.GeoPoint(37.5, 127.02)),
+                new com.msp.net.corridor.RouteCorridorMatcher.GeoPoint(37.5001, 127.01), 50.0).insideCorridor());
+    }
 }
